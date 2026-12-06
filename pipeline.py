@@ -278,6 +278,10 @@ def build_steps() -> None:
       reason = (result.stderr.strip() or result.stdout.strip() or "no output").splitlines()[0]
       raise StageError(f"could not {name} (exit {result.returncode}): {reason}\n{result.stdout}{result.stderr}")
 
+    # A step that succeeds can still warn, such as about a parameter it did
+    # not model (#173); captured output would otherwise drop it.
+    print(result.stderr, end="", file=sys.stderr)
+
   pre_commit = shutil.which("pre-commit")
   if not pre_commit:
     raise StageError("pre-commit is not on PATH; it formats the generated files")

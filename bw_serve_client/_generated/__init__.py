@@ -5,7 +5,6 @@ DO NOT EDIT MANUALLY.
 """
 
 from .models import ArchiveObjectIdPostPathParameters
-from .models import AttachmentIdSchema
 from .models import AttachmentPostQueryParameters
 from .models import AttachmentRequestSchema
 from .models import AttachmentSchema
@@ -41,12 +40,10 @@ from .models import FolderSuccessSchema
 from .models import GenerateGetQueryParameters
 from .models import GroupSchema
 from .models import IdentityResponseSchema
-from .models import IdSchema
 from .models import ItemBankAccountSchema
 from .models import ItemCardSchema
 from .models import ItemDriversLicenseSchema
 from .models import ItemIdentitySchema
-from .models import ItemIdSchema
 from .models import ItemListSchema
 from .models import ItemListSuccessSchema
 from .models import ItemLoginSchema
@@ -104,7 +101,6 @@ from .models import ObjectTemplateTypeGetPathParameters
 from .models import ObjectTotpIdGetPathParameters
 from .models import ObjectUriIdGetPathParameters
 from .models import ObjectUsernameIdGetPathParameters
-from .models import OrganizationIdSchema1
 from .models import OrganizationListSchema
 from .models import OrganizationListSuccessSchema
 from .models import OrganizationSchema
@@ -118,9 +114,7 @@ from .models import PassportResponseSchema
 from .models import PasswordHistoryResponseSchema
 from .models import PasswordHistorySchema
 from .models import RepromptSchema
-from .models import RequestIdSchema
 from .models import RestoreItemIdPostPathParameters
-from .models import SearchSchema
 from .models import SecretStringResponseSchema
 from .models import SecretStringSuccessSchema
 from .models import SecureNoteResponseSchema
@@ -170,28 +164,27 @@ __all__ = [
   "OrgMemberListSchema", "SuccessSchema", "ItemSuccessSchema", "ItemListSuccessSchema", "StringSuccessSchema",
   "SecretStringSuccessSchema", "FolderSuccessSchema", "FolderListSuccessSchema", "SendSuccessSchema", "SendListSuccessSchema",
   "OrganizationSuccessSchema", "OrganizationListSuccessSchema", "CollectionSuccessSchema", "CollectionListSuccessSchema",
-  "OrgCollectionSuccessSchema", "OrgMemberListSuccessSchema", "TemplateSuccessSchema", "SyncMessageSuccessSchema", "IdSchema",
+  "OrgCollectionSuccessSchema", "OrgMemberListSuccessSchema", "TemplateSuccessSchema", "SyncMessageSuccessSchema",
   "ObjectItemIdPutPathParameters", "ObjectItemIdGetPathParameters", "ObjectItemIdDeletePathParameters",
   "ObjectItemIdDeleteQueryParameters", "ObjectItemCollectionsIdGetPathParameters", "ObjectItemCollectionsIdPutPathParameters",
-  "RestoreItemIdPostPathParameters", "ArchiveObjectIdPostPathParameters", "OrganizationIdSchema1", "SearchSchema",
-  "ListObjectItemsGetQueryParameters", "ItemIdSchema", "AttachmentPostQueryParameters", "AttachmentIdSchema",
-  "ObjectAttachmentIdGetPathParameters", "ObjectAttachmentIdGetQueryParameters", "ObjectAttachmentIdDeletePathParameters",
-  "ObjectAttachmentIdDeleteQueryParameters", "ObjectUsernameIdGetPathParameters", "ObjectPasswordIdGetPathParameters",
-  "ObjectUriIdGetPathParameters", "ObjectTotpIdGetPathParameters", "ObjectNotesIdGetPathParameters",
-  "ObjectExposedIdGetPathParameters", "ObjectFolderIdPutPathParameters", "ObjectFolderIdGetPathParameters",
-  "ObjectFolderIdDeletePathParameters", "ListObjectFoldersGetQueryParameters", "ObjectSendIdPutPathParameters",
-  "ObjectSendIdGetPathParameters", "ObjectSendIdDeletePathParameters", "ListObjectSendGetQueryParameters",
-  "SendListGetQueryParameters", "SendIdRemovePasswordPostPathParameters", "MoveItemidOrganizationIdPostPathParameters",
-  "ObjectOrgCollectionPostQueryParameters", "ObjectOrgCollectionIdPutPathParameters", "ObjectOrgCollectionIdPutQueryParameters",
-  "ObjectOrgCollectionIdGetPathParameters", "ObjectOrgCollectionIdGetQueryParameters", "ObjectOrgCollectionIdDeletePathParameters",
-  "ObjectOrgCollectionIdDeleteQueryParameters", "ListObjectOrgCollectionsGetQueryParameters",
-  "ListObjectCollectionsGetQueryParameters", "ListObjectOrganizationsGetQueryParameters", "ListObjectOrgMembersGetQueryParameters",
-  "ObjectCollectionIdGetPathParameters", "ObjectOrganizationIdGetPathParameters", "ConfirmOrgMemberIdPostPathParameters",
-  "ConfirmOrgMemberIdPostQueryParameters", "DeviceApprovalOrganizationIdGetPathParameters", "RequestIdSchema",
-  "DeviceApprovalOrganizationIdApproveRequestIdPostPathParameters", "DeviceApprovalOrganizationIdApproveAllPostPathParameters",
-  "DeviceApprovalOrganizationIdDenyRequestIdPostPathParameters", "DeviceApprovalOrganizationIdDenyAllPostPathParameters",
-  "SyncPostQueryParameters", "GenerateGetQueryParameters", "TypeSchema", "ObjectTemplateTypeGetPathParameters",
-  "UnlockPostRequestSchema", "ObjectItemCollectionsIdPutRequest", "AttachmentRequestSchema", "MoveItemRequestSchema",
-  "ItemLoginSchema", "SendTemplateSchema", "CollectionSchema", "DeviceApprovalRequestListSchema",
+  "RestoreItemIdPostPathParameters", "ArchiveObjectIdPostPathParameters", "ListObjectItemsGetQueryParameters",
+  "AttachmentPostQueryParameters", "ObjectAttachmentIdGetPathParameters", "ObjectAttachmentIdGetQueryParameters",
+  "ObjectAttachmentIdDeletePathParameters", "ObjectAttachmentIdDeleteQueryParameters", "ObjectUsernameIdGetPathParameters",
+  "ObjectPasswordIdGetPathParameters", "ObjectUriIdGetPathParameters", "ObjectTotpIdGetPathParameters",
+  "ObjectNotesIdGetPathParameters", "ObjectExposedIdGetPathParameters", "ObjectFolderIdPutPathParameters",
+  "ObjectFolderIdGetPathParameters", "ObjectFolderIdDeletePathParameters", "ListObjectFoldersGetQueryParameters",
+  "ObjectSendIdPutPathParameters", "ObjectSendIdGetPathParameters", "ObjectSendIdDeletePathParameters",
+  "ListObjectSendGetQueryParameters", "SendListGetQueryParameters", "SendIdRemovePasswordPostPathParameters",
+  "MoveItemidOrganizationIdPostPathParameters", "ObjectOrgCollectionPostQueryParameters", "ObjectOrgCollectionIdPutPathParameters",
+  "ObjectOrgCollectionIdPutQueryParameters", "ObjectOrgCollectionIdGetPathParameters", "ObjectOrgCollectionIdGetQueryParameters",
+  "ObjectOrgCollectionIdDeletePathParameters", "ObjectOrgCollectionIdDeleteQueryParameters",
+  "ListObjectOrgCollectionsGetQueryParameters", "ListObjectCollectionsGetQueryParameters",
+  "ListObjectOrganizationsGetQueryParameters", "ListObjectOrgMembersGetQueryParameters", "ObjectCollectionIdGetPathParameters",
+  "ObjectOrganizationIdGetPathParameters", "ConfirmOrgMemberIdPostPathParameters", "ConfirmOrgMemberIdPostQueryParameters",
+  "DeviceApprovalOrganizationIdGetPathParameters", "DeviceApprovalOrganizationIdApproveRequestIdPostPathParameters",
+  "DeviceApprovalOrganizationIdApproveAllPostPathParameters", "DeviceApprovalOrganizationIdDenyRequestIdPostPathParameters",
+  "DeviceApprovalOrganizationIdDenyAllPostPathParameters", "SyncPostQueryParameters", "GenerateGetQueryParameters", "TypeSchema",
+  "ObjectTemplateTypeGetPathParameters", "UnlockPostRequestSchema", "ObjectItemCollectionsIdPutRequest", "AttachmentRequestSchema",
+  "MoveItemRequestSchema", "ItemLoginSchema", "SendTemplateSchema", "CollectionSchema", "DeviceApprovalRequestListSchema",
   "DeviceApprovalRequestListSuccessSchema", "ItemTemplateSchema", "Parameter", "Route", "ROUTES"
 ]

@@ -43,7 +43,7 @@ for its query parameters, named after the route the way the generator names
 its own models. `DELETE /object/item/{id}` has
 `ObjectItemIdDeletePathParameters` (`id`) and
 `ObjectItemIdDeleteQueryParameters` (`permanent`). A route with no parameters
-in a location has no model for it, and other locations get none.
+in a location has no model for it.
 
 The generator emits only one model per route, mixing both locations or
 holding the query alone. So `pyproject.toml` leaves out its `parameters`
@@ -53,6 +53,30 @@ build:
 
 - A model name that a spec schema or another route already has.
 - A parameter with no `schema`, such as one typed by `content`.
+
+`model_name()` in `generate.py` copies the generator's naming rule, since the
+generator's own is private. `tests/test_generate.py` asks the installed
+generator to name every route in the patched spec and fails if any name
+differs, so an upgrade that changes the rule cannot rename the models
+silently (#173).
+
+Each parameter model is a class of its own. With `reuse-model`, the
+generator made a model whose fields matched an earlier one a subclass of it,
+whatever route or location that was:
+`DeviceApprovalOrganizationIdGetPathParameters` subclassed
+`ObjectOrgCollectionPostQueryParameters`. Validation was still per
+route, but the hierarchy read as if the routes were related. The option
+scopes reuse only by file, not by location, and only parameter models were
+reused, so `pyproject.toml` turns it off (#173). Each parameter model now
+repeats its fields, and six root models the reuse left unused (`IdSchema`
+and the like) are no longer generated. To restore the old behaviour, set
+`reuse-model = true` and rebuild; `tests/test_generated.py` then fails on
+the subclasses.
+
+Header and cookie parameters get no model, as the generator gives them none.
+The patched spec has none today. When it
+does, `generate.py` prints one warning per parameter on stderr, naming the
+route, and `pipeline.py build` shows it; the build still succeeds (#173).
 
 ## Model strictness
 

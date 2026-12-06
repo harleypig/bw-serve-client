@@ -183,6 +183,21 @@ class TestBuild:
     with pytest.raises(pipeline.StageError, match="could not format"):
       pipeline.build_steps()
 
+  def test_warning_from_a_step_that_succeeds_is_shown(
+    self: TestBuild, mocker: MockerFixture, capsys: pytest.CaptureFixture[str]
+  ) -> None:
+    """What generate prints on stderr while succeeding reaches the build's own stderr (#173)."""
+    warning = "generate: warning: no model for GET /status: header parameter session\n"
+    generated = subprocess.CompletedProcess([], 0, "", warning)
+    mocker.patch.object(
+      pipeline, "run_tool", side_effect=[finished(0), generated, *[finished(0)] * (2 * len(pipeline.FORMAT_HOOKS))]
+    )
+    mocker.patch.object(pipeline.shutil, "which", return_value="/usr/bin/pre-commit")
+
+    pipeline.build_steps()
+
+    assert capsys.readouterr().err == warning
+
 
 class TestUpdate:
   """Update: the stages combined."""

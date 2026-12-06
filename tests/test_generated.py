@@ -217,6 +217,16 @@ class TestParameterModels:
                            if p.location in generate.LOCATION_SUFFIXES})
     assert checked > 0
 
+  def test_no_parameter_model_subclasses_another(self: TestParameterModels) -> None:
+    """Each route's parameter model stands alone, not as a subclass of another's (#173)."""
+    names = list(generate.parameter_schemas(SPEC))
+    generated = set(model_classes())
+
+    inherited = {name: [base.__name__ for base in getattr(models, name).__bases__ if base in generated] for name in names}
+
+    assert names
+    assert {name: bases for name, bases in inherited.items() if bases} == {}
+
   def test_no_mixed_model_is_left(self: TestParameterModels) -> None:
     """The generator's own mixed parameter models are not generated."""
     assert [

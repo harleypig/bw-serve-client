@@ -1010,10 +1010,6 @@ class SyncMessageSuccessSchema(BaseModel):
   data: SyncMessageSchema | None = None
 
 
-class IdSchema(RootModel[UUID]):
-  root: Annotated[UUID, Field(title='IdSchema')]
-
-
 class ObjectItemIdPutPathParameters(BaseModel):
   model_config = ConfigDict(
     extra='forbid',
@@ -1022,12 +1018,20 @@ class ObjectItemIdPutPathParameters(BaseModel):
   id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectItemIdGetPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectItemIdGetPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectItemIdDeletePathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectItemIdDeletePathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
 class ObjectItemIdDeleteQueryParameters(BaseModel):
@@ -1038,16 +1042,28 @@ class ObjectItemIdDeleteQueryParameters(BaseModel):
   permanent: Annotated[bool | None, Field(title='PermanentSchema')] = None
 
 
-class ObjectItemCollectionsIdGetPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectItemCollectionsIdGetPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectItemCollectionsIdPutPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectItemCollectionsIdPutPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class RestoreItemIdPostPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class RestoreItemIdPostPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
 class ArchiveObjectIdPostPathParameters(BaseModel):
@@ -1057,14 +1073,6 @@ class ArchiveObjectIdPostPathParameters(BaseModel):
   )
   object: Annotated[Literal['item'], Field(title='ObjectSchema')]
   id: Annotated[UUID, Field(title='IdSchema')]
-
-
-class OrganizationIdSchema1(RootModel[UUID]):
-  root: Annotated[UUID, Field(title='OrganizationIdSchema')]
-
-
-class SearchSchema(RootModel[str]):
-  root: Annotated[str, Field(title='SearchSchema')]
 
 
 class ListObjectItemsGetQueryParameters(BaseModel):
@@ -1081,20 +1089,12 @@ class ListObjectItemsGetQueryParameters(BaseModel):
   search: Annotated[str | None, Field(title='SearchSchema')] = None
 
 
-class ItemIdSchema(RootModel[UUID]):
-  root: Annotated[UUID, Field(title='ItemIdSchema')]
-
-
 class AttachmentPostQueryParameters(BaseModel):
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
   )
   itemid: Annotated[UUID, Field(title='ItemIdSchema')]
-
-
-class AttachmentIdSchema(RootModel[str]):
-  root: Annotated[str, Field(pattern='^[A-Za-z0-9-]+$', title='AttachmentIdSchema')]
 
 
 class ObjectAttachmentIdGetPathParameters(BaseModel):
@@ -1105,52 +1105,100 @@ class ObjectAttachmentIdGetPathParameters(BaseModel):
   id: Annotated[str, Field(pattern='^[A-Za-z0-9-]+$', title='AttachmentIdSchema')]
 
 
-class ObjectAttachmentIdGetQueryParameters(AttachmentPostQueryParameters):
-  pass
+class ObjectAttachmentIdGetQueryParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  itemid: Annotated[UUID, Field(title='ItemIdSchema')]
 
 
-class ObjectAttachmentIdDeletePathParameters(ObjectAttachmentIdGetPathParameters):
-  pass
+class ObjectAttachmentIdDeletePathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[str, Field(pattern='^[A-Za-z0-9-]+$', title='AttachmentIdSchema')]
 
 
-class ObjectAttachmentIdDeleteQueryParameters(AttachmentPostQueryParameters):
-  pass
+class ObjectAttachmentIdDeleteQueryParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  itemid: Annotated[UUID, Field(title='ItemIdSchema')]
 
 
-class ObjectUsernameIdGetPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectUsernameIdGetPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectPasswordIdGetPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectPasswordIdGetPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectUriIdGetPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectUriIdGetPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectTotpIdGetPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectTotpIdGetPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectNotesIdGetPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectNotesIdGetPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectExposedIdGetPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectExposedIdGetPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectFolderIdPutPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectFolderIdPutPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectFolderIdGetPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectFolderIdGetPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectFolderIdDeletePathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectFolderIdDeletePathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
 class ListObjectFoldersGetQueryParameters(BaseModel):
@@ -1161,28 +1209,52 @@ class ListObjectFoldersGetQueryParameters(BaseModel):
   search: Annotated[str | None, Field(title='SearchSchema')] = None
 
 
-class ObjectSendIdPutPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectSendIdPutPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectSendIdGetPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectSendIdGetPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectSendIdDeletePathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectSendIdDeletePathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ListObjectSendGetQueryParameters(ListObjectFoldersGetQueryParameters):
-  pass
+class ListObjectSendGetQueryParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  search: Annotated[str | None, Field(title='SearchSchema')] = None
 
 
-class SendListGetQueryParameters(ListObjectFoldersGetQueryParameters):
-  pass
+class SendListGetQueryParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  search: Annotated[str | None, Field(title='SearchSchema')] = None
 
 
-class SendIdRemovePasswordPostPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class SendIdRemovePasswordPostPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
 class MoveItemidOrganizationIdPostPathParameters(BaseModel):
@@ -1202,28 +1274,52 @@ class ObjectOrgCollectionPostQueryParameters(BaseModel):
   organization_id: Annotated[UUID, Field(alias='organizationId', title='OrganizationIdSchema')]
 
 
-class ObjectOrgCollectionIdPutPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectOrgCollectionIdPutPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectOrgCollectionIdPutQueryParameters(ObjectOrgCollectionPostQueryParameters):
-  pass
+class ObjectOrgCollectionIdPutQueryParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  organization_id: Annotated[UUID, Field(alias='organizationId', title='OrganizationIdSchema')]
 
 
-class ObjectOrgCollectionIdGetPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectOrgCollectionIdGetPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectOrgCollectionIdGetQueryParameters(ObjectOrgCollectionPostQueryParameters):
-  pass
+class ObjectOrgCollectionIdGetQueryParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  organization_id: Annotated[UUID, Field(alias='organizationId', title='OrganizationIdSchema')]
 
 
-class ObjectOrgCollectionIdDeletePathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectOrgCollectionIdDeletePathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectOrgCollectionIdDeleteQueryParameters(ObjectOrgCollectionPostQueryParameters):
-  pass
+class ObjectOrgCollectionIdDeleteQueryParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  organization_id: Annotated[UUID, Field(alias='organizationId', title='OrganizationIdSchema')]
 
 
 class ListObjectOrgCollectionsGetQueryParameters(BaseModel):
@@ -1235,40 +1331,68 @@ class ListObjectOrgCollectionsGetQueryParameters(BaseModel):
   search: Annotated[str | None, Field(title='SearchSchema')] = None
 
 
-class ListObjectCollectionsGetQueryParameters(ListObjectFoldersGetQueryParameters):
-  pass
+class ListObjectCollectionsGetQueryParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  search: Annotated[str | None, Field(title='SearchSchema')] = None
 
 
-class ListObjectOrganizationsGetQueryParameters(ListObjectFoldersGetQueryParameters):
-  pass
+class ListObjectOrganizationsGetQueryParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  search: Annotated[str | None, Field(title='SearchSchema')] = None
 
 
-class ListObjectOrgMembersGetQueryParameters(ObjectOrgCollectionPostQueryParameters):
-  pass
+class ListObjectOrgMembersGetQueryParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  organization_id: Annotated[UUID, Field(alias='organizationId', title='OrganizationIdSchema')]
 
 
-class ObjectCollectionIdGetPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectCollectionIdGetPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ObjectOrganizationIdGetPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ObjectOrganizationIdGetPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ConfirmOrgMemberIdPostPathParameters(ObjectItemIdPutPathParameters):
-  pass
+class ConfirmOrgMemberIdPostPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  id: Annotated[UUID, Field(title='IdSchema')]
 
 
-class ConfirmOrgMemberIdPostQueryParameters(ObjectOrgCollectionPostQueryParameters):
-  pass
+class ConfirmOrgMemberIdPostQueryParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  organization_id: Annotated[UUID, Field(alias='organizationId', title='OrganizationIdSchema')]
 
 
-class DeviceApprovalOrganizationIdGetPathParameters(ObjectOrgCollectionPostQueryParameters):
-  pass
-
-
-class RequestIdSchema(RootModel[UUID]):
-  root: Annotated[UUID, Field(title='RequestIdSchema')]
+class DeviceApprovalOrganizationIdGetPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  organization_id: Annotated[UUID, Field(alias='organizationId', title='OrganizationIdSchema')]
 
 
 class DeviceApprovalOrganizationIdApproveRequestIdPostPathParameters(BaseModel):
@@ -1280,16 +1404,29 @@ class DeviceApprovalOrganizationIdApproveRequestIdPostPathParameters(BaseModel):
   request_id: Annotated[UUID, Field(alias='request-id', title='RequestIdSchema')]
 
 
-class DeviceApprovalOrganizationIdApproveAllPostPathParameters(ObjectOrgCollectionPostQueryParameters):
-  pass
+class DeviceApprovalOrganizationIdApproveAllPostPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  organization_id: Annotated[UUID, Field(alias='organizationId', title='OrganizationIdSchema')]
 
 
-class DeviceApprovalOrganizationIdDenyRequestIdPostPathParameters(DeviceApprovalOrganizationIdApproveRequestIdPostPathParameters):
-  pass
+class DeviceApprovalOrganizationIdDenyRequestIdPostPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  organization_id: Annotated[UUID, Field(alias='organizationId', title='OrganizationIdSchema')]
+  request_id: Annotated[UUID, Field(alias='request-id', title='RequestIdSchema')]
 
 
-class DeviceApprovalOrganizationIdDenyAllPostPathParameters(ObjectOrgCollectionPostQueryParameters):
-  pass
+class DeviceApprovalOrganizationIdDenyAllPostPathParameters(BaseModel):
+  model_config = ConfigDict(
+    extra='forbid',
+    populate_by_name=True,
+  )
+  organization_id: Annotated[UUID, Field(alias='organizationId', title='OrganizationIdSchema')]
 
 
 class SyncPostQueryParameters(BaseModel):
@@ -1493,28 +1630,27 @@ __all__ = [
   "OrgMemberListSchema", "SuccessSchema", "ItemSuccessSchema", "ItemListSuccessSchema", "StringSuccessSchema",
   "SecretStringSuccessSchema", "FolderSuccessSchema", "FolderListSuccessSchema", "SendSuccessSchema", "SendListSuccessSchema",
   "OrganizationSuccessSchema", "OrganizationListSuccessSchema", "CollectionSuccessSchema", "CollectionListSuccessSchema",
-  "OrgCollectionSuccessSchema", "OrgMemberListSuccessSchema", "TemplateSuccessSchema", "SyncMessageSuccessSchema", "IdSchema",
+  "OrgCollectionSuccessSchema", "OrgMemberListSuccessSchema", "TemplateSuccessSchema", "SyncMessageSuccessSchema",
   "ObjectItemIdPutPathParameters", "ObjectItemIdGetPathParameters", "ObjectItemIdDeletePathParameters",
   "ObjectItemIdDeleteQueryParameters", "ObjectItemCollectionsIdGetPathParameters", "ObjectItemCollectionsIdPutPathParameters",
-  "RestoreItemIdPostPathParameters", "ArchiveObjectIdPostPathParameters", "OrganizationIdSchema1", "SearchSchema",
-  "ListObjectItemsGetQueryParameters", "ItemIdSchema", "AttachmentPostQueryParameters", "AttachmentIdSchema",
-  "ObjectAttachmentIdGetPathParameters", "ObjectAttachmentIdGetQueryParameters", "ObjectAttachmentIdDeletePathParameters",
-  "ObjectAttachmentIdDeleteQueryParameters", "ObjectUsernameIdGetPathParameters", "ObjectPasswordIdGetPathParameters",
-  "ObjectUriIdGetPathParameters", "ObjectTotpIdGetPathParameters", "ObjectNotesIdGetPathParameters",
-  "ObjectExposedIdGetPathParameters", "ObjectFolderIdPutPathParameters", "ObjectFolderIdGetPathParameters",
-  "ObjectFolderIdDeletePathParameters", "ListObjectFoldersGetQueryParameters", "ObjectSendIdPutPathParameters",
-  "ObjectSendIdGetPathParameters", "ObjectSendIdDeletePathParameters", "ListObjectSendGetQueryParameters",
-  "SendListGetQueryParameters", "SendIdRemovePasswordPostPathParameters", "MoveItemidOrganizationIdPostPathParameters",
-  "ObjectOrgCollectionPostQueryParameters", "ObjectOrgCollectionIdPutPathParameters", "ObjectOrgCollectionIdPutQueryParameters",
-  "ObjectOrgCollectionIdGetPathParameters", "ObjectOrgCollectionIdGetQueryParameters", "ObjectOrgCollectionIdDeletePathParameters",
-  "ObjectOrgCollectionIdDeleteQueryParameters", "ListObjectOrgCollectionsGetQueryParameters",
-  "ListObjectCollectionsGetQueryParameters", "ListObjectOrganizationsGetQueryParameters", "ListObjectOrgMembersGetQueryParameters",
-  "ObjectCollectionIdGetPathParameters", "ObjectOrganizationIdGetPathParameters", "ConfirmOrgMemberIdPostPathParameters",
-  "ConfirmOrgMemberIdPostQueryParameters", "DeviceApprovalOrganizationIdGetPathParameters", "RequestIdSchema",
-  "DeviceApprovalOrganizationIdApproveRequestIdPostPathParameters", "DeviceApprovalOrganizationIdApproveAllPostPathParameters",
-  "DeviceApprovalOrganizationIdDenyRequestIdPostPathParameters", "DeviceApprovalOrganizationIdDenyAllPostPathParameters",
-  "SyncPostQueryParameters", "GenerateGetQueryParameters", "TypeSchema", "ObjectTemplateTypeGetPathParameters",
-  "UnlockPostRequestSchema", "ObjectItemCollectionsIdPutRequest", "AttachmentRequestSchema", "MoveItemRequestSchema",
-  "ItemLoginSchema", "SendTemplateSchema", "CollectionSchema", "DeviceApprovalRequestListSchema",
+  "RestoreItemIdPostPathParameters", "ArchiveObjectIdPostPathParameters", "ListObjectItemsGetQueryParameters",
+  "AttachmentPostQueryParameters", "ObjectAttachmentIdGetPathParameters", "ObjectAttachmentIdGetQueryParameters",
+  "ObjectAttachmentIdDeletePathParameters", "ObjectAttachmentIdDeleteQueryParameters", "ObjectUsernameIdGetPathParameters",
+  "ObjectPasswordIdGetPathParameters", "ObjectUriIdGetPathParameters", "ObjectTotpIdGetPathParameters",
+  "ObjectNotesIdGetPathParameters", "ObjectExposedIdGetPathParameters", "ObjectFolderIdPutPathParameters",
+  "ObjectFolderIdGetPathParameters", "ObjectFolderIdDeletePathParameters", "ListObjectFoldersGetQueryParameters",
+  "ObjectSendIdPutPathParameters", "ObjectSendIdGetPathParameters", "ObjectSendIdDeletePathParameters",
+  "ListObjectSendGetQueryParameters", "SendListGetQueryParameters", "SendIdRemovePasswordPostPathParameters",
+  "MoveItemidOrganizationIdPostPathParameters", "ObjectOrgCollectionPostQueryParameters", "ObjectOrgCollectionIdPutPathParameters",
+  "ObjectOrgCollectionIdPutQueryParameters", "ObjectOrgCollectionIdGetPathParameters", "ObjectOrgCollectionIdGetQueryParameters",
+  "ObjectOrgCollectionIdDeletePathParameters", "ObjectOrgCollectionIdDeleteQueryParameters",
+  "ListObjectOrgCollectionsGetQueryParameters", "ListObjectCollectionsGetQueryParameters",
+  "ListObjectOrganizationsGetQueryParameters", "ListObjectOrgMembersGetQueryParameters", "ObjectCollectionIdGetPathParameters",
+  "ObjectOrganizationIdGetPathParameters", "ConfirmOrgMemberIdPostPathParameters", "ConfirmOrgMemberIdPostQueryParameters",
+  "DeviceApprovalOrganizationIdGetPathParameters", "DeviceApprovalOrganizationIdApproveRequestIdPostPathParameters",
+  "DeviceApprovalOrganizationIdApproveAllPostPathParameters", "DeviceApprovalOrganizationIdDenyRequestIdPostPathParameters",
+  "DeviceApprovalOrganizationIdDenyAllPostPathParameters", "SyncPostQueryParameters", "GenerateGetQueryParameters", "TypeSchema",
+  "ObjectTemplateTypeGetPathParameters", "UnlockPostRequestSchema", "ObjectItemCollectionsIdPutRequest", "AttachmentRequestSchema",
+  "MoveItemRequestSchema", "ItemLoginSchema", "SendTemplateSchema", "CollectionSchema", "DeviceApprovalRequestListSchema",
   "DeviceApprovalRequestListSuccessSchema", "ItemTemplateSchema"
 ]

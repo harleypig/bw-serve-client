@@ -6,6 +6,7 @@ import ast
 import importlib.util
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -258,6 +259,42 @@ class TestParameterModels:
     """Names camel-case the path's words and keep each word's own capitals."""
     assert generate.model_name(method, path, "PathParameters") == expected
 
+  def test_model_name_agrees_with_the_generator_for_every_route(self: TestParameterModels) -> None:
+    """The installed generator names every route in the patched spec as model_name() does (#173).
+
+    model_name() copies the generator's naming rule rather than calling a
+    private function, so this asks the generator itself: a spec of every
+    route, each with one query parameter, gets one model per route named
+    ``<route>ParametersQuery``. An upgrade that renames them fails here.
+    """
+    # Loaded by name: pre-commit's pyright environment does not install the
+    # generator, so a static import would not resolve there.
+    dcg = importlib.import_module("datamodel_code_generator")
+
+    patched = json.loads(generate.PATCHED_SPEC.read_text(encoding="utf-8"))
+    config = (generate.ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    target = re.search(r'^target-python-version = "([0-9.]+)"$', config, re.MULTILINE)
+    assert target, "pyproject.toml sets no target-python-version"
+
+    probe: Dict[str, Any] = {"openapi": "3.0.0", "info": {"title": "probe", "version": "1"}, "paths": {}}
+    expected = []
+    for method, path, _ in generate.operations(patched):
+      query = [{"name": "q", "in": "query", "schema": {"type": "string"}}]
+      probe["paths"].setdefault(path, {})[method] = {"parameters": query, "responses": {}}
+      expected.append(generate.model_name(method, path, "ParametersQuery"))
+
+    source = dcg.generate(
+      probe,
+      input_file_type=dcg.InputFileType.OpenAPI,
+      openapi_scopes=[dcg.OpenAPIScope.Paths, dcg.OpenAPIScope.Parameters],
+      target_python_version=dcg.PythonVersion(target.group(1)),
+      formatters=[dcg.Formatter.BUILTIN],
+    )
+
+    assert isinstance(source, str)
+    assert expected
+    assert generate.class_names(source) == expected
+
   def test_route_with_both_kinds_gets_two_models(self: TestParameterModels) -> None:
     """The path id and the query flag land in separate schemas, each titled with its model name."""
     built = generate.parameter_schemas(spec())
@@ -293,6 +330,28 @@ class TestParameterModels:
     built = generate.parameter_schemas(raw)
 
     assert all("session" not in schema["properties"] for schema in built.values())
+
+  def test_skipped_parameters_are_named(self: TestParameterModels) -> None:
+    """Each header and cookie parameter is listed with its route; path and query ones are not (#173)."""
+    raw = spec()
+    raw["paths"]["/object/folder/{id}"]["delete"]["parameters"] += [
+      {
+        "name": "session",
+        "in": "header",
+        "schema": {}
+      },
+      {
+        "name": "theme",
+        "in": "cookie",
+        "schema": {}
+      },
+    ]
+
+    assert generate.skipped_parameters(spec()) == []
+    assert generate.skipped_parameters(raw) == [
+      "DELETE /object/folder/{id}: header parameter session",
+      "DELETE /object/folder/{id}: cookie parameter theme",
+    ]
 
   def test_taken_name_stops_generation(self: TestParameterModels) -> None:
     """A spec schema already named like a parameter model would be replaced silently."""
@@ -397,6 +456,22 @@ class TestMain:
 
     assert generate.main() == 1
     assert "generate: error:" in capsys.readouterr().err
+
+  def test_skipped_parameter_is_reported(
+    self: TestMain, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], mocker: MockerFixture
+  ) -> None:
+    """A header parameter is reported on stderr, and generation still succeeds (#173)."""
+    raw = spec()
+    raw["paths"]["/object/folder/{id}"]["delete"]["parameters"].append({"name": "session", "in": "header", "schema": {}})
+    (tmp_path / "spec.json").write_text(json.dumps(raw), encoding="utf-8")
+    monkeypatch.setattr(generate, "PATCHED_SPEC", tmp_path / "spec.json")
+    monkeypatch.setattr(generate, "PACKAGE", tmp_path)
+    monkeypatch.setattr(generate, "ROUTES", tmp_path / "routes.py")
+    monkeypatch.setattr(generate, "INIT", tmp_path / "__init__.py")
+    mocker.patch.object(generate, "generate_models", return_value=["FolderSchema"])
+
+    assert generate.main() == 0
+    assert capsys.readouterr().err == "generate: warning: no model for DELETE /object/folder/{id}: header parameter session\n"
 
 
 def _docstrings(tree: ast.Module) -> Set[int]:

@@ -49,7 +49,8 @@ PARAMETER_REF = "#/components/parameters/"
 ROUTE_EXPORTS = ["Parameter", "Route", "ROUTES"]
 
 # The model name suffix for each parameter location a request is built from.
-# Other locations get no model, as the generator gave them none.
+# Other locations (header, cookie) get no model, as the generator gave them
+# none; skipped_parameters() names each one so the build reports it (#173).
 LOCATION_SUFFIXES = {"path": "PathParameters", "query": "QueryParameters"}
 
 # The longest literal, quotes and escapes included. Long text is split into
@@ -220,6 +221,24 @@ def parameter_schemas(spec: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
       }
 
   return built
+
+
+# -----------------------------------------------------------------------------
+def skipped_parameters(spec: Dict[str, Any]) -> List[str]:
+  """Name each parameter in a location that gets no model.
+
+  Arguments:
+      spec: The patched spec.
+
+  Returns:
+      List[str]: One line per parameter, as ``METHOD path: location
+      parameter name``, in the spec's order; empty when every parameter is
+      in a modelled location.
+  """
+  return [
+    f"{method.upper()} {path}: {parameter['in']} parameter {parameter['name']}" for method, path, operation in operations(spec)
+    for parameter in parameters(spec, path, operation) if parameter["in"] not in LOCATION_SUFFIXES
+  ]
 
 
 # -----------------------------------------------------------------------------
@@ -515,6 +534,9 @@ def main() -> int:
   except (GenerateError, OSError, ValueError) as exc:
     print(f"generate: error: {exc}", file=sys.stderr)
     return 1
+
+  for skipped in skipped_parameters(spec):
+    print(f"generate: warning: no model for {skipped}", file=sys.stderr)
 
   return 0
 

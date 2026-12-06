@@ -369,7 +369,9 @@ enable-version-header = true
 extra-fields = "forbid"
 # keep-model-order = true
 output-datetime-class = "AwareDatetime"
-reuse-model = true
+# Off, so no route's parameter model subclasses another's; no other model
+# relied on it (#173, codegen/README.md).
+reuse-model = false
 target-python-version = "3.10"
 use-schema-description = true
 use-title-as-name = true

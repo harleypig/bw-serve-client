@@ -95,3 +95,9 @@ the Poetry dependencies, the workflow actions and the recorder image.
 `detect.yml` runs `python pipeline.py detect` weekly and on demand: exit 2
 opens or updates one *Upstream change detected* issue, exit 1 fails the
 run. `docs/developer/update-pipeline.md` describes it.
+
+Every job in every workflow runs on `ubuntu-26.04`, named explicitly rather
+than as `ubuntu-latest`, so a runner image move is a reviewed change to the
+workflows instead of one that arrives unannounced. It is the image
+`ubuntu-latest` already resolved to when it was pinned (2026-12-06). To
+move, change every `runs-on` together and let CI prove the new image.

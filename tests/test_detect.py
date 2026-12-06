@@ -599,7 +599,7 @@ class TestRoutes:
     assert result.known == ["`POST /lock`: registered by bw serve, but not documented. Decision: licensed build only"]
 
   def test_decision_matches_by_shape(self: TestRoutes) -> None:
-    """A decision keyed with the spec's names covers the CLI's route."""
+    """A decision keyed by the spec's parameter names covers the CLI route."""
     result = detect.compare_routes(
       fixture_spec(), ["GET /status  oss", "GET /object/{object}/{id}  oss", "POST /move/{itemId}  oss"],
       {"POST /move/{id}": "not in the spec"}
@@ -709,7 +709,7 @@ class TestRun:
     assert "| packages bitwarden-sdk | 2.1.0 | 2.2.0 |" in report
 
   def test_broken_fetch_is_an_error_and_writes_only_the_report(self: TestRun, repo: Path) -> None:
-    """A failed fetch exits 1, says why, and leaves the state alone."""
+    """A failed fetch exits 1, says why, leaves the recorded state alone."""
     run(repo, upstream_routes())
     before = snapshot(repo)
     routes = upstream_routes(release="cli-v2026.11.0")
@@ -761,7 +761,7 @@ class TestRun:
     assert "`GET /object/item/{id}`: documented, but bw serve registers no matching route. Decision: fixture:" in report
 
   def test_stale_decision_is_work(self: TestRun, repo: Path) -> None:
-    """A recorded decision matching no difference keeps exit 2."""
+    """A recorded decision matching no difference keeps detect at exit 2."""
     decisions = {**FIXTURE_DECISIONS, "POST /gone": "fixture: nothing registers this."}
     (repo / "route-decisions.json").write_text(json.dumps({"routes": decisions}), encoding="utf-8")
     run(repo, upstream_routes())
@@ -839,7 +839,7 @@ class TestRun:
   def test_failed_write_is_an_error_and_writes_only_the_report(
     self: TestRun, repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
   ) -> None:
-    """A failed write exits 1, says why, and leaves the state alone."""
+    """A failed write exits 1, says why, leaves the recorded state alone."""
     older_upstream(repo)
     before = snapshot(repo)
     capsys.readouterr()

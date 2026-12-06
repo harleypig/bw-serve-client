@@ -195,9 +195,9 @@ class TestUnlockSucceeds:
   """A successful unlock sends the password and returns the key, masked."""
 
   def test_secrets_stay_out_of_logs_and_result(self: TestUnlockSucceeds, debug: pytest.LogCaptureFixture) -> None:
-    """The server gets the password in the clear; nothing else shows it.
+    """The server gets the password in the clear; nothing else shows a secret.
 
-    Neither secret appears anywhere else.
+    Neither the password nor the session key is in a log or the result.
     """
     sent: list[httpx.Request] = []
 

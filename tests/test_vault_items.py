@@ -518,7 +518,7 @@ class TestList:
 
   @pytest.mark.parametrize("keyword", ["organization_id", "collection_id", "folder_id", "url"])
   def test_rejects_malformed_filter(self: TestList, keyword: str, make_client: MakeClient, sent: list[httpx.Request]) -> None:
-    """A filter that is not a UUID, or a URL, is refused before sending."""
+    """A malformed UUID or URL filter is refused before sending."""
     items = VaultItems(make_client())
     filters: dict[str, Any] = {keyword: "not valid"}
 

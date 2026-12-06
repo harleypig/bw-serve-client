@@ -410,7 +410,7 @@ class TestScriptOverSocket:
 
   @pytest.mark.parametrize(("failure", "expected"), [("locked", 1), ("unreachable", 2), ("forbidden", 3)])
   def test_failure_exit_status(self: TestScriptOverSocket, fake: FakeServe, failure: str, expected: int) -> None:
-    """A locked vault, no server and a refused Host each get a status."""
+    """A locked vault, no server and a refused Host each exit differently."""
     setattr(fake, failure, True)
 
     status = self._main()()  # act

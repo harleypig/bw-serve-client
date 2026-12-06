@@ -607,7 +607,7 @@ class TestApiClient:
     ],
   )
   def test_forbidden_names_the_host(self: "TestApiClient", base_url: str, host: str, make_client: MakeClient) -> None:
-    """Bw serve's Host-check 403 is a ValidationError naming the Host.
+    """Bw serve's Host-check 403 is a ValidationError naming the Host sent.
 
     It is not reported as a vault state.
     """
@@ -985,7 +985,7 @@ class TestApiClientConnection:
   def test_proxy_in_environment_is_not_used(
     self: "TestApiClientConnection", start_server: Callable[[], _Server], monkeypatch: pytest.MonkeyPatch
   ) -> None:
-    """HTTP_PROXY and ALL_PROXY receive nothing.
+    """HTTP_PROXY and ALL_PROXY in the environment receive nothing.
 
     The request goes straight to bw serve.
     """
@@ -1046,7 +1046,10 @@ class TestApiClientErrorHandling:
   """Failures go through the injected or default error handler."""
 
   def test_default_logger_is_left_unconfigured(self: "TestApiClientErrorHandling") -> None:
-    """Without a logger, the module logger has no handler or level set."""
+    """Without a logger, the module logger is used.
+
+    No handler or level is set on it.
+    """
     client = ApiClient()  # act
 
     assert client.logger is logging.getLogger("bw_serve_client.api_client")
@@ -1121,7 +1124,7 @@ class TestApiClientErrorHandling:
     assert exc_info.value.__context__ is None
 
   def test_undecodable_error_body_goes_to_handler(self: "TestApiClientErrorHandling") -> None:
-    """An error body that is not UTF-8 still raises the domain error."""
+    """An error body that is not UTF-8 still raises its status's error."""
     client = ApiClient(transport=httpx.MockTransport(_undecodable))
 
     with pytest.raises(ExternalServiceError) as exc_info:  # act
@@ -1161,7 +1164,7 @@ class TestApiClientErrorHandling:
     assert "s3cret" not in caplog.text
 
   def test_short_non_json_error_body_is_kept(self: "TestApiClientErrorHandling", make_client: MakeClient) -> None:
-    """A non-JSON error body of 500 characters or fewer is the message."""
+    """A non-JSON error body of 500 characters or fewer is kept whole."""
     body = "x" * 500
     client = make_client(status=502, text_body=body)
 

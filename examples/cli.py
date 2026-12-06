@@ -249,7 +249,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[list[str]] = None, connect: Callable[..., ApiClient] = ApiClient) -> int:
-  """Parse the command line, run one command, map its failure to a status.
+  """Parse the command line, run one command, map a failure to an exit status.
 
   Args:
     argv: The arguments, without the program name; ``sys.argv[1:]`` when

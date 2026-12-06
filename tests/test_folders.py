@@ -149,7 +149,10 @@ class TestFoldersModify:
     assert request.url.path == f"/object/folder/{fake_id_str}"
 
   def test_rejects_non_uuid_folder_id(self: TestFoldersModify, make_client: MakeClient, sent: list[httpx.Request]) -> None:
-    """A folder_id that is not a UUID is refused before sending."""
+    """A folder_id that is not a UUID is refused before sending.
+
+    It raises ValidationError.
+    """
     folders = Folders(make_client())
 
     with pytest.raises(ValidationError, match="invalid path"):
@@ -295,7 +298,7 @@ class TestFoldersContract:
   def test_handled_failure_returns_the_handlers_value(
     self: TestFoldersContract, make_client: MakeClient, returning_handler: ReturningHandler
   ) -> None:
-    """A handler that returns, not raising, supplies the result."""
+    """A handler that returns instead of raising supplies the result."""
     folders = Folders(
       make_client(status=400, json_body={
         "success": False,

@@ -211,7 +211,7 @@ class TestDeviceApprovalContract:
   def test_handled_failure_returns_the_handlers_value(
     self: TestDeviceApprovalContract, call: Call, make_client: MakeClient, returning_handler: ReturningHandler
   ) -> None:
-    """A handler that returns, not raising, supplies the result."""
+    """A handler that returns instead of raising supplies the result."""
     client = make_client(status=400, json_body={"success": False, "message": "The request id is invalid."})
     approvals = DeviceApproval(client, error_handler=returning_handler)
 

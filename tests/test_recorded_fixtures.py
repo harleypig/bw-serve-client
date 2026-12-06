@@ -437,7 +437,7 @@ class TestRecordings:
 
   @pytest.mark.parametrize("name", RECORDED)
   def test_other_secrets_are_redacted(self: TestRecordings, name: str) -> None:
-    """Every secret a recording holds shows the marker, unless made up.
+    """Every recorded secret shows the marker, unless made up on purpose.
 
     The places are derived: every member a generated model types
     ``SecretStr``, wherever it appears in either body, and the payload of

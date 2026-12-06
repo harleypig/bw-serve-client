@@ -132,14 +132,14 @@ class ApiClient:
 
   Args:
       protocol: Protocol to use (http, https) - default: http
-      domain: Domain or IP (default: localhost); a bare IPv6 one is bracketed
+      domain: Domain or IP address, default localhost; bare IPv6 is bracketed
       port: Port number - default: 8087
       path: Base path - default: empty string
       timeout: Request timeout in seconds
       max_retries: Connection attempts to retry
       user_agent: Custom User-Agent (default: 'bw-serve-client/<version>')
       logger: Optional logger instance for logging requests/responses
-      base_url: Base URL, or ``unix://<socket path>``; replaces the URL parts
+      base_url: Full base URL or ``unix://<socket path>``; replaces URL parts
       transport: Caller-supplied httpx transport
       error_handler: Where failures go; default :class:`DefaultErrorHandler`
 

@@ -135,7 +135,7 @@ class TestAllowlist:
     assert ALLOWED[hook_id] - differing_keys(check_hook, FIX_BY_ID[hook_id]) == set()
 
   def test_detects_an_unlisted_difference(self: TestAllowlist) -> None:
-    """A changed dependency on an identical hook is reported.
+    """A changed dependency on an otherwise identical hook is reported.
 
     So the check is not vacuous.
     """

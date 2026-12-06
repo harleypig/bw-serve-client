@@ -91,7 +91,9 @@ class TestStrictness:
     assert "added" not in status.model_dump()
 
   def test_response_models_are_the_known_ones(self: TestStrictness) -> None:
-    """The classification pinned, so the next test cannot share a wrong one.
+    """The classification itself, pinned.
+
+    So the next test cannot pass by agreeing with a wrong one.
 
     A change here means the spec's responses changed: review which models
     should ignore unknown fields, then update the list.

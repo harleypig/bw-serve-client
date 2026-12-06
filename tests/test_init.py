@@ -36,7 +36,7 @@ INTERNAL = ["Resource", "category_for_status", "Route", "Parameter", "ROUTES", "
 
 # -----------------------------------------------------------------------------
 class TestAll:
-  """``__all__`` is the hand-written classes plus the models.
+  """``__all__`` is the hand-written classes plus the generated models.
 
   It holds nothing else.
   """

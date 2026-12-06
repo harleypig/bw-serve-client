@@ -211,7 +211,7 @@ class ErrorHandler(Protocol):
     Args:
       category: The failure's category, a :class:`BitwardenError` subclass.
       message: Human-readable description of the failure.
-      level: A stdlib ``logging`` level, or ``None`` for ``default_level``.
+      level: ``logging`` level; ``None`` is the category's ``default_level``.
       status_code: HTTP status, or ``None`` when there was no response.
       cause: The exception that triggered the failure, if any.
     """
@@ -259,7 +259,7 @@ class DefaultErrorHandler:
     Args:
       category: The failure's category, a :class:`BitwardenError` subclass.
       message: Human-readable description of the failure.
-      level: ``logging`` level, or ``None`` for ``default_level``.
+      level: ``logging`` level; ``None`` is the category's ``default_level``.
       status_code: HTTP status, or ``None`` when there was no response.
       cause: The triggering exception, kept as the error's ``__cause__``.
 

@@ -27,7 +27,9 @@ LONG = "Lock your vault. This action will destroy the session key required to au
 
 
 def spec() -> Dict[str, Any]:
-  """Build a small spec: request-only, and response by ref and inline.
+  """Build a small spec: a request-only schema and response-only ones.
+
+  The response-only schemas are reached both by ref and inline.
 
   Returns:
       Dict[str, Any]: The spec.
@@ -501,7 +503,7 @@ class TestGenerateModels:
     assert source.endswith('\n\n__all__ = ["FolderSchema", "StatusSchema"]\n')
 
   def test_override_for_a_missing_model_stops_generation(self: TestGenerateModels, models: Path, mocker: MockerFixture) -> None:
-    """A response title with no class means its override did nothing."""
+    """A response title with no generated class: its override did nothing."""
     mocker.patch.object(generate.subprocess, "run", side_effect=self.generator(models))
 
     with pytest.raises(generate.GenerateError, match="GoneSchema"):

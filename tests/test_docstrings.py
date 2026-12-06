@@ -343,7 +343,7 @@ THINGS = (RouteKey("DELETE", "/object/thing/{id}"), RouteKey("GET", "/list/objec
 
 
 class TestTagRule:
-  """The tag rule passes a module naming every tag, fails one that won't."""
+  """The tag rule passes a module naming every tag and fails the rest."""
 
   def test_every_tag_named_passes(self: TestTagRule) -> None:
     """Both tags as literals, one wrapped across a line: no problems."""

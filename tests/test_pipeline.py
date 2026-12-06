@@ -69,7 +69,7 @@ class TestCheck:
   @pytest.mark.usefixtures("report")
   @pytest.mark.parametrize(("pytest_code", "expected"), [(0, 0), (1, 2), (2, 1), (4, 1), (5, 1)])
   def test_exit_codes(self: TestCheck, mocker: MockerFixture, pytest_code: int, expected: int) -> None:
-    """Passing is 0, failing tests are work (2), pytest trouble is 1."""
+    """Passing is 0, failing tests work (2), pytest trouble an error (1)."""
     mocker.patch.object(pipeline, "run_tool", return_value=finished(pytest_code))
 
     assert pipeline.check() == expected

@@ -366,7 +366,7 @@ class TestStatusHandling:
   def test_resource_handler_is_used_not_the_clients(
     self: TestStatusHandling, make_client: MakeClient, returning_handler: ReturningHandler
   ) -> None:
-    """The resource's handler gets the failure, though the client's raises."""
+    """The resource's handler gets a failure the client's would raise."""
     client = make_client(status=500, json_body={"success": False, "message": "boom"})
     assert isinstance(client.error_handler, DefaultErrorHandler)
     resource = Resource(client, error_handler=returning_handler)

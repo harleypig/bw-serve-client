@@ -39,7 +39,9 @@ RESOURCE_CLASSES = sorted(
 
 # -----------------------------------------------------------------------------
 def _snake(name: str) -> str:
-  """Spell a class name as its file stem: ``VaultItems`` -> ``vault_items``.
+  """Spell a class name as its example's file stem.
+
+  ``VaultItems`` becomes ``vault_items``.
 
   Args:
     name: A CamelCase class name.
@@ -83,7 +85,7 @@ def test_every_resource_class_has_an_example(name: str) -> None:
 
 # -----------------------------------------------------------------------------
 def test_stdlib_names_are_found() -> None:
-  """The stdlib name set is the interpreter's; it must hold a known one."""
+  """The stdlib name set is the interpreter's; it must hold a known module."""
   assert "collections" in sys.stdlib_module_names
 
 
@@ -189,7 +191,7 @@ class TestCli:
 
     Args:
       connected: Receives ``connect``'s keyword arguments.
-      responses: ``(path, status, body)``; a ``None`` body refuses to connect.
+      responses: ``(path, status, body)``; a ``None`` body refuses connection.
 
     Returns:
       A stand-in for ``ApiClient``.
@@ -282,7 +284,7 @@ class TestCli:
 
   @pytest.fixture
   def item_with_hidden_field(self: TestCli) -> tuple[str, int, Any]:
-    """Answer ``item-get``'s path with its item and one hidden field."""
+    """Answer ``item-get``'s path with its item and a hidden custom field."""
     path, status, body = self.recorded("item-get")
     body = json.loads(json.dumps(body))
     body["data"]["fields"] = [{"name": "pin", "value": "made-up-pin", "type": 1}]

@@ -78,7 +78,12 @@ update them when the public API changes.
   or was cancelled, and passes only when every one of them succeeded. It
   exists so that a branch rule can require one check whose name does not
   change when a Python version joins or leaves the test matrix. A new CI
-  job is added to its `needs` list.
+  job is added to its `needs` list. A ruleset on `master` requires a pull
+  request and a passing `CI gate` before anything merges, and blocks force
+  pushes and deleting the branch; nobody bypasses it. `CI gate` is the only
+  required check. The Dependency audit jobs are not required, since a newly
+  published advisory fails them whatever the pull request changed; they
+  still run and show on every pull request.
 
 Coverage prints in the test log for reading; there is no threshold.
 `pyright` is the only type checker. A `mypy` second pass is not run.

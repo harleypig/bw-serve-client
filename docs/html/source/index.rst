@@ -6,10 +6,11 @@ API that ``bw serve`` (the Bitwarden CLI's server) provides. Each route is
 a method on a resource class; arguments are validated, and responses
 parsed, with pydantic models generated from Bitwarden's OpenAPI spec.
 
-Installing it, starting ``bw serve`` and the update pipeline are in the
-`README`_; a runnable script for each resource class is in `examples`_.
-This site holds two tutorials, a troubleshooting guide and the API
-reference.
+Start with :doc:`user/installation`, which covers the package and a
+running ``bw serve``, then the :doc:`user/quick-start`. A runnable script
+for each resource class is in `examples`_, and the update pipeline is in
+the `README`_. This site also holds two tutorials, a troubleshooting guide
+and the API reference.
 
 .. code-block:: python
 
@@ -66,6 +67,15 @@ one of the :doc:`error classes <api/errors>`: ``ValidationError``,
 ``InternalError``, all under ``BitwardenError``. Pass your own handler, or
 a :class:`~bw_serve_client.errors.DefaultErrorHandler` with a different
 ``error_level``, to have some of them returned instead.
+
+Getting started
+---------------
+
+.. toctree::
+   :maxdepth: 1
+
+   user/installation
+   user/quick-start
 
 Guides
 ------

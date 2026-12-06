@@ -29,6 +29,9 @@ extensions = [
   'sphinx.ext.intersphinx',
   'sphinx.ext.githubpages',
   'sphinx_autodoc_typehints',
+  # Reads Markdown, so the user pages in docs/user/ keep one source that
+  # renders on GitHub and on this site; see user/*.md here.
+  'myst_parser',
 ]
 
 templates_path = ['_templates']

@@ -4,6 +4,10 @@ A review of credential handling, secure defaults and transport guidance in
 `bw-serve-client`, made on 2026-11-03 against `master` at `38f4b13`. Each
 finding below is open unless marked fixed; line numbers are at that commit.
 
+Each finding's **Status** line was added on 2026-12-06, checked against
+`master` at `a9cc27d`; the evidence and recommendations under it are the
+review as written, so their line numbers may no longer match the code.
+
 ## Scope
 
 - **Credential handling**: which values are `SecretStr`, where they are
@@ -49,6 +53,10 @@ weakens one, or leaves a hazard to the caller; **Info** is a note.
 
 ### F1 — A master password given as `str` stays in traceback frames (Medium)
 
+**Status.** Fixed by #163 (issue #160): `unlock` wraps a `str` in
+`SecretStr` on entry, the README and example pass `SecretStr(getpass(...))`,
+and `TestTracebackLocals` has a `str` case.
+
 **Evidence.** `VaultControl.unlock` takes `Union[str, SecretStr]`
 (`bw_serve_client/vault_control.py:54`), and the README and example pass a
 `str` from `getpass` (`README.md:299`, `examples/vault_control.py:59`).
@@ -64,6 +72,10 @@ statement of `unlock`, so no library frame keeps the `str`. Show
 frame does not either. Add a `str` case to `TestTracebackLocals`.
 
 ### F2 — A Send's password is revealed before validation (Medium)
+
+**Status.** Fixed by #163 (issue #160): the Send template's `password` is
+`SecretStr` through a spec fix, the early reveal is gone, and
+`TestTracebackLocals` covers `Sends.add` and `Sends.modify`.
 
 **Evidence.** `_template` calls `get_secret_value()` on the Send password
 before the body is validated (`bw_serve_client/sends.py:64-65`), and
@@ -81,6 +93,10 @@ reveal; extend `TestTracebackLocals` to `Sends.add` and `Sends.modify`.
 
 ### F3 — Free-text fields that commonly hold secrets are plain `str` (Low)
 
+**Status.** Open. Notes, Send text and the identity fields are still
+plain `str`, and no masking scope is recorded. #182 kept hidden custom-field
+values masked after assignment, which does not touch these fields.
+
 **Evidence.** Item `notes` (`models.py:591`, `:1443`), a secure note,
 `ItemFields.notes`, and a Send's `text` and `notes` (`models.py:170`,
 `:628`, `:655`) are plain strings, as are identity `ssn`, `passportNumber`
@@ -94,6 +110,9 @@ and record it, with the identity decision, in `docs/api-architecture.md`.
 Mask Send `text` at least.
 
 ### F4 — An error message carries the server's body text (Low)
+
+**Status.** Fixed by #166 (issue #161): a non-JSON body is cut to 500
+characters in the message, which says how long it was.
 
 **Evidence.** `_handle_error` uses the JSON `message`, or for a body that
 is not JSON the whole `response.text`
@@ -109,6 +128,9 @@ characters) and say it was cut; keep the JSON `message` as it is.
 
 ### F5 — Query values are logged at DEBUG (Low)
 
+**Status.** Fixed by #166 (issue #161): query parameters are logged by
+name only.
+
 **Evidence.** `_make_request` logs `Query parameters: {params}`
 (`bw_serve_client/api_client.py:247`), values included, while the body is
 logged by field name only (line 252). The probe logged a `search` term in
@@ -117,6 +139,10 @@ full. Search terms and `url` filters can name what is in the vault.
 **Recommendation.** Log query parameter names only, as for the body.
 
 ### F6 — The safe client defaults are httpx's, and nothing pins them (Low)
+
+**Status.** Fixed by #166 (issue #161): `httpx.Client` gets
+`trust_env=False` and `follow_redirects=False`, and a test checks that an
+environment proxy receives nothing.
 
 **Evidence.** The client ignores `HTTP_PROXY`, `HTTPS_PROXY` and
 `ALL_PROXY` only because it always passes a transport
@@ -135,6 +161,9 @@ receives nothing.
 
 ### F7 — No warning when a password would cross a network in the clear (Low)
 
+**Status.** Fixed by #166 (issue #161): `ApiClient` logs a WARNING for
+plain HTTP to a host that is not `localhost` or a loopback address.
+
 **Evidence.** `ApiClient` builds `http://<domain>` for any `domain`
 (`bw_serve_client/api_client.py:169-176`) without remark. `bw serve` has no
 TLS, so a non-loopback address sends the master password and every vault
@@ -145,6 +174,8 @@ not a loopback address or `localhost`. The README now says to use an SSH
 tunnel instead (F8).
 
 ### F8 — Transport guidance left out three ways to widen access (Low, fixed)
+
+**Status.** Fixed by #159, the change that recorded this review.
 
 **Evidence.** The README said `--hostname all` exposes the server to the
 network, and that a socket readable only by its owner is tighter. Upstream,
@@ -164,6 +195,9 @@ directory only you can enter, such as `$XDG_RUNTIME_DIR`.
 
 ### F9 — The unvalidated client methods return secrets unmasked (Info)
 
+**Status.** Fixed by #166 (issue #161): the four docstrings say results
+are neither validated nor masked.
+
 **Evidence.** `ApiClient.get`, `post`, `put` and `delete`
 (`api_client.py:449-515`) return the parsed JSON, so a login password read
 through them is a plain `str` in a `dict`. Their docstrings warn that they
@@ -173,6 +207,9 @@ skip validation, not that they skip masking.
 
 ### F10 — A pickled model carries its secrets (Info)
 
+**Status.** Fixed by #166 (issue #161): the README's secrets section says
+not to pickle or cache models that hold them.
+
 **Evidence.** `pickle.dumps` of an item with a `SecretStr` password
 contains the plaintext; pydantic pickles a `SecretStr`'s value. `repr`,
 `str`, `model_dump` (both modes) and `model_dump_json` do not.
@@ -181,6 +218,13 @@ contains the plaintext; pydantic pickles a `SecretStr`'s value. `repr`,
 pickle or cache models holding secrets.
 
 ### F11 — Python 3.10 keeps a vulnerable `dnspython` (Low)
+
+**Status.** Open by design while Python 3.10 is supported. #165, for
+issue #162, wrote the reachability reason above the ignore list, and #180
+extended the list to the newer `dnspython` and `filelock` advisories and
+moved Python 3.11 and later to the fixed releases (`dnspython` 2.9.2,
+`filelock` 4.3.0). Dropping Python 3.10, which removes the list, is not
+done.
 
 **Evidence.** On 3.10 the lock pins `dnspython` 2.8.0, which has
 CVE-2026-114605 (HIGH, a DoS parsing DNS responses), and `filelock` 4.1.0;
@@ -196,6 +240,10 @@ the vulnerable path is unreachable from this library: pydantic calls
 the ignore list, and drop Python 3.10, which removes the list.
 
 ### F12 — Supply-chain hardening gaps (Info)
+
+**Status.** Fixed by #165 (issue #162): every workflow pins its actions
+by commit SHA, both pre-commit configs run `gitleaks`, and
+`.github/SECURITY.md` points at private vulnerability reporting.
 
 **Evidence.** Every workflow uses first-party actions by major tag
 (`actions/checkout@v7` and others), not by commit SHA. Commit-time secret

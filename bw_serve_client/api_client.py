@@ -1,4 +1,4 @@
-"""ApiClient - Base HTTP communication layer for Bitwarden Vault Management API.
+"""ApiClient - the base HTTP layer for the Bitwarden Vault Management API.
 
 This module provides the core HTTP communication functionality for interacting
 with the Bitwarden Vault Management API via the 'bw serve' command.
@@ -44,7 +44,8 @@ def _media_type(content_type: str) -> str:
   """Reduce a Content-Type header value to its media type.
 
   Args:
-      content_type: A header value such as ``application/json; charset=utf-8``.
+      content_type: A header value, such as
+          ``application/json; charset=utf-8``.
 
   Returns:
       The media type, lower case, without parameters.
@@ -131,19 +132,19 @@ class ApiClient:
 
   Args:
       protocol: Protocol to use (http, https) - default: http
-      domain: Domain or IP address - default: localhost; a bare IPv6 address is bracketed
+      domain: Domain or IP address, default localhost; bare IPv6 is bracketed
       port: Port number - default: 8087
       path: Base path - default: empty string
       timeout: Request timeout in seconds
       max_retries: Connection attempts to retry
-      user_agent: Custom User-Agent string (default: 'bw-serve-client/<version>')
+      user_agent: Custom User-Agent (default: 'bw-serve-client/<version>')
       logger: Optional logger instance for logging requests/responses
-      base_url: Full base URL, or ``unix://<socket path>``; replaces the URL parts
+      base_url: Full base URL or ``unix://<socket path>``; replaces URL parts
       transport: Caller-supplied httpx transport
-      error_handler: Where failures go; a :class:`DefaultErrorHandler` by default
+      error_handler: Where failures go; default :class:`DefaultErrorHandler`
 
   Raises:
-      ValueError: If a ``unix://`` base_url has no path or comes with a transport.
+      ValueError: A ``unix://`` base_url with no path, or with a transport.
 
   Attributes:
       session: The underlying ``httpx.Client`` for HTTP communication
@@ -536,7 +537,9 @@ class ApiClient:
         params: Query parameters
 
     Returns:
-        Deserialized response data; ``bytes`` for an ``application/octet-stream`` body, which is how bw serve sends a file.
+        Deserialized response data; ``bytes`` for an
+        ``application/octet-stream`` body, which is how bw serve sends a
+        file.
     """
     return self._make_request_and_deserialize('GET', endpoint, params=params)
 

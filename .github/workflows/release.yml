@@ -16,7 +16,7 @@ concurrency:
 jobs:
   test:
     name: Tests (Python ${{ matrix.python }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     strategy:
       fail-fast: true
       matrix:
@@ -39,7 +39,7 @@ jobs:
 
   build:
     name: Check the tag and build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     needs: test
     env:
       TAG: ${{ github.ref_name }}
@@ -92,7 +92,7 @@ jobs:
 
   github-release:
     name: GitHub Release
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     needs: build
     permissions:
       contents: write
@@ -118,7 +118,7 @@ jobs:
   # PyPI upload cannot be taken back.
   pypi:
     name: Publish to PyPI
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     needs: github-release
     if: vars.PYPI_PUBLISH == 'true'
     environment:

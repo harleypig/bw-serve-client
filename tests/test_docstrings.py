@@ -1,4 +1,4 @@
-"""Resource method docstrings carry their route's summary and caveats from the spec.
+"""Resource method docstrings carry their route's spec summary and caveats.
 
 Methods are found through ``@route``, the same discovery the route
 coverage test uses. For every declared route the spec has, the docstring
@@ -169,7 +169,7 @@ class TestResourceDocstrings:
     )
 
   def test_every_module_docstring_names_its_tags(self: TestResourceDocstrings) -> None:
-    """Each resource class's module names the tags of the routes it declares."""
+    """Each resource class's module names its routes' tags."""
     problems = [
       problem for cls in resource_classes() for problem in tag_problems(
         cls.__name__,
@@ -305,7 +305,7 @@ class TestDocstringRules:
     ]
 
   def test_missing_caveat_fails(self: TestDocstringRules) -> None:
-    """A later description paragraph missing from the docstring is reported."""
+    """A missing later description paragraph is reported."""
     problems = docstring_problems("S.no_caveat", _Stand.no_caveat, SPEC)  # act
 
     assert problems == [
@@ -320,7 +320,7 @@ class TestDocstringRules:
     assert len(problems) == 2
 
   def test_several_routes_need_every_summary(self: TestDocstringRules) -> None:
-    """A method dispatching to two routes carries both summaries, in any order."""
+    """A method on two routes carries both summaries, in any order."""
     assert docstring_problems("S.both_summaries", _Stand.both_summaries, SPEC) == []
 
   def test_several_routes_missing_one_summary_fails(self: TestDocstringRules) -> None:
@@ -343,7 +343,7 @@ THINGS = (RouteKey("DELETE", "/object/thing/{id}"), RouteKey("GET", "/list/objec
 
 
 class TestTagRule:
-  """The tag rule passes a module naming every tag and fails one that does not."""
+  """The tag rule passes a module naming every tag and fails the rest."""
 
   def test_every_tag_named_passes(self: TestTagRule) -> None:
     """Both tags as literals, one wrapped across a line: no problems."""

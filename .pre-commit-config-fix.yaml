@@ -155,6 +155,19 @@ repos:
       - id: pydocstyle
         description: Check Python docstring conventions
 
+  # Comments and docstrings wrap at 78 columns (CONVENTIONS.md); the hook
+  # has no fix mode, so both configs run it as a check. The generated
+  # models carry the spec's descriptions as the generator writes them.
+  - repo: local
+    hooks:
+      - id: check-wrap
+        name: check-wrap
+        description: Check comments and docstrings wrap at 78 columns
+        language: python
+        entry: python check_wrap.py
+        types: [python]
+        exclude: ^bw_serve_client/_generated/
+
   # 10. Security scanning (after code is properly formatted)
   - repo: https://github.com/PyCQA/bandit
     rev: 1.8.6

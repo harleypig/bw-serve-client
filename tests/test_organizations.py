@@ -112,7 +112,10 @@ class TestOrganizationsConfirmMember:
   def test_posts_member_in_path_and_organization_in_query(
     self: TestOrganizationsConfirmMember, make_client: MakeClient, sent: list[httpx.Request]
   ) -> None:
-    """POST /confirm/org-member/{id}?organizationId=..., no body, returns None."""
+    """POST /confirm/org-member/{id}?organizationId=... returns None.
+
+    No body is sent.
+    """
     orgs = Organizations(make_client(json_body={"success": True}))
 
     result = orgs.confirm_member(UNKNOWN_ID, ORG_ID)  # act
@@ -224,7 +227,7 @@ class TestOrganizationsContract:
   def test_handled_failure_returns_the_handlers_value(
     self: TestOrganizationsContract, call: Call, make_client: MakeClient, returning_handler: ReturningHandler
   ) -> None:
-    """A handler that returns instead of raising supplies the method's result."""
+    """A handler that returns instead of raising supplies the result."""
     client = make_client(status=400, json_body={"success": False, "message": "Not found."})
     orgs = Organizations(client, error_handler=returning_handler)
 

@@ -1,4 +1,4 @@
-"""The changelog draft, built from detect's data rather than its report (#117).
+"""The changelog draft, built from detect's data, not its report (#117).
 
 ``upstream/detect.py --draft-data PATH`` writes the changed sources, spec
 changes and route changes as JSON; ``pipeline.py`` drafts the changelog
@@ -274,7 +274,10 @@ class TestDraftChangelog:
     assert "No draft: `CHANGELOG.md` is missing." in (repo / "change-report.md").read_text(encoding="utf-8")
 
   def test_changelog_without_unreleased(self: TestDraftChangelog, repo: Path) -> None:
-    """A changelog with no Unreleased heading is left alone; the report says why."""
+    """A changelog with no Unreleased heading is left alone.
+
+    The report says why.
+    """
     (repo / "CHANGELOG.md").write_text("# Changelog\n\n## [0.1.0]\n", encoding="utf-8")
 
     pipeline.draft_changelog(write(repo, CHANGED))
@@ -288,7 +291,10 @@ class TestPipelineDetect:
 
   @pytest.mark.parametrize(("code", "drafted"), [(0, False), (2, True), (1, False), (-9, False)])
   def test_drafts_only_on_change(self: TestPipelineDetect, mocker: MockerFixture, code: int, drafted: bool) -> None:
-    """Detect drafts only after a run that reported a change, keeping its exit code."""
+    """Detect drafts only after a run reporting a change.
+
+    The run's exit code is kept.
+    """
     process = mocker.patch.object(pipeline.subprocess, "run")
     process.return_value.returncode = code
     draft = mocker.patch.object(pipeline, "draft_changelog")

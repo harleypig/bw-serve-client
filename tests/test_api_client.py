@@ -85,7 +85,7 @@ class TestApiClient:
     assert client.timeout == 30
 
   def test_init_with_individual_parameters_defaults(self: "TestApiClient") -> None:
-    """Test ApiClient initialization with individual parameters using defaults."""
+    """Test ApiClient initialization from individual default parameters."""
     # Arrange
 
     client = ApiClient(protocol="https", domain="secure.example.com")  # act
@@ -109,13 +109,16 @@ class TestApiClient:
      ("127.0.0.1", "http://127.0.0.1:8087"), ("vault.example", "http://vault.example:8087")],
   )
   def test_init_brackets_bare_ipv6_domain(self: "TestApiClient", domain: str, base_url: str) -> None:
-    """A bare IPv6 domain is bracketed; a bracketed one, IPv4 and a hostname are left alone."""
+    """A bare IPv6 domain is bracketed.
+
+    A bracketed one, IPv4 and a hostname are left alone.
+    """
     client = ApiClient(domain=domain)  # act
 
     assert client.base_url == base_url
 
   def test_bare_ipv6_domain_reaches_server(self: "TestApiClient", make_client: MakeClient, sent: list[httpx.Request]) -> None:
-    """A request from a client built with domain="::1" goes to host ::1 on the client's port."""
+    """A client built with domain="::1" sends to host ::1 on its port."""
     client = make_client(json_body={"ok": True}, domain="::1", port=9000)
 
     result = client.get("/status")  # act
@@ -473,7 +476,7 @@ class TestApiClient:
     assert result == payload
 
   def test_deserialize_data_json_media_type_any_case(self: "TestApiClient") -> None:
-    """The application/json media type is parsed whatever its case and parameters."""
+    """The JSON media type is parsed whatever its case and parameters."""
     client = ApiClient()
     response = httpx.Response(200, content=b'{"key": "value"}', headers={"Content-Type": "Application/JSON; charset=utf-8"})
 
@@ -485,7 +488,7 @@ class TestApiClient:
     "content_type", ["application/json-seq", "application/problem+json", "text/plain; note=application/json"]
   )
   def test_deserialize_data_other_type_containing_json_is_text(self: "TestApiClient", content_type: str) -> None:
-    """A Content-Type that contains application/json but is another media type comes back as text."""
+    """A media type merely containing application/json comes back as text."""
     client = ApiClient()
     response = httpx.Response(200, content=b'{"key": "value"}', headers={"Content-Type": content_type})
 
@@ -574,7 +577,7 @@ class TestApiClient:
      (418, ValidationError)],
   )
   def test_make_request_error_status(self: "TestApiClient", status: int, error: type, make_client: MakeClient) -> None:
-    """An error status from the server raises its domain error, keeping the status."""
+    """A server error status raises its domain error, keeping the status."""
     client = make_client(status=status, json_body={"message": "nope"})
 
     with pytest.raises(error, match="nope") as exc_info:  # act
@@ -604,7 +607,10 @@ class TestApiClient:
     ],
   )
   def test_forbidden_names_the_host(self: "TestApiClient", base_url: str, host: str, make_client: MakeClient) -> None:
-    """Bw serve's Host-check 403 is a ValidationError naming the Host sent, not a vault state."""
+    """Bw serve's Host-check 403 is a ValidationError naming the Host sent.
+
+    It is not reported as a vault state.
+    """
     client = make_client(status=403, text_body="Forbidden", base_url=base_url)
 
     with pytest.raises(ValidationError) as exc_info:  # act
@@ -713,7 +719,7 @@ class TestApiClient:
   # The warning is what shows the JSON branch ran: the plain-text branch
   # returns the same string.
   def test_deserialization_error_fallback(self: "TestApiClient", make_client: MakeClient, caplog: pytest.LogCaptureFixture) -> None:
-    """A JSON response that does not parse comes back as its text, with a warning."""
+    """A JSON response that does not parse comes back as text, warned."""
     client = make_client(text_body="Invalid JSON response", content_type="application/json")
     caplog.set_level(logging.WARNING, logger="bw_serve_client.api_client")
 
@@ -723,7 +729,7 @@ class TestApiClient:
     assert any(record.getMessage().startswith("Failed to parse JSON response") for record in caplog.records)
 
   def test_query_values_are_not_logged(self: "TestApiClient", make_client: MakeClient, caplog: pytest.LogCaptureFixture) -> None:
-    """The debug log names the query parameters and leaves their values out."""
+    """The debug log names the query parameters, leaving values out."""
     client = make_client(json_body={})
     caplog.set_level(logging.DEBUG, logger="bw_serve_client.api_client")
 
@@ -804,7 +810,7 @@ class TestApiClient:
   def test_json_content_type_with_parameters_sends_json(
     self: "TestApiClient", make_client: MakeClient, sent: list[httpx.Request]
   ) -> None:
-    """A JSON content type with a charset still sends the data as a JSON body."""
+    """A JSON content type with a charset still sends a JSON body."""
     client = make_client(json_body={})
 
     client._make_request("POST", "/test", data={"name": "x"}, headers={"Content-Type": "application/json; charset=utf-8"})  # act
@@ -861,7 +867,10 @@ class TestApiClientConnection:
   # drops a default port from the Host it derives from the URL.
   @pytest.mark.parametrize(("port", "path"), [(8087, ""), (80, ""), (8087, "/api")])
   def test_socket_round_trip(self: "TestApiClientConnection", port: int, path: str, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A request over a real Unix socket reaches the server with Host: localhost:<port>, under the base path."""
+    """A request over a real Unix socket reaches the server.
+
+    It carries Host: localhost:<port> and goes under the base path.
+    """
     # A relative socket path keeps under the AF_UNIX path limit (~108
     # bytes) however long TMPDIR is.
     with tempfile.TemporaryDirectory() as tmp:
@@ -899,7 +908,10 @@ class TestApiClientConnection:
     "socket_path", ["/" + "x" * (_SUN_PATH_SIZE - 1), "/" + "é" * (_SUN_PATH_SIZE // 2)], ids=["ascii", "multibyte"]
   )
   def test_too_long_socket_path_raises(self: "TestApiClientConnection", socket_path: str, mocker: MockerFixture) -> None:
-    """A socket path over the AF_UNIX limit is a ValidationError naming the cause, and nothing is sent (#172)."""
+    """A socket path over the AF_UNIX limit is a ValidationError (#172).
+
+    The error names the cause, and nothing is sent.
+    """
     handler = mocker.Mock(side_effect=_ok)
     mocker.patch('bw_serve_client.api_client.httpx.HTTPTransport', return_value=httpx.MockTransport(handler))
     client = ApiClient(base_url=f"unix://{socket_path}")
@@ -911,7 +923,10 @@ class TestApiClientConnection:
     handler.assert_not_called()
 
   def test_too_long_socket_path_goes_to_handler(self: "TestApiClientConnection", returning_handler: ReturningHandler) -> None:
-    """The injected error handler gets the too-long socket path as a ValidationError (#172)."""
+    """The handler gets a too-long socket path as a ValidationError.
+
+    See #172.
+    """
     client = ApiClient(base_url="unix:///" + "x" * _SUN_PATH_SIZE, error_handler=returning_handler)
 
     result = client.get("/status")  # act
@@ -923,7 +938,7 @@ class TestApiClientConnection:
     assert status_code is None
 
   def test_longest_socket_path_is_used(self: "TestApiClientConnection", mocker: MockerFixture) -> None:
-    """A socket path one byte under sun_path's size reaches the transport (#172)."""
+    """A socket path one byte under sun_path's size is sent (#172)."""
     socket_path = "/" + "x" * (_SUN_PATH_SIZE - 2)
     transport = mocker.patch('bw_serve_client.api_client.httpx.HTTPTransport', return_value=httpx.MockTransport(_ok))
 
@@ -933,7 +948,7 @@ class TestApiClientConnection:
     assert result == {}
 
   def test_caller_transport_used_as_is(self: "TestApiClientConnection", make_client: MakeClient, sent: list[httpx.Request]) -> None:
-    """A caller's transport carries every request, and no Host override is set."""
+    """A caller's transport carries every request, with no Host override."""
     client = make_client(json_body={"ok": True}, domain="vault", port=9000)
 
     result = client.get("/status")  # act
@@ -946,7 +961,10 @@ class TestApiClientConnection:
                                               ("transport", httpx.MockTransport(lambda request: httpx.Response(200)))],
                            ids=["default", "socket", "caller"])
   def test_session_ignores_environment_and_redirects(self: "TestApiClientConnection", key: str, value: Any) -> None:
-    """However the transport is chosen, the session trusts no environment settings and follows no redirect."""
+    """The session trusts no environment settings and follows no redirect.
+
+    This holds however the transport is chosen.
+    """
     client = ApiClient(**{key: value})  # act
 
     assert client.session.trust_env is False
@@ -967,7 +985,10 @@ class TestApiClientConnection:
   def test_proxy_in_environment_is_not_used(
     self: "TestApiClientConnection", start_server: Callable[[], _Server], monkeypatch: pytest.MonkeyPatch
   ) -> None:
-    """HTTP_PROXY and ALL_PROXY in the environment receive nothing; the request goes straight to bw serve."""
+    """HTTP_PROXY and ALL_PROXY in the environment receive nothing.
+
+    The request goes straight to bw serve.
+    """
     proxy = start_server()
     target = start_server()
     for name in ("HTTP_PROXY", "http_proxy", "ALL_PROXY", "all_proxy"):
@@ -987,7 +1008,10 @@ class TestApiClientConnection:
   def test_plain_http_to_other_host_warns(
     self: "TestApiClientConnection", key: str, value: Any, caplog: pytest.LogCaptureFixture
   ) -> None:
-    """Plain HTTP to a host other than this machine logs a warning that secrets cross the network unencrypted."""
+    """Plain HTTP to another host warns that secrets cross unencrypted.
+
+    Any host other than this machine counts.
+    """
     caplog.set_level(logging.WARNING, logger="bw_serve_client.api_client")
 
     client = ApiClient(**{key: value})  # act
@@ -1007,7 +1031,10 @@ class TestApiClientConnection:
   def test_local_or_encrypted_target_does_not_warn(
     self: "TestApiClientConnection", key: str, value: Any, caplog: pytest.LogCaptureFixture
   ) -> None:
-    """Loopback, a Unix socket and HTTPS log nothing; an unparseable URL is left for the request to report."""
+    """Loopback, a Unix socket and HTTPS log nothing.
+
+    An unparseable URL is left for the request to report.
+    """
     caplog.set_level(logging.WARNING, logger="bw_serve_client.api_client")
 
     ApiClient(**{key: value})  # act
@@ -1019,7 +1046,10 @@ class TestApiClientErrorHandling:
   """Failures go through the injected or default error handler."""
 
   def test_default_logger_is_left_unconfigured(self: "TestApiClientErrorHandling") -> None:
-    """Without a logger, the module logger is used with no handler or level set."""
+    """Without a logger, the module logger is used.
+
+    No handler or level is set on it.
+    """
     client = ApiClient()  # act
 
     assert client.logger is logging.getLogger("bw_serve_client.api_client")
@@ -1038,7 +1068,7 @@ class TestApiClientErrorHandling:
   def test_returning_handler_result_replaces_response(
     self: "TestApiClientErrorHandling", returning_handler: ReturningHandler, make_client: MakeClient
   ) -> None:
-    """A handler that returns has its value come back from the request method."""
+    """A handler that returns has its value come back from the request."""
     handler = returning_handler
     client = make_client(status=500, json_body={"message": "boom"}, error_handler=handler)
 
@@ -1065,7 +1095,10 @@ class TestApiClientErrorHandling:
   def test_invalid_url_goes_to_handler(
     self: "TestApiClientErrorHandling", returning_handler: ReturningHandler, make_client: MakeClient, sent: list[httpx.Request]
   ) -> None:
-    """A URL httpx cannot build is a ValidationError for the handler, not a raw httpx error."""
+    """A URL httpx cannot build is a ValidationError for the handler.
+
+    It is not passed on as a raw httpx error.
+    """
     handler = returning_handler
     client = make_client(json_body={}, error_handler=handler)
 
@@ -1081,7 +1114,7 @@ class TestApiClientErrorHandling:
     assert isinstance(cause, httpx.InvalidURL)
 
   def test_invalid_url_raises_without_context(self: "TestApiClientErrorHandling", make_client: MakeClient) -> None:
-    """The default handler raises it with httpx's error as cause and no context."""
+    """The default handler raises it from httpx's error, with no context."""
     client = make_client(json_body={})
 
     with pytest.raises(ValidationError, match="Invalid URL") as exc_info:  # act
@@ -1091,7 +1124,7 @@ class TestApiClientErrorHandling:
     assert exc_info.value.__context__ is None
 
   def test_undecodable_error_body_goes_to_handler(self: "TestApiClientErrorHandling") -> None:
-    """An error body that is not valid UTF-8 still raises the status's domain error."""
+    """An error body that is not UTF-8 still raises its status's error."""
     client = ApiClient(transport=httpx.MockTransport(_undecodable))
 
     with pytest.raises(ExternalServiceError) as exc_info:  # act
@@ -1116,7 +1149,10 @@ class TestApiClientErrorHandling:
   def test_long_non_json_error_body_is_cut(
     self: "TestApiClientErrorHandling", make_client: MakeClient, caplog: pytest.LogCaptureFixture
   ) -> None:
-    """A non-JSON error body over 500 characters is cut in the error and its log record, which give its length."""
+    """A non-JSON error body over 500 characters is cut.
+
+    The error and its log record are both cut, and give its length.
+    """
     body = "x" * 500 + "s3cret" + "y" * 994
     client = make_client(status=502, text_body=body)
 
@@ -1128,7 +1164,7 @@ class TestApiClientErrorHandling:
     assert "s3cret" not in caplog.text
 
   def test_short_non_json_error_body_is_kept(self: "TestApiClientErrorHandling", make_client: MakeClient) -> None:
-    """A non-JSON error body of 500 characters or fewer is the whole message."""
+    """A non-JSON error body of 500 characters or fewer is kept whole."""
     body = "x" * 500
     client = make_client(status=502, text_body=body)
 
@@ -1194,7 +1230,10 @@ class _Server:
 
 @pytest.fixture
 def start_server() -> Iterator[Callable[[], _Server]]:
-  """Start _EchoHostHandler servers on free loopback ports, each stopped after the test."""
+  """Start _EchoHostHandler servers on free loopback ports.
+
+  Each is stopped after the test.
+  """
   with contextlib.ExitStack() as stack:
     yield lambda: stack.enter_context(_http_server())
 

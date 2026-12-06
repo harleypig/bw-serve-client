@@ -74,7 +74,7 @@ class ItemFields(Resource):
         path: The route's path template.
         parameters: The route's path-parameter model.
         item_id: Unique identifier of the item.
-        response_type: ``StringResponseSchema`` or ``SecretStringResponseSchema``.
+        response_type: The envelope model, plain or secret.
 
     Returns:
         The envelope's ``data``, or the error handler's return value.

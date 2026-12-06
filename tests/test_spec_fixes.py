@@ -79,7 +79,7 @@ class TestOperations:
     assert patched["paths"]["/items"]["get"]["parameters"][0]["schema"]["title"] == "SearchSchema"
 
   def test_add_refuses_existing_key(self: TestOperations) -> None:
-    """An add whose key already exists is stale: upstream may supply it now."""
+    """An add whose key already exists is stale: upstream may have it."""
     _, problems = apply({"op": "add", "path": [*PARAMS, {"name": "search"}, "schema", "type"], "value": "string"})
 
     assert problems == [
@@ -126,7 +126,10 @@ class TestOperations:
     ]
 
   def test_append_without_in_matches_only_elements_without_in(self: TestOperations) -> None:
-    """A named element with no ``in`` is not the same as a query parameter of that name."""
+    """A named element with no ``in`` is not a query parameter.
+
+    It differs from a query parameter of that name.
+    """
     patched, problems = apply({"op": "append", "path": PARAMS, "value": {"name": "search"}})
     _, taken = apply({
       "op": "append",
@@ -200,14 +203,17 @@ class TestMatching:
     assert message in problems[0]
 
   def test_null_selector_needs_the_key(self: TestMatching) -> None:
-    """A selector value of null matches only an element holding null, not one missing the key."""
+    """A null selector matches only an element holding null.
+
+    An element missing the key does not match.
+    """
     _, problems = apply({"op": "add", "path": [*PARAMS, {"in": "query", "required": None}, "schema", "title"], "value": "x"})
 
     assert len(problems) == 1
     assert "matches 0 elements, not 1" in problems[0]
 
   def test_every_failure_is_reported(self: TestMatching) -> None:
-    """All failing fixes are listed, each with its number, not just the first."""
+    """All failing fixes are listed, each numbered, not just the first."""
     _, problems = apply(
       {
         "op": "add",
@@ -338,7 +344,7 @@ class TestCommittedFiles:
   """The committed fixes, raw spec and patched spec agree."""
 
   def test_fixes_rebuild_the_committed_patched_spec(self: TestCommittedFiles) -> None:
-    """Applying the committed fixes to the committed raw spec yields the committed patched spec."""
+    """Applying the committed fixes to the raw spec gives the patched one."""
     raw = json.loads((UPSTREAM / "vault-management-api-original.json").read_text(encoding="utf-8"))
     committed = json.loads((UPSTREAM / "vault-management-api-fixed.json").read_text(encoding="utf-8"))
 

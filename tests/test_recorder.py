@@ -121,7 +121,7 @@ class TestSecretsOf:
     assert result == ["k", "https://vw/#/send/a/k"]
 
   def test_collects_totp_code(self: TestSecretsOf) -> None:
-    """The TOTP code is collected, though it expires seconds after recording."""
+    """The TOTP code is collected, though it expires within seconds."""
     result = record.secrets_of(_case("item-field-totp"), 200, {"data": {"object": "string", "data": "123456"}})  # act
 
     assert result == ["123456"]
@@ -162,7 +162,10 @@ class TestSecretsOf:
     ],
   )
   def test_missing_member_names_case(self: TestSecretsOf, name: str, body: object) -> None:
-    """A success lacking a member to redact fails as RuntimeError naming the case."""
+    """A success lacking a member to redact fails as RuntimeError.
+
+    The error names the case.
+    """
     with pytest.raises(RuntimeError, match=f"^{name}: the response lacks a member to redact"):
       record.secrets_of(_case(name), 200, body)
 
@@ -233,7 +236,10 @@ class TestKeptOf:
     ],
   )
   def test_missing_member_names_case(self: TestKeptOf, name: str, body: object, member: str) -> None:
-    """A success lacking a member to keep fails as RuntimeError naming the case and member."""
+    """A success lacking a member to keep fails as RuntimeError.
+
+    The error names the case and member.
+    """
     with pytest.raises(RuntimeError, match=f"^{name}: the response lacks a member to keep \\({member}"):
       record.kept_of(_case(name), 200, body)
 

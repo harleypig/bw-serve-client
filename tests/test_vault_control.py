@@ -63,7 +63,7 @@ class TestLock:
   """Tests for VaultControl.lock."""
 
   def test_posts_to_lock_and_returns_the_message(self: TestLock, make_client: MakeClient, sent: list[httpx.Request]) -> None:
-    """POST /lock with no body; the recorded confirmation comes back parsed."""
+    """POST /lock with no body; the recorded confirmation is parsed."""
     vault = VaultControl(_recorded_client(make_client, "lock"))
 
     result = vault.lock()  # act
@@ -79,7 +79,7 @@ class TestUnlock:
   """Tests for VaultControl.unlock."""
 
   def test_posts_password_and_returns_session_key(self: TestUnlock, make_client: MakeClient, sent: list[httpx.Request]) -> None:
-    """The password is sent in the clear; the session key comes back masked."""
+    """The password is sent in the clear; the session key is masked."""
     vault = VaultControl(make_client(json_body=_unlocked()))
 
     result = vault.unlock(PASSWORD)  # act
@@ -208,7 +208,7 @@ class TestSync:
   """Tests for VaultControl.sync."""
 
   def test_posts_to_sync_without_force(self: TestSync, make_client: MakeClient, sent: list[httpx.Request]) -> None:
-    """POST /sync with no query; the recorded confirmation comes back parsed."""
+    """POST /sync with no query; the recorded confirmation is parsed."""
     vault = VaultControl(_recorded_client(make_client, "sync"))
 
     result = vault.sync()  # act
@@ -287,7 +287,7 @@ class TestContract:
   def test_handled_failure_returns_the_handlers_value(
     self: TestContract, name: str, make_client: MakeClient, returning_handler: ReturningHandler
   ) -> None:
-    """A handler that returns instead of raising supplies the method's result."""
+    """A handler that returns instead of raising supplies the result."""
     client = make_client(status=400, json_body={"success": False, "message": "You are not logged in."})
     vault = VaultControl(client, error_handler=returning_handler)
 

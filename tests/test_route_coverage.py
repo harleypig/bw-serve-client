@@ -1,4 +1,4 @@
-"""Every spec route is implemented by a resource method or excluded with a reason.
+"""Every spec route is implemented by a resource method or excluded.
 
 A route is implemented when a method of a resource class declares it with
 ``@route``; it is excluded when ``route_exclusions.json`` lists it with a
@@ -197,7 +197,7 @@ class TestRouteCoverage:
   """The real routes, declarations and exclusions."""
 
   def test_every_route_is_implemented_or_excluded(self: TestRouteCoverage) -> None:
-    """No spec route is unaccounted for, and no declaration or exclusion is stale."""
+    """No route is unaccounted for; no declaration or exclusion is stale."""
     problems = check_tree()  # act
 
     assert problems == []

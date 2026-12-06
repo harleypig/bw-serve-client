@@ -116,7 +116,7 @@ class TestCategoryForStatus:
   # variant to pin the case-insensitive match.
   @pytest.mark.parametrize("message", ["Vault is locked.", "You are not logged in.", "VAULT IS LOCKED"])
   def test_locked_or_logged_out_400_is_user_error(self: TestCategoryForStatus, message: str) -> None:
-    """A 400 saying the vault is locked or no one is logged in is a user error."""
+    """A 400 for a locked vault or no login is a user error."""
     assert category_for_status(400, message) is UserError
 
   def test_wrong_master_password_400_is_user_error(self: TestCategoryForStatus) -> None:

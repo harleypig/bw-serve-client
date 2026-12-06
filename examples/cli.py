@@ -12,7 +12,8 @@ missing. Run it with::
 
     python examples/cli.py --help
     python examples/cli.py setup
-    python examples/cli.py --url unix:///run/user/1000/bw.sock items --search github
+    python examples/cli.py --url unix:///run/user/1000/bw.sock items
+    python examples/cli.py items --search github
     python examples/cli.py item <id> --show-secrets
 
 Set ``BW_SERVE_URL`` or pass ``--url`` to reach a ``bw serve`` somewhere
@@ -248,11 +249,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: Optional[list[str]] = None, connect: Callable[..., ApiClient] = ApiClient) -> int:
-  """Parse the command line, run one command and map its failure to an exit status.
+  """Parse the command line, run one command, map a failure to an exit status.
 
   Args:
-    argv: The arguments, without the program name; ``sys.argv[1:]`` when ``None``.
-    connect: Builds the client; the tests pass one that answers from recordings.
+    argv: The arguments, without the program name; ``sys.argv[1:]`` when
+        ``None``.
+    connect: Builds the client; the tests pass one that answers from
+        recordings.
 
   Returns:
     The process exit status.

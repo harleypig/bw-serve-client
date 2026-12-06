@@ -25,13 +25,14 @@ if TYPE_CHECKING:
 
 
 class Utilities(Resource):
-  """Generate passwords, and fetch object templates and the fingerprint phrase.
+  """Generate passwords; fetch object templates and the fingerprint phrase.
 
   bw serve refuses ``template`` and ``fingerprint`` while the vault is
   locked, which is a :class:`~bw_serve_client.errors.UserError`;
-  ``generate`` works either way. Construction, logging and error handling are :class:`Resource`'s. Every
-  method returns what the error handler returned, in place of its result,
-  when a failure is handled without raising.
+  ``generate`` works either way. Construction, logging and error handling
+  are :class:`Resource`'s. Every method returns what the error handler
+  returned, in place of its result, when a failure is handled without
+  raising.
   """
 
   # ---------------------------------------------------------------------------

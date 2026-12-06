@@ -148,7 +148,7 @@ class TestValidation:
   def test_invalid_input_raises_before_sending(
     self: TestValidation, make_client: MakeClient, sent: list[httpx.Request], kwargs: dict[str, Any]
   ) -> None:
-    """Input that fails its model is a ValidationError, and nothing is sent."""
+    """Input that fails its model is a ValidationError; nothing is sent."""
     resource = Resource(make_client())
 
     with pytest.raises(ValidationError, match="invalid") as exc_info:  # act
@@ -223,7 +223,10 @@ class TestRequestBody:
     assert request.url.query == b""
 
   def test_root_model_body_is_validated(self: TestRequestBody, make_client: MakeClient, sent: list[httpx.Request]) -> None:
-    """Each element of a RootModel body is validated, and a failure names its position."""
+    """Each element of a RootModel body is validated.
+
+    A failure names its position.
+    """
     resource = Resource(make_client(json_body=_ok(None)))
 
     with pytest.raises(ValidationError, match=r"invalid body for POST /move/x/y: 1: "):
@@ -322,7 +325,7 @@ class TestResponseParsing:
 
 # -----------------------------------------------------------------------------
 class TestMember:
-  """_member takes one member of a parsed response and passes anything else through."""
+  """_member takes one member of a response, passing others through."""
 
   def test_returns_the_member_of_the_model(self: TestMember) -> None:
     """A parsed response yields the named member."""
@@ -363,7 +366,7 @@ class TestStatusHandling:
   def test_resource_handler_is_used_not_the_clients(
     self: TestStatusHandling, make_client: MakeClient, returning_handler: ReturningHandler
   ) -> None:
-    """The resource's handler gets the failure even though the client's would raise."""
+    """The resource's handler gets a failure the client's would raise."""
     client = make_client(status=500, json_body={"success": False, "message": "boom"})
     assert isinstance(client.error_handler, DefaultErrorHandler)
     resource = Resource(client, error_handler=returning_handler)
@@ -421,7 +424,10 @@ class TestRouteDeclaration:
     assert str(RouteKey("PUT", "/object/folder/{id}")) == "PUT /object/folder/{id}"
 
   def test_routed_methods_reads_only_the_class_namespace(self: TestRouteDeclaration) -> None:
-    """Declared methods are listed by the class defining them, never by a subclass."""
+    """Declared methods are listed by their defining class only.
+
+    A subclass never lists them.
+    """
 
     class Base:
 

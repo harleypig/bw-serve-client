@@ -213,7 +213,7 @@ class TestGenerate:
     assert sent == []
 
   def test_options_are_keyword_only(self: TestGenerate, make_client: MakeClient) -> None:
-    """Thirteen options of a few types are too easy to pass in the wrong slot."""
+    """Thirteen options of few types are too easy to pass misplaced."""
     utilities = Utilities(make_client(json_body=_generated()))
 
     with pytest.raises(TypeError):
@@ -249,7 +249,7 @@ class TestContract:
   def test_handled_failure_returns_the_handlers_value(
     self: TestContract, name: str, make_client: MakeClient, returning_handler: ReturningHandler
   ) -> None:
-    """A handler that returns instead of raising supplies the method's result."""
+    """A handler that returns instead of raising supplies the result."""
     client = make_client(status=400, json_body={"success": False, "message": "Bad request."})
     utilities = Utilities(client, error_handler=returning_handler)
 
@@ -263,7 +263,10 @@ class TestContract:
   def test_unparseable_success_goes_to_the_handler(
     self: TestContract, name: str, make_client: MakeClient, returning_handler: ReturningHandler
   ) -> None:
-    """A success whose data does not parse reaches the handler, not the caller."""
+    """A success whose data does not parse reaches the handler.
+
+    It does not reach the caller.
+    """
     client = make_client(json_body={"success": True, "data": {"object": "list"}})
     utilities = Utilities(client, error_handler=returning_handler)
 

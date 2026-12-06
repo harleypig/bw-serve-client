@@ -26,13 +26,14 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: "pages"
-  cancel-in-progress: false
-
 jobs:
+  # A build is grouped by ref, so a newer push to one pull request cancels
+  # its superseded build, and no other ref's run can cancel it.
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
+    concurrency:
+      group: docs-build-${{ github.ref }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,11 +59,16 @@ jobs:
         with:
           path: docs/html/_build/html
 
+  # Only the deploy shares the "pages" group: one deploy runs at a time,
+  # and an in-progress deploy is never cancelled.
   deploy:
+    concurrency:
+      group: pages
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     needs: build
     if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main'
     steps:

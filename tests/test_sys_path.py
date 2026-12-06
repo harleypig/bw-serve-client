@@ -81,11 +81,14 @@ class TestCollection:
   """What collecting the whole suite leaves behind."""
 
   def test_tool_names_are_derived(self: TestCollection) -> None:
-    """The name set reaches every tool directory, so the check below is not vacuous."""
+    """The name set reaches every tool directory.
+
+    So the check below is not vacuous.
+    """
     assert {"detect", "spec_fixes", "generate", "pipeline"} <= tool_names()
 
   def test_leaves_sys_path_and_tool_names_alone(self: TestCollection) -> None:
-    """``sys.path`` is unchanged and no tool is importable by its bare name."""
+    """``sys.path`` is unchanged; no tool is importable by its bare name."""
     report = collect()
 
     assert report["code"] == 0

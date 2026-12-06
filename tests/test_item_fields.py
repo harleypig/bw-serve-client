@@ -150,7 +150,10 @@ class TestRecordedResponses:
     assert type(result) is int
 
   def test_never_existed_raises_validation_error(self: TestRecordedResponses, make_client: MakeClient) -> None:
-    """Bw serve's recorded 400 "Not found." is a ValidationError with its status."""
+    """Bw serve's recorded 400 "Not found." is a ValidationError.
+
+    It carries the status.
+    """
     payload = load_recorded("item-field-never-existed")
     fields = ItemFields(make_client(status=payload["response"]["status"], json_body=payload["response"]["body"]))
 
@@ -176,7 +179,10 @@ class TestExposed:
   def test_non_integer_count_is_external_service_error(
     self: TestExposed, value: Any, make_client: MakeClient, returning_handler: ReturningHandler
   ) -> None:
-    """A count that is not an integer is bw serve's failure, handed to the handler with the status."""
+    """A count that is not an integer is bw serve's failure.
+
+    It is handed to the handler with the status.
+    """
     fields = ItemFields(make_client(json_body=_string(value)), error_handler=returning_handler)
 
     result = fields.exposed(uuid4())  # act
@@ -188,7 +194,10 @@ class TestExposed:
     assert status_code == 200
 
   def test_non_integer_count_raises_by_default(self: TestExposed, make_client: MakeClient) -> None:
-    """With the default handler a non-integer count raises, carrying the status."""
+    """With the default handler a non-integer count raises.
+
+    The error carries the status.
+    """
     fields = ItemFields(make_client(json_body=_string("twelve")))
 
     with pytest.raises(ExternalServiceError, match="data:") as exc_info:

@@ -150,7 +150,7 @@ class TestAdd:
     assert sent == []
 
   def test_unknown_key_in_mapping_is_refused(self: TestAdd, make_client: MakeClient, sent: list[httpx.Request]) -> None:
-    """A mapping is not pruned: a misspelled or response-only key is refused."""
+    """A mapping is not pruned: a wrong or response-only key is refused."""
     items = VaultItems(make_client())
 
     with pytest.raises(ValidationError, match=r"id: Extra inputs are not permitted"):
@@ -427,7 +427,7 @@ class TestRestoreAndArchive:
     assert "authorization" not in request.headers
 
   def test_archive_unknown_item_raises(self: TestRestoreAndArchive, make_client: MakeClient) -> None:
-    """Bw serve's 400 "Not found." is a ValidationError carrying the status."""
+    """Bw serve's 400 "Not found." is a ValidationError with the status."""
     items = VaultItems(make_client(status=400, json_body=_response("item-archive-never-existed")))
 
     with pytest.raises(ValidationError, match="Not found.") as exc_info:
@@ -518,7 +518,7 @@ class TestList:
 
   @pytest.mark.parametrize("keyword", ["organization_id", "collection_id", "folder_id", "url"])
   def test_rejects_malformed_filter(self: TestList, keyword: str, make_client: MakeClient, sent: list[httpx.Request]) -> None:
-    """A filter that is not a UUID, or not a URL, is refused before sending."""
+    """A malformed UUID or URL filter is refused before sending."""
     items = VaultItems(make_client())
     filters: dict[str, Any] = {keyword: "not valid"}
 

@@ -20,7 +20,7 @@ concurrency:
 jobs:
   audit:
     name: Dependency audit (Python ${{ matrix.python }})
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-26.04
     strategy:
       fail-fast: false
       # pip-audit evaluates the lock's environment markers against the

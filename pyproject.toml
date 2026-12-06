@@ -282,8 +282,9 @@ commands = [["pytest", { replace = "posargs", extend = true }]]
 [tool.tox.env.lint]
 description = "Run the pre-commit check config (flake8, pyright and the rest)"
 base_python = ["python3.12"]
-deps = ["pre-commit"]
-commands_pre = []
+# pre-commit comes from the lock with the rest of the dev group, so the
+# version CI runs cannot drift from the locked one.
+commands_pre = [["poetry", "install", "--only", "dev"]]
 commands = [["pre-commit", "run", "--all-files", "--show-diff-on-failure"]]
 
 [tool.pytest.ini_options]

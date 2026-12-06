@@ -22,7 +22,7 @@ from bw_serve_client import ValidationError
 
 
 def main() -> int:
-  """Print what each field getter returns for the item named on the command line.
+  """Print what each field getter returns for the item named on the CLI.
 
   Returns:
     The process exit status.

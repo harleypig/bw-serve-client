@@ -39,7 +39,9 @@ RESOURCE_CLASSES = sorted(
 
 # -----------------------------------------------------------------------------
 def _snake(name: str) -> str:
-  """Spell a class name as its example's file stem: ``VaultItems`` -> ``vault_items``.
+  """Spell a class name as its example's file stem.
+
+  ``VaultItems`` becomes ``vault_items``.
 
   Args:
     name: A CamelCase class name.
@@ -83,7 +85,7 @@ def test_every_resource_class_has_an_example(name: str) -> None:
 
 # -----------------------------------------------------------------------------
 def test_stdlib_names_are_found() -> None:
-  """The stdlib name set is the interpreter's, so it must hold a known module."""
+  """The stdlib name set is the interpreter's; it must hold a known module."""
   assert "collections" in sys.stdlib_module_names
 
 
@@ -115,7 +117,7 @@ RELAYED = load_recorded("send-create-no-disabled")["response"]["body"]["message"
 
 # -----------------------------------------------------------------------------
 class TestDeviceApprovalUnavailable:
-  """``examples/device_approval.py`` tells an unsupported setup from other failures.
+  """``examples/device_approval.py`` tells an unsupported setup apart.
 
   The relayed message is the recorded shape of a server error bw serve
   passes on; only its ``statusCode`` changes between cases.
@@ -141,7 +143,7 @@ class TestDeviceApprovalUnavailable:
   def test_relayed_404_is_a_server_without_the_endpoint(
     self: TestDeviceApprovalUnavailable, spacing: str, unavailable: Any
   ) -> None:
-    """A relayed 404 means the server lacks the endpoint, however the JSON is spaced."""
+    """A relayed 404 means the endpoint is missing, however JSON is spaced."""
     relayed = json.loads(RELAYED)
     relayed["statusCode"] = 404
     message = json.dumps(relayed, separators=(",", ":" + spacing))
@@ -153,7 +155,7 @@ class TestDeviceApprovalUnavailable:
 
   @pytest.mark.parametrize("message", [RELAYED, "Not found.", "[404]", '{"statusCode": "404"}'])
   def test_other_failures_are_not_unavailability(self: TestDeviceApprovalUnavailable, message: str, unavailable: Any) -> None:
-    """Any other 400 -- another relayed status, plain text, other JSON -- is not."""
+    """Any other 400 -- relayed status, plain text, other JSON -- is not."""
     result = unavailable(ValidationError(message, status_code=400))  # act
 
     assert result is None
@@ -167,7 +169,7 @@ ITEM_PASSWORD = ITEM["response"]["body"]["data"]["login"]["password"]
 
 
 class TestCli:
-  """``examples/cli.py`` runs each command against recorded ``bw serve`` answers.
+  """``examples/cli.py`` runs each command against recorded answers.
 
   ``connect`` stands in for ``ApiClient``: it builds a real one over an
   ``httpx.MockTransport`` that answers each path from a recording, so the
@@ -189,7 +191,7 @@ class TestCli:
 
     Args:
       connected: Receives ``connect``'s keyword arguments.
-      responses: ``(path, status, body)``; a ``None`` body refuses the connection.
+      responses: ``(path, status, body)``; a ``None`` body refuses connection.
 
     Returns:
       A stand-in for ``ApiClient``.
@@ -244,7 +246,10 @@ class TestCli:
   def test_url_defaults_to_bw_serves_default(
     self: TestCli, cli: ModuleType, connected: dict[str, Any], monkeypatch: pytest.MonkeyPatch
   ) -> None:
-    """With no ``--url`` and no ``BW_SERVE_URL``, the app connects where ``bw serve`` listens by default."""
+    """With no --url or BW_SERVE_URL, the app uses bw serve's default.
+
+    It connects where ``bw serve`` listens by default.
+    """
     monkeypatch.delenv("BW_SERVE_URL", raising=False)
 
     cli.main(["status"], self.serve(connected, self.recorded("status-unlocked")))  # act
@@ -279,7 +284,7 @@ class TestCli:
 
   @pytest.fixture
   def item_with_hidden_field(self: TestCli) -> tuple[str, int, Any]:
-    """Answer ``item-get``'s path with its item plus one hidden custom field."""
+    """Answer ``item-get``'s path with its item and a hidden custom field."""
     path, status, body = self.recorded("item-get")
     body = json.loads(json.dumps(body))
     body["data"]["fields"] = [{"name": "pin", "value": "made-up-pin", "type": 1}]
@@ -303,7 +308,7 @@ class TestCli:
     self: TestCli, cli: ModuleType, connected: dict[str, Any], item_with_hidden_field: tuple[str, int, Any],
     capsys: pytest.CaptureFixture[str]
   ) -> None:
-    """``--show-secrets`` prints the password and the hidden field in the clear."""
+    """``--show-secrets`` prints the password and hidden field plainly."""
     cli.main(["item", ITEM_ID, "--show-secrets"], self.serve(connected, item_with_hidden_field))  # act
 
     out = capsys.readouterr().out
@@ -314,7 +319,10 @@ class TestCli:
   def test_no_server_prints_the_setup_steps(
     self: TestCli, cli: ModuleType, connected: dict[str, Any], command: str, capsys: pytest.CaptureFixture[str]
   ) -> None:
-    """With nothing listening, the app prints the setup steps once and exits non-zero."""
+    """With nothing listening, the app prints the setup steps once.
+
+    It then exits non-zero.
+    """
     code = cli.main([command], self.serve(connected, ("/status", 0, None)))  # act
 
     captured = capsys.readouterr()
@@ -326,7 +334,10 @@ class TestCli:
   def test_too_long_socket_path_is_named(
     self: TestCli, cli: ModuleType, verbose: list[str], capsys: pytest.CaptureFixture[str]
   ) -> None:
-    """A socket path too long for AF_UNIX is reported as such, not as a missing bw serve (#172)."""
+    """A too-long socket path is reported as such (#172).
+
+    It is not reported as a missing bw serve.
+    """
     url = "unix:///" + "x" * 200
 
     code = cli.main([*verbose, "--url", url, "status"])  # act
@@ -341,7 +352,10 @@ class TestCli:
   def test_locked_vault_points_at_bw_unlock(
     self: TestCli, cli: ModuleType, connected: dict[str, Any], verbose: list[str], capsys: pytest.CaptureFixture[str]
   ) -> None:
-    """A locked vault is reported with ``bw unlock``, whether the error is raised or returned."""
+    """A locked vault is reported with ``bw unlock``.
+
+    This holds whether the error is raised or returned.
+    """
     code = cli.main([*verbose, "folders"], self.serve(connected, self.recorded("folders-list-locked")))  # act
 
     err = capsys.readouterr().err
@@ -373,7 +387,10 @@ class TestCli:
     self: TestCli, cli: ModuleType, connected: dict[str, Any], status: int, code_name: str, says: str,
     capsys: pytest.CaptureFixture[str]
   ) -> None:
-    """A refused request and a failing server each get a message and their own exit status."""
+    """A refused request and a failing server each get a message.
+
+    Each gets its own exit status.
+    """
     code = cli.main(["items"], self.serve(connected, ("/list/object/items", status, {"message": "boom"})))  # act
 
     assert code == getattr(cli, code_name)
@@ -395,7 +412,10 @@ class TestCli:
   def test_verbose_injects_a_logger_and_a_handler(
     self: TestCli, cli: ModuleType, connected: dict[str, Any], caplog: pytest.LogCaptureFixture
   ) -> None:
-    """``--verbose`` passes a logger, and a handler that returns user errors, and requests are logged."""
+    """``--verbose`` logs requests.
+
+    It passes a logger, and a handler that returns user errors.
+    """
     caplog.set_level(logging.DEBUG, logger="bw-serve-cli")
 
     cli.main(["--verbose", "status"], self.serve(connected, self.recorded("status-unlocked")))  # act

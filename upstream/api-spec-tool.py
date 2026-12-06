@@ -25,17 +25,20 @@ Exit Codes:
 
 Examples:
     # Analyze the API structure
-    python upstream/api-spec-tool.py analyze upstream/vault-management-api-original.json
+    python upstream/api-spec-tool.py analyze \\
+    upstream/vault-management-api-original.json
 
     # Extract routes in markdown format
     python upstream/api-spec-tool.py extract --format markdown \\
     upstream/vault-management-api-original.json
 
     # Quiet mode - suppress verbose output
-    python upstream/api-spec-tool.py analyze --quiet upstream/vault-management-api-original.json
+    python upstream/api-spec-tool.py analyze --quiet \\
+    upstream/vault-management-api-original.json
 
     # Debug mode - show detailed logging
-    python upstream/api-spec-tool.py analyze --debug upstream/vault-management-api-original.json
+    python upstream/api-spec-tool.py analyze --debug \\
+    upstream/vault-management-api-original.json
 """
 
 import argparse
@@ -62,8 +65,8 @@ class APISpecTool:
   """Unified tool for working with API specifications.
 
   This tool provides functionality for analyzing OpenAPI specifications and
-  extracting their routes. It initializes with the script directory for relative
-  path operations.
+  extracting their routes. It initializes with the script directory for
+  relative path operations.
   """
 
   # ---------------------------------------------------------------------------
@@ -97,7 +100,7 @@ class APISpecTool:
         TypeError: When the JSON file does not contain a dictionary.
         FileNotFoundError: When the specified file does not exist.
         JSONDecodeError: When the file contains invalid JSON.
-        APISpecToolError: When an unexpected error occurs while reading the file.
+        APISpecToolError: On an unexpected error while reading the file.
     """
     self._debug(f"Loading {description}: {file_path}")
     try:
@@ -133,8 +136,9 @@ class APISpecTool:
         swagger_file: Path to the Swagger/OpenAPI specification file.
 
     Returns:
-        Dict[str, Any]: Analysis results containing API information, authentication,
-            server info, response patterns, and validation rules.
+        Dict[str, Any]: Analysis results containing API information,
+            authentication, server info, response patterns, and validation
+            rules.
     """
     self._debug(f"Starting API structure analysis for: {swagger_file}")
     data = self.load_json_file(swagger_file, "swagger file")
@@ -383,7 +387,7 @@ class APISpecTool:
         analysis: The analysis dictionary to finalize.
         error_codes: Set of error codes found in the API.
         tags: Set of tags found in the API.
-        response_patterns: Dictionary mapping status codes to sets of response patterns.
+        response_patterns: Status codes mapped to sets of response patterns.
     """
     analysis['error_codes'] = sorted(error_codes)
     analysis['tags'] = sorted(tags)
@@ -561,8 +565,8 @@ class APISpecTool:
         swagger_file: Path to the Swagger/OpenAPI specification file.
 
     Returns:
-        List[Dict[str, Any]]: List of route dictionaries containing path, method,
-            and operation details.
+        List[Dict[str, Any]]: List of route dictionaries containing path,
+            method, and operation details.
     """
     self._debug(f"Extracting routes from: {swagger_file}")
     data = self.load_json_file(swagger_file, "swagger file")
@@ -657,7 +661,8 @@ class APISpecTool:
         routes: List of route dictionaries to format.
 
     Returns:
-        str: Formatted plain text string containing all routes grouped by tags.
+        str: Formatted plain text string containing all routes grouped by
+            tags.
     """
     output = []
 
@@ -848,7 +853,8 @@ def create_argument_parser() -> argparse.ArgumentParser:
   """Create and configure the argument parser.
 
   Returns:
-      argparse.ArgumentParser: Configured argument parser with all subcommands.
+      argparse.ArgumentParser: Configured argument parser with all
+          subcommands.
   """
   parser = argparse.ArgumentParser(
     description="Unified API Specification Tool for Bitwarden Vault Management API",

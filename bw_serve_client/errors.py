@@ -65,10 +65,10 @@ the message is the only thing that tells a user-side state from a bad
 request. It has no endpoint authentication, so a 401 can only mean a
 user-side state too. Its only 403 is its Host and Origin check: the request
 carried a ``Host`` it does not allow or an ``Origin`` at all, which is how
-the client was configured, not the state of the vault. A 404 means the caller's id or path names nothing,
-which is a fault in the request rather than in the user's vault state; the
-status code is kept on the error for a caller that needs to tell it apart
-from a 400.
+the client was configured, not the state of the vault. A 404 means the
+caller's id or path names nothing, which is a fault in the request rather
+than in the user's vault state; the status code is kept on the error for
+a caller that needs to tell it apart from a 400.
 """
 
 from __future__ import annotations
@@ -211,7 +211,7 @@ class ErrorHandler(Protocol):
     Args:
       category: The failure's category, a :class:`BitwardenError` subclass.
       message: Human-readable description of the failure.
-      level: Severity as a stdlib ``logging`` level; ``None`` means the category's ``default_level``.
+      level: ``logging`` level; ``None`` is the category's ``default_level``.
       status_code: HTTP status, or ``None`` when there was no response.
       cause: The exception that triggered the failure, if any.
     """
@@ -259,7 +259,7 @@ class DefaultErrorHandler:
     Args:
       category: The failure's category, a :class:`BitwardenError` subclass.
       message: Human-readable description of the failure.
-      level: ``logging`` level; ``None`` takes the category's ``default_level``.
+      level: ``logging`` level; ``None`` is the category's ``default_level``.
       status_code: HTTP status, or ``None`` when there was no response.
       cause: The triggering exception, kept as the error's ``__cause__``.
 

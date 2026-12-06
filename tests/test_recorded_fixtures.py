@@ -420,7 +420,10 @@ class TestRecordings:
     assert load_recorded("unlock")["response"]["body"]["data"]["raw"] == "<redacted>"
 
   def test_secret_places_are_derived(self: TestRecordings) -> None:
-    """The derivation reaches the known secrets, so the check below is not vacuous."""
+    """The derivation reaches the known secrets.
+
+    So the check below is not vacuous.
+    """
     places = {(name, where) for name in RECORDED for where, _ in _secret_places(load_recorded(name))}
 
     # Assert
@@ -434,7 +437,7 @@ class TestRecordings:
 
   @pytest.mark.parametrize("name", RECORDED)
   def test_other_secrets_are_redacted(self: TestRecordings, name: str) -> None:
-    """Every secret a recording holds shows the marker, unless made up on purpose.
+    """Every recorded secret shows the marker, unless made up on purpose.
 
     The places are derived: every member a generated model types
     ``SecretStr``, wherever it appears in either body, and the payload of
@@ -485,7 +488,7 @@ def _item_with_field(field_type: int, value: str) -> Payload:
 
 
 class TestCustomFieldSecrets:
-  """A custom field's value is a secret to redact only when the field is hidden.
+  """A custom field's value is a secret only when the field is hidden.
 
   These go red if the check flags a plain field (a future recording with a
   text custom field would fail as an unredacted secret) or stops flagging a

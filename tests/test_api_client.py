@@ -162,7 +162,7 @@ class TestApiClient:
     # Arrange
     client = ApiClient()
     response = Mock()
-    response.headers = {"content-type": "application/json"}
+    response.headers = httpx.Headers({"Content-Type": "application/json"})
     response.json.return_value = {"key": "value"}
 
     result = client._deserialize_data(response)  # act
@@ -174,7 +174,7 @@ class TestApiClient:
     """Test text response deserialization."""
     client = ApiClient()
     response = Mock()
-    response.headers = {"content-type": "text/plain"}
+    response.headers = httpx.Headers({"Content-Type": "text/plain"})
     response.text = "plain text"
 
     result = client._deserialize_data(response)  # act
@@ -355,7 +355,7 @@ class TestApiClient:
     """Test JSON response deserialization with decode error."""
     client = ApiClient()
     response = Mock()
-    response.headers = {"content-type": "application/json"}
+    response.headers = httpx.Headers({"Content-Type": "application/json"})
     response.json.side_effect = json.JSONDecodeError("Invalid JSON", "", 0)
     response.text = "invalid json"
 
@@ -367,7 +367,7 @@ class TestApiClient:
     """Test deserialization with empty response."""
     client = ApiClient()
     response = Mock()
-    response.headers = {"content-type": "application/json"}
+    response.headers = httpx.Headers({"Content-Type": "application/json"})
     response.json.return_value = {}
     response.text = ""
 
@@ -379,7 +379,7 @@ class TestApiClient:
     """Test deserialization with None response."""
     client = ApiClient()
     response = Mock()
-    response.headers = {"content-type": "application/json"}
+    response.headers = httpx.Headers({"Content-Type": "application/json"})
     response.json.return_value = None
     response.text = ""
 
@@ -391,7 +391,7 @@ class TestApiClient:
     """Test deserialization with list response."""
     client = ApiClient()
     response = Mock()
-    response.headers = {"content-type": "application/json"}
+    response.headers = httpx.Headers({"Content-Type": "application/json"})
     response.json.return_value = [1, 2, 3, {"key": "value"}]
     response.text = ""
 
@@ -404,7 +404,7 @@ class TestApiClient:
     """Test deserialization with nested data response."""
     client = ApiClient()
     response = Mock()
-    response.headers = {"content-type": "application/json"}
+    response.headers = httpx.Headers({"Content-Type": "application/json"})
     nested_data = {"level1": {"level2": {"level3": "deep_value", "array": [1, 2, 3]}}}
     response.json.return_value = nested_data
     response.text = ""
@@ -417,7 +417,7 @@ class TestApiClient:
     """Test deserialization with unicode data response."""
     client = ApiClient()
     response = Mock()
-    response.headers = {"content-type": "application/json"}
+    response.headers = httpx.Headers({"Content-Type": "application/json"})
     unicode_data = {"unicode": "测试", "emoji": "🚀"}
     response.json.return_value = unicode_data
     response.text = ""
@@ -430,7 +430,7 @@ class TestApiClient:
     """Test deserialization with mixed content type header."""
     client = ApiClient()
     response = Mock()
-    response.headers = {"content-type": "application/json; charset=utf-8"}
+    response.headers = httpx.Headers({"Content-Type": "application/json; charset=utf-8"})
     response.json.return_value = {"key": "value"}
     response.text = ""
 
@@ -442,7 +442,7 @@ class TestApiClient:
     """Test deserialization with no content type header."""
     client = ApiClient()
     response = Mock()
-    response.headers = {}
+    response.headers = httpx.Headers()
     response.text = "plain text response"
 
     result = client._deserialize_data(response)  # act
@@ -453,7 +453,7 @@ class TestApiClient:
     """Test deserialization with XML content type."""
     client = ApiClient()
     response = Mock()
-    response.headers = {"content-type": "application/xml"}
+    response.headers = httpx.Headers({"Content-Type": "application/xml"})
     response.text = "<root><item>value</item></root>"
 
     result = client._deserialize_data(response)  # act

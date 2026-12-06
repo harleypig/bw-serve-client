@@ -168,6 +168,77 @@ class TestSecretsOf:
 
 
 # -----------------------------------------------------------------------------
+class TestKeptOf:
+  """A case's placeholder values come from successes, or the case is named."""
+
+  def test_keeps_attachment_id(self: TestKeptOf) -> None:
+    """The first attachment's id is kept for the download and delete paths."""
+    body = {"data": {"attachments": [{"id": "a1"}, {"id": "a2"}]}}
+
+    result = record.kept_of(_case("attachment-create"), 200, body)  # act
+
+    assert result == {"attachment_id": "a1"}
+
+  def test_keeps_list_entry_id(self: TestKeptOf) -> None:
+    """A list case keeps the id of its first entry."""
+    body = {"data": {"object": "list", "data": [{"id": "o1"}]}}
+
+    result = record.kept_of(_case("organizations-list"), 200, body)  # act
+
+    assert result == {"org_id": "o1"}
+
+  def test_failure_keeps_none(self: TestKeptOf) -> None:
+    """A failed case is not read, since its body lacks the members."""
+    result = record.kept_of(_case("folder-create"), 400, {"success": False})  # act
+
+    assert result == {}
+
+  def test_case_without_keep_keeps_none(self: TestKeptOf) -> None:
+    """A case that keeps nothing returns nothing, whatever its body."""
+    result = record.kept_of(_case("folder-get"), 200, {"success": True})  # act
+
+    assert result == {}
+
+  # Each body breaks a different link of the chain the keep callable walks,
+  # so the three exception types the guard turns into RuntimeError are all
+  # reached: KeyError (a member missing), IndexError (an empty list) and
+  # TypeError (null where a list should be). The match pins both the case
+  # name and the member, which is what the bare exception never said.
+  @pytest.mark.parametrize(
+    ("name", "body", "member"),
+    [
+      ("attachment-create", {
+        "data": {
+          "id": "i"
+        }
+      }, r"KeyError: 'attachments'"),
+      ("attachment-create", {
+        "data": {
+          "attachments": []
+        }
+      }, r"IndexError: "),
+      ("attachment-create", {
+        "data": {
+          "attachments": None
+        }
+      }, r"TypeError: "),
+      ("folder-create", {
+        "success": True
+      }, r"KeyError: 'data'"),
+      ("organizations-list", {
+        "data": {
+          "data": []
+        }
+      }, r"IndexError: "),
+    ],
+  )
+  def test_missing_member_names_case(self: TestKeptOf, name: str, body: object, member: str) -> None:
+    """A success lacking a member to keep fails as RuntimeError naming the case and member."""
+    with pytest.raises(RuntimeError, match=f"^{name}: the response lacks a member to keep \\({member}"):
+      record.kept_of(_case(name), 200, body)
+
+
+# -----------------------------------------------------------------------------
 class TestWritePayloads:
   """A run's payloads replace the directory's, leaving no stale file."""
 

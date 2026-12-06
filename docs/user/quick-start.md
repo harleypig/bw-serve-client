@@ -83,6 +83,13 @@ implements the `ErrorHandler` protocol can replace the default. A `logger`
 passed to `ApiClient` receives the request and response records; a handler
 you construct logs errors to its own `logger`, so pass it the same one.
 
+A connection that fails to open is retried `max_retries` times (default
+3), so a `bw serve` that is still starting is waited for. Nothing else is
+retried: a request that reached `bw serve` is never sent again, so a write
+cannot happen twice, and a read that timed out is yours to retry. The
+client keeps no cache and does not limit how fast you call; the README's
+[*Retries, caching and rate limits*][readme-retry] shows a read retried.
+
 ## Connect another way
 
 - **Another host or port:** pass it in `base_url`, such as
@@ -136,6 +143,7 @@ items][tut-items] and [a script over a Unix socket][tut-socket], and a
 [ex-vault-control]: https://github.com/harleypig/bw-serve-client/blob/master/examples/vault_control.py
 [ex-vault-items]: https://github.com/harleypig/bw-serve-client/blob/master/examples/vault_items.py
 [install]: installation.md
+[readme-retry]: https://github.com/harleypig/bw-serve-client#retries-caching-and-rate-limits
 [trouble]: https://harleypig.github.io/bw-serve-client/guides/troubleshooting.html
 [tut-items]: https://harleypig.github.io/bw-serve-client/guides/organise-items.html
 [tut-socket]: https://harleypig.github.io/bw-serve-client/guides/script-over-socket.html

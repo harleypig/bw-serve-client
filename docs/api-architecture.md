@@ -185,6 +185,67 @@ other undeclared route.
   empty and an `accessUrl` ending in `/undefined`, so its Sends cannot be
   opened.
 
+## Retry, Caching and Rate Limiting
+
+The client retries a failed connection and nothing else, keeps no cache,
+and does not pace its requests. Each was weighed against what `bw serve`
+is: a local server, on loopback or a Unix socket, in front of one user's
+unlocked vault (#58 - retry, caching and rate limiting).
+
+### Retry: connections only, adopted
+
+`ApiClient` builds its transport as
+`httpx.HTTPTransport(retries=max_retries)`, with `uds=` as well over a
+socket, and `max_retries` defaults to 3. httpx documents the option as
+*"the maximum number of retries when trying to establish a connection"*,
+and says requests *"will be retried the given number of times in case an
+`httpx.ConnectError` or an `httpx.ConnectTimeout` occurs"*
+([httpx, *Transports*][httpx-transports]). httpcore waits 0, 0.5 and 1
+second before the three retries, so a refused connection raises after
+about 1.5 seconds.
+
+- **Safe to replay.** Only a connection that never opened is retried, so
+  no request has been sent, and an `add`, `modify` or `delete` cannot run
+  twice. A request that reached `bw serve` is never sent again, whether it
+  timed out waiting for the answer or got an error status.
+- **Worth having.** `bw serve` takes about a second to start answering
+  ([When to use it][when]), so a script that starts it and connects at
+  once lands inside the retry window rather than failing.
+- **Not extended.** Retrying a sent request could replay a write, and the
+  client cannot tell whether a request that timed out was carried out. A
+  caller who knows its call is a read can retry it, as the README's
+  [*Retries, caching and rate limits*][readme-retry] shows.
+- **Reversible.** `max_retries=0` turns it off. A caller's own
+  `transport=` is used as given, so `max_retries` does not apply to it.
+
+`tests/test_api_client.py` checks that the argument reaches the transport,
+over TCP and over a socket.
+
+### Caching: declined
+
+A cache would hold decrypted vault data in memory beyond the caller's own
+objects, for as long as the client lives, where the caller cannot see or
+drop it. It would also go stale against a vault that other clients and
+`bw serve`'s own sync change underneath it. The
+[security review][security], F10, already tells callers not to cache
+models that hold secrets; a library cache would do exactly that for them.
+A read takes milliseconds over loopback ([When to use it][when]), so there
+is little to save. A caller who wants a cache can keep the models it
+reads, and owns their lifetime.
+
+The `TypeAdapter` cache in `resource.py`, one adapter per response type,
+holds types, never vault data.
+
+### Rate limiting: declined
+
+There is nothing to pace against. `bw serve` at `cli-v2026.10.1` runs
+three middlewares, origin protection, a body parser and a JSON formatter;
+there is no limiter (`apps/cli/src/commands/serve.command.ts`). The Vault
+Management API spec in `upstream/` documents only 200, 400, 404 and 500
+responses, and no recorded fixture holds a 429. The server has one user,
+who is the caller. A 429, should one ever arrive, raises a
+`ValidationError` with `status_code` 429 and is not retried.
+
 ## Class Implementation Guidelines
 
 When creating Python classes from API routes, consider the following elements
@@ -273,3 +334,7 @@ All API classes MUST implement:
 
 [examples]: ../examples/
 [exclusions]: ../tests/route_exclusions.json
+[httpx-transports]: https://www.python-httpx.org/advanced/transports/
+[readme-retry]: ../README.md#retries-caching-and-rate-limits
+[security]: developer/security-review.md
+[when]: when-to-use.md

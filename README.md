@@ -294,6 +294,38 @@ class alone. Its `logger=` receives only the class's one-line request trace;
 request and response records still go to the client's logger, and errors to
 the error handler.
 
+### Retries, caching and rate limits
+
+The client retries a connection that fails to open, `max_retries` times
+(default 3, about 1.5 seconds in all), which covers a `bw serve` that is
+still starting. A request that reached `bw serve` is never sent again, so a
+write cannot happen twice; a read timeout or an error status raises at
+once. `max_retries=0` turns retrying off, and a `transport=` of your own is
+used as it is. The client keeps no cache, so every read asks `bw serve`,
+and it does not limit how fast you call.
+
+To retry a read that timed out, catch the error yourself. A
+`status_code` of `None` means no response came back; do this for reads
+only, since a write that timed out may already have been made.
+
+```python
+from bw_serve_client import ApiClient, ExternalServiceError, Folders
+
+with ApiClient() as client:
+  for attempt in range(3):
+    try:
+      folders = Folders(client).list()
+      break
+
+    except ExternalServiceError as error:
+      if error.status_code is not None or attempt == 2:
+        raise
+```
+
+Why each was chosen is in [API architecture][arch-retry].
+
+[arch-retry]: docs/api-architecture.md#retry-caching-and-rate-limiting
+
 ### Unlocking over HTTP
 
 A server started locked can be unlocked through the library. The method

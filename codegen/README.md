@@ -78,6 +78,17 @@ The patched spec has none today. When it
 does, `generate.py` prints one warning per parameter on stderr, naming the
 route, and `pipeline.py build` shows it; the build still succeeds (#173).
 
+## Optional fields
+
+Decided on #90: a field the spec does not list as `required` defaults to
+`None`, so a caller leaves it out and a response that omits it still parses.
+`pyproject.toml` once set `strip-default-none`, which made every nullable
+field required: `StatusSchema.model_validate({"success": True})` failed on
+the missing `data`. That setting was removed (#92), and
+`tests/test_generated.py` (`TestOptionalFields`) pins it for a response
+model, `LockUnlockDataSchema`, and a request model, `ItemTemplateSchema`, and
+checks that a required field stays required.
+
 ## Model strictness
 
 Decided on #22 (2026-10-31): what a generated model does with a field it does

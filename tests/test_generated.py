@@ -276,6 +276,18 @@ class TestOptionalFields:
     with pytest.raises(pydantic.ValidationError, match="Field required"):
       models.ObjectItemIdPutPathParameters.model_validate({})
 
+  def test_item_request_needs_only_its_required_field(self: TestOptionalFields) -> None:
+    """A caller adding an item passes type alone; the rest default to None (#90)."""
+    item = models.ItemTemplateSchema.model_validate({"type": 1})  # act
+
+    assert item.folder_id is None
+    assert item.notes is None
+
+  def test_item_request_without_its_required_field_fails(self: TestOptionalFields) -> None:
+    """Optional fields alone do not make an item; type is still required (#90)."""
+    with pytest.raises(pydantic.ValidationError, match="type\n  Field required"):
+      models.ItemTemplateSchema.model_validate({"name": "Bank"})
+
 
 class TestDescriptions:
   """No spec fix leaves a placeholder where a description belongs."""

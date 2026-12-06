@@ -52,11 +52,11 @@ dlint = "^0.16.0"
 # can install for 3.11-3.13 as well. The audit in security.yml ignores the
 # advisories 3.10 is left with.
 dnspython = [
-    { version = ">=2.9.0", python = ">=3.11" },
+    { version = ">=2.9.2", python = ">=3.11" },
     { version = "*", python = "<3.11" },
 ]
 filelock = [
-    { version = ">=4.2.1", python = ">=3.11" },
+    { version = ">=4.3.0", python = ">=3.11" },
     { version = "*", python = "<3.11" },
 ]
 flake8 = ">=4.0.0"

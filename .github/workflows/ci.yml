@@ -99,3 +99,22 @@ jobs:
           poetry run python pipeline.py build
           git status --porcelain
           test -z "$(git status --porcelain)"
+
+  # The one check a branch rule requires, so its name stays fixed when the
+  # test matrix changes. A job whose dependency failed is skipped, and a
+  # skipped check counts as passing; always() makes this job run anyway, and
+  # it fails unless every needed job reports success (not skipped, not
+  # cancelled). Add every new CI job to needs.
+  gate:
+    name: CI gate
+    if: always()
+    needs: [test, lint, generated]
+    runs-on: ubuntu-26.04
+    steps:
+      - name: Require every needed job to succeed
+        shell: bash
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<< "$NEEDS"
+          jq -e 'all(.[]; .result == "success")' <<< "$NEEDS" > /dev/null

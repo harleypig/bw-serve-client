@@ -74,6 +74,11 @@ update them when the public API changes.
 - **Generated code is current**: `python pipeline.py build` must regenerate
   nothing and leave the tree clean, so `bw_serve_client/_generated/` never
   drifts from the patched spec and the generator.
+- **CI gate**: runs after the three jobs above, even when one of them failed
+  or was cancelled, and passes only when every one of them succeeded. It
+  exists so that a branch rule can require one check whose name does not
+  change when a Python version joins or leaves the test matrix. A new CI
+  job is added to its `needs` list.
 
 Coverage prints in the test log for reading; there is no threshold.
 `pyright` is the only type checker. A `mypy` second pass is not run.

@@ -674,9 +674,22 @@ class TestRun:
     new_lock = json.loads((repo / "lock.json").read_text(encoding="utf-8"))
     assert code == 2
     assert "| cli | cli-v2026.10.1 | cli-v2026.11.0 |" in report
-    assert "bitwarden/clients#1: open → closed" in report
+    assert "| watched bitwarden/clients#1 | open | closed |" in report
     assert new_lock["spec"]["fetched"] == "2026-01-01"
     assert new_lock["cli"]["fetched"] == TODAY
+
+  def test_watched_items_appear_once(self: TestRun, repo: Path) -> None:
+    """A changed watched issue and package each get one line in the report."""
+    run(repo, upstream_routes())
+
+    code = run(repo, upstream_routes(state="closed", sdk="2.2.0"))
+
+    report = (repo / "change-report.md").read_text(encoding="utf-8")
+    assert code == 2
+    assert report.count("bitwarden/clients#1") == 1
+    assert report.count("bitwarden-sdk") == 1
+    assert "| watched bitwarden/clients#1 | open | closed |" in report
+    assert "| packages bitwarden-sdk | 2.1.0 | 2.2.0 |" in report
 
   def test_broken_fetch_is_an_error_and_writes_only_the_report(self: TestRun, repo: Path) -> None:
     """A failed fetch exits 1, says why, and leaves the recorded state alone."""

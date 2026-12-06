@@ -121,7 +121,9 @@ is written on the runner and discarded with it.
 
   The source names come from `upstream/lock.json`: `spec`, `cli`,
   `configurators <file>`, `serve_routes`, `watched <issue>` and `packages
-  <name>`. Checksums and commits are shortened to twelve characters.
+  <name>`. Checksums and commits are shortened to twelve characters. A
+  watched issue, pull request or PyPI package that changed is listed here
+  and nowhere else in the report.
 - **Detection failed.** A failed fetch: an *Errors* section names every
   failure, and nothing but the report was written. Fix the cause (often the
   network or the rate limit) and run detect again.
@@ -134,7 +136,6 @@ when it is empty.
 |---------|------------|-------|
 | Spec changes | detect | Routes, parameters and schemas the raw spec added, removed or changed |
 | Routes bw serve registers | detect | Routes added to or removed from what the CLI registers |
-| Watched items | detect | Watched issues and pull requests that changed state; PyPI packages that changed version |
 | Fixes that no longer match | detect | Each fix in `upstream/spec-fixes.json` that failed against the new raw spec, by number, op and path |
 | Spec vs CLI routes | detect | Each route the spec and `bw serve` disagree on: undecided ones, then stale decisions, then decided ones |
 | Recorded behaviour | detect | The hand-recorded differences the route comparison cannot see, from `upstream/route-decisions.json` |
@@ -275,7 +276,8 @@ above.
 ### A watched item or package
 
 An issue or pull request in `upstream/watch.json` closed or merged, or a
-watched PyPI package released. Nothing regenerates. Read the item, then
+watched PyPI package released. It is a `watched <issue>` or `packages
+<name>` row in the sources table. Nothing regenerates. Read the item, then
 find the code that cites it, such as the `Host` header workaround in
 `bw_serve_client/api_client.py` that cites bitwarden/clients#22867:
 
@@ -304,7 +306,7 @@ draft comments. -->
 
 One bullet per changed source, then one per *Spec changes* bullet and one
 per *Routes bw serve registers* bullet. A watched issue or package is a
-changed source, so it gets one bullet, not a second from *Watched items*.
+changed source, so it gets one bullet, as it gets one row in the report.
 The bullets come from data detect hands the pipeline directly, not from
 the report, so the report's layout can change without losing the draft.
 The key is a hash of the bullets, so a second run on the same change adds
@@ -405,9 +407,8 @@ exit=0
 ```
 
 The first run wrote the sources table and the draft shown in *The
-changelog draft*; the package also appeared under *Watched items*. The
-second shows why the report comes first: the lock file had moved, so the
-same change was no longer one.
+changelog draft*. The second shows why the report comes first: the lock
+file had moved, so the same change was no longer one.
 
 From there, a real update would continue as *A new CLI release* describes:
 re-read the enum sources and set `READ_AT`, re-record the fixtures, run

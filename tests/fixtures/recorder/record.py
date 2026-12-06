@@ -670,6 +670,33 @@ def secrets_of(case: Case, status: int, body: Any) -> list[str]:
   return [value for value in values if value]
 
 
+def kept_of(case: Case, status: int, body: Any) -> dict[str, str]:
+  """Collect the placeholder values a case's response fills later paths with.
+
+  Args:
+    case: The request.
+    status: The response status.
+    body: The parsed response body.
+
+  Returns:
+    The values ``case.keep`` names, or none when the case keeps none or
+    failed.
+
+  Raises:
+    RuntimeError: A successful body lacks a member ``case.keep`` reads, so
+      the cases that use the value could not run.
+  """
+  if case.keep is None or status != 200:
+    return {}
+
+  # The body is not in the message: it may hold a secret not yet redacted.
+  try:
+    return case.keep(body)
+
+  except (KeyError, IndexError, TypeError) as e:
+    raise RuntimeError(f"{case.name}: the response lacks a member to keep ({type(e).__name__}: {e})") from None
+
+
 def redact(record: dict[str, Any], secrets: list[str]) -> dict[str, Any]:
   """Replace every secret, wherever it appears, with ``<redacted>``.
 
@@ -729,7 +756,8 @@ def record(port: int, keep_image: bool) -> list[str]:
 
   Raises:
     RuntimeError: A case got no response or lacked a placeholder value; the
-      bw container's log is attached.
+      bw container's log is attached. Also raised by ``secrets_of`` and
+      ``kept_of`` when a success lacks a member they read.
   """
   version = cli_version()
   run_id = uuid.uuid4().hex[:8]
@@ -800,9 +828,7 @@ def record(port: int, keep_image: bool) -> list[str]:
         raise RuntimeError(f"{e}\nbw container log:\n{container_logs(started[-1])}") from e
 
       secrets.extend(secrets_of(case, status, body))
-
-      if case.keep is not None and status == 200:
-        values.update(case.keep(body))
+      values.update(kept_of(case, status, body))
 
       request: dict[str, Any] = {
         "method": case.method,

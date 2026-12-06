@@ -18,6 +18,9 @@ Request models reject unknown fields and response models ignore them (#22).
 generator a per-class ``ignore`` for each model a response uses. A model both
 a request and a response use has no answer under #22, so it stops the build.
 
+Before generating, it checks that the generator still names each route's
+models as ``model_name()`` does, and stops the build if not (#173).
+
 Usage: ``python codegen/generate.py``. Exits 1, naming the reason, when it
 cannot generate; the output is unformatted until ``pipeline.py build`` runs
 the formatters over it.
@@ -172,6 +175,56 @@ def model_name(method: str, path: str, suffix: str) -> str:
   """
   words = re.findall(r"[A-Za-z0-9]+", path)
   return "".join(word[0].upper() + word[1:] for word in words) + method.capitalize() + suffix
+
+
+# -----------------------------------------------------------------------------
+def check_model_names(spec: Dict[str, Any]) -> None:
+  """Check that the generator names every route as ``model_name()`` does.
+
+  ``model_name()`` copies the generator's naming rule, which is private, so
+  this asks the generator itself (#173). It generates a spec holding every
+  route, each with one query parameter, with the settings from
+  ``pyproject.toml``; each route's model is then ``<route>ParametersQuery``.
+
+  Arguments:
+      spec: The patched spec.
+
+  Raises:
+      GenerateError: When the generator fails, or names a route's model
+          differently.
+  """
+  probe: Dict[str, Any] = {"openapi": "3.0.0", "info": {"title": "naming probe", "version": "1"}, "paths": {}}
+  expected = []
+
+  for method, path, _ in operations(spec):
+    query = [{"name": "q", "in": "query", "schema": {"type": "string"}}]
+    probe["paths"].setdefault(path, {})[method] = {"parameters": query, "responses": {}}
+    expected.append(model_name(method, path, "ParametersQuery"))
+
+  with tempfile.TemporaryDirectory() as scratch:
+    source_spec = Path(scratch) / "probe.json"
+    source_spec.write_text(json.dumps(probe), encoding="utf-8")
+    output = Path(scratch) / "probe.py"
+    result = subprocess.run(  # noqa: S603 - fixed arguments. # nosec B603
+      [
+        sys.executable, "-m", "datamodel_code_generator", "--input",
+        str(source_spec), "--output",
+        str(output), "--openapi-scopes", "paths", "parameters"
+      ],
+      cwd=ROOT,
+      capture_output=True,
+      text=True,
+      check=False,
+    )
+    generated = class_names(output.read_text(encoding="utf-8")) if result.returncode == 0 else []
+
+  if result.returncode != 0:
+    raise GenerateError(f"datamodel-code-generator exited {result.returncode}: {result.stderr.strip() or result.stdout.strip()}")
+
+  unmatched = ", ".join(sorted(set(expected) - set(generated)))
+  if unmatched:
+    instead = ", ".join(sorted(set(generated) - set(expected))) or "none of them"
+    raise GenerateError(f"model_name() no longer names models as the generator does; it gives {unmatched}, the generator {instead}")
 
 
 # -----------------------------------------------------------------------------
@@ -527,6 +580,7 @@ def main() -> int:
   try:
     spec = json.loads(PATCHED_SPEC.read_text(encoding="utf-8"))
     PACKAGE.mkdir(exist_ok=True)
+    check_model_names(spec)
     models = generate_models(spec, response_models(spec))
     ROUTES.write_text(render_routes(spec), encoding="utf-8")
     INIT.write_text(render_init(models), encoding="utf-8")

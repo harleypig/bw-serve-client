@@ -55,10 +55,13 @@ build:
 - A parameter with no `schema`, such as one typed by `content`.
 
 `model_name()` in `generate.py` copies the generator's naming rule, since the
-generator's own is private. `tests/test_generate.py` asks the installed
-generator to name every route in the patched spec and fails if any name
-differs, so an upgrade that changes the rule cannot rename the models
-silently (#173).
+generator's own is private. So before generating, `generate.py` has the
+installed generator, with the settings in `pyproject.toml`, name a model for
+every route in the patched spec. If any name differs from `model_name()`,
+the build stops and names both. CI's generated-code check runs the build,
+so a generator upgrade that changes the rule fails there instead of renaming
+the models silently (#173). The check runs in the build rather than in the
+test suite because the test environments do not install the generator.
 
 Each parameter model is a class of its own. With `reuse-model`, the
 generator made a model whose fields matched an earlier one a subclass of it,

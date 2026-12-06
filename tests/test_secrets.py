@@ -481,6 +481,52 @@ class TestHiddenFields:
     assert field.value == TEXT_VALUE
     assert TEXT_VALUE in repr(field)
 
+  @pytest.mark.parametrize("model", [models.FieldSchema, models.FieldResponseSchema])
+  def test_assigned_value_is_masked(self: TestHiddenFields, model: FieldModel) -> None:
+    """A str assigned to a hidden field's value becomes a SecretStr (#172)."""
+    field = model.model_validate({"name": "Recovery code", "value": TEXT_VALUE, "type": 1})
+
+    field.value = ITEM_SECRETS["hidden"]  # act
+
+    assert isinstance(field.value, SecretStr)
+    assert field.value.get_secret_value() == ITEM_SECRETS["hidden"]
+    assert ITEM_SECRETS["hidden"] not in repr(field)
+
+  @pytest.mark.parametrize("model", [models.FieldSchema, models.FieldResponseSchema])
+  def test_assigning_hidden_type_masks_value(self: TestHiddenFields, model: FieldModel) -> None:
+    """Turning a text field hidden by assignment masks the value it holds (#172)."""
+    field = model.model_validate({"name": "Note", "value": ITEM_SECRETS["hidden"], "type": 0})
+
+    field.type = models.FieldTypeSchema.INTEGER_1  # act
+
+    assert isinstance(field.value, SecretStr)
+    assert ITEM_SECRETS["hidden"] not in repr(field)
+
+  @pytest.mark.parametrize("model", [models.FieldSchema, models.FieldResponseSchema])
+  @pytest.mark.parametrize(("kind", "update"), [(1, {
+    "value": ITEM_SECRETS["hidden"]
+  }), (0, {
+    "value": ITEM_SECRETS["hidden"],
+    "type": 1
+  })],
+                           ids=["value", "value-and-type"])
+  def test_copied_value_is_masked(self: TestHiddenFields, model: FieldModel, kind: int, update: dict[str, Any]) -> None:
+    """``model_copy(update=...)`` masks a hidden field's new value (#172)."""
+    field = model.model_validate({"name": "Recovery code", "value": TEXT_VALUE, "type": kind})
+
+    copied = field.model_copy(update=update)  # act
+
+    assert isinstance(copied.value, SecretStr)
+    assert copied.value.get_secret_value() == ITEM_SECRETS["hidden"]
+    assert ITEM_SECRETS["hidden"] not in repr(copied)
+
+  @pytest.mark.parametrize("model", [models.FieldSchema, models.FieldResponseSchema])
+  def test_construct_skips_masking(self: TestHiddenFields, model: FieldModel) -> None:
+    """``model_construct`` validates nothing, so masks nothing: the documented limit (#172)."""
+    field = model.model_construct(name="Recovery code", value=TEXT_VALUE, type=1)  # act
+
+    assert field.value == TEXT_VALUE
+
   def test_round_trip_keeps_both_kinds(self: TestHiddenFields) -> None:
     """After add and modify, the hidden value is masked and the text value plain."""
     sent: list[httpx.Request] = []

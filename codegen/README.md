@@ -124,4 +124,47 @@ of `FieldSchema` and `FieldResponseSchema` as `str | SecretStr`, and
 hidden field's value in `SecretStr`. The base must not import the generated
 models, since they import it.
 
+## Slots
+
+Declined on #56 (2026-12-06): the models stay `BaseModel` classes, without
+slots.
+
+`BaseModel` cannot drop its per-instance `__dict__`. Its own `__slots__` in
+pydantic 2.14.2 is `'__dict__', '__pydantic_fields_set__',
+'__pydantic_extra__', '__pydantic_private__'`, and every field value is
+stored in `__dict__`; a subclass that names a field in `__slots__` still
+finds it there. The generator has no slots option for `BaseModel` output.
+
+The only route is `output-model-type = "pydantic_v2.dataclass"` with
+`dataclass-arguments = { slots = true }`. Measured on Python 3.14.4,
+pydantic 2.14.2, pydantic-core 2.50.2 and datamodel-code-generator 0.87.0,
+validating the recorded `items-list` response grown to 100 items, 2000
+times per run, median of 7 runs, and holding 5000 parsed items under
+`tracemalloc`:
+
+| Models | Validation per item | Memory per item held |
+|--------|---------------------|----------------------|
+| `BaseModel` (today) | 6.8 µs | 4083 B |
+| pydantic dataclass | 6.8 µs | 2334 B |
+| pydantic dataclass, `slots=True` | 7.4 µs | 1194 B |
+
+Over two runs the medians moved by under 0.1 µs, and the memory figures
+repeated exactly. So slots would cut memory by about 70%, about 14 MB for a
+5000-item vault, and slow validation by about 8%. Most of the saving comes
+from leaving `BaseModel`, not from the slots.
+
+Taking it breaks too much for that:
+
+- The generator refuses `union-mode` with dataclass output.
+- A pydantic dataclass has no `model_validate`, `model_dump`, `model_copy` or
+  `model_fields`. The library, the README, the examples and the tests use
+  them, so every caller would change to `TypeAdapter`.
+- `CustomField`, the base of the custom-field models, is a `BaseModel` with
+  `validate_assignment` and its own `model_copy` (*Hidden custom fields*).
+
+To reconsider, the memory of a large parsed vault would have to matter to a
+caller. Then set the two options above in `pyproject.toml`, drop
+`union-mode`, rebuild, and move `CustomField` and every `model_*` call to
+the dataclass forms.
+
 [dcg]: https://github.com/koxudaxi/datamodel-code-generator

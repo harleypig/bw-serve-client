@@ -16,6 +16,7 @@ from unittest.mock import patch
 import httpx
 import pytest
 
+from bw_serve_client.api_client import _SUN_PATH_SIZE
 from bw_serve_client.api_client import ApiClient
 from bw_serve_client.errors import DefaultErrorHandler
 from bw_serve_client.errors import ExternalServiceError
@@ -890,6 +891,46 @@ class TestApiClientConnection:
     """A socket URL and a caller's transport are mutually exclusive."""
     with pytest.raises(ValueError, match="not both"):  # act
       ApiClient(base_url="unix:///run/bw.sock", transport=httpx.MockTransport(_ok))
+
+  # One byte over: CPython refuses a path that fills sun_path, since a
+  # filesystem path needs room for its NUL. The multibyte case is under
+  # the limit in characters and over it in bytes.
+  @pytest.mark.parametrize(
+    "socket_path", ["/" + "x" * (_SUN_PATH_SIZE - 1), "/" + "é" * (_SUN_PATH_SIZE // 2)], ids=["ascii", "multibyte"]
+  )
+  def test_too_long_socket_path_raises(self: "TestApiClientConnection", socket_path: str, mocker: MockerFixture) -> None:
+    """A socket path over the AF_UNIX limit is a ValidationError naming the cause, and nothing is sent (#172)."""
+    handler = mocker.Mock(side_effect=_ok)
+    mocker.patch('bw_serve_client.api_client.httpx.HTTPTransport', return_value=httpx.MockTransport(handler))
+    client = ApiClient(base_url=f"unix://{socket_path}")
+    expected = rf"is {len(socket_path.encode())} bytes, longer than the {_SUN_PATH_SIZE - 1} bytes an AF_UNIX"
+
+    with pytest.raises(ValidationError, match=expected):  # act
+      client.get("/status")
+
+    handler.assert_not_called()
+
+  def test_too_long_socket_path_goes_to_handler(self: "TestApiClientConnection", returning_handler: ReturningHandler) -> None:
+    """The injected error handler gets the too-long socket path as a ValidationError (#172)."""
+    client = ApiClient(base_url="unix:///" + "x" * _SUN_PATH_SIZE, error_handler=returning_handler)
+
+    result = client.get("/status")  # act
+
+    assert result is returning_handler.result
+    [(category, message, status_code, _)] = returning_handler.calls
+    assert category is ValidationError
+    assert "AF_UNIX" in message
+    assert status_code is None
+
+  def test_longest_socket_path_is_used(self: "TestApiClientConnection", mocker: MockerFixture) -> None:
+    """A socket path one byte under sun_path's size reaches the transport (#172)."""
+    socket_path = "/" + "x" * (_SUN_PATH_SIZE - 2)
+    transport = mocker.patch('bw_serve_client.api_client.httpx.HTTPTransport', return_value=httpx.MockTransport(_ok))
+
+    result = ApiClient(base_url=f"unix://{socket_path}").get("/status")  # act
+
+    transport.assert_called_once_with(uds=socket_path, retries=3)
+    assert result == {}
 
   def test_caller_transport_used_as_is(self: "TestApiClientConnection", make_client: MakeClient, sent: list[httpx.Request]) -> None:
     """A caller's transport carries every request, and no Host override is set."""

@@ -8,6 +8,8 @@ import contextlib
 import ipaddress
 import json
 import logging
+import os
+import sys
 from typing import Any, Dict, List, Optional, Union
 
 import httpx
@@ -25,6 +27,12 @@ RequestData = Optional[Union[Dict[str, Any], List[Any], str]]
 QueryParams = Optional[Dict[str, Any]]
 
 UNIX_SCHEME = "unix://"
+
+# The size of sockaddr_un's sun_path, which Python's socket module does not
+# expose: 104 bytes in the macOS and BSD <sys/un.h>, 108 in Linux's and in
+# Windows' <afunix.h>. CPython refuses a filesystem path that fills it, so
+# the longest usable path is one byte less.
+_SUN_PATH_SIZE = 104 if sys.platform.startswith(("darwin", "freebsd", "openbsd", "netbsd", "dragonfly")) else 108
 
 # A non-JSON error body can be any page that answered on the port, secrets
 # and all; this many characters are enough to recognise it.
@@ -106,7 +114,9 @@ class ApiClient:
     and ``path``, or given whole as ``base_url``.
   - **Unix socket**: ``base_url="unix:///path/to/bw.sock"``, joined with
     ``path``. Requests go over the socket with ``Host: localhost:<port>``,
-    so ``port`` must match the port ``bw serve`` was started with.
+    so ``port`` must match the port ``bw serve`` was started with. A path
+    too long for an AF_UNIX address (107 bytes on Linux, 103 on macOS) fails
+    each request with a ``ValidationError`` before any connection is tried.
   - **Caller's transport**: any ``httpx.BaseTransport`` as ``transport``,
     used as-is, so ``max_retries`` does not apply to it.
 
@@ -181,6 +191,7 @@ class ApiClient:
     from . import __version__
 
     headers = {'Accept': 'application/json', 'User-Agent': user_agent or f'bw-serve-client/{__version__}'}
+    self._socket_problem: Optional[str] = None
 
     if base_url is not None and base_url.startswith(UNIX_SCHEME):
       if transport is not None:
@@ -190,6 +201,16 @@ class ApiClient:
 
       if not socket_path:
         raise ValueError(f"no socket path in base_url {base_url!r}")
+
+      # Not raised here: each request reports it to the error handler, as
+      # a ValidationError rather than the failed connection httpx reports.
+      size = len(os.fsencode(socket_path))
+
+      if size >= _SUN_PATH_SIZE:
+        self._socket_problem = (
+          f"socket path {socket_path!r} is {size} bytes, longer than the {_SUN_PATH_SIZE - 1} bytes an AF_UNIX"
+          " address holds on this platform; put the socket at a shorter path"
+        )
 
       transport = httpx.HTTPTransport(uds=socket_path, retries=max_retries)
       base_url = f"http://localhost:{port}{path}"
@@ -242,7 +263,8 @@ class ApiClient:
 
     A failure goes to ``error_handler``, or to the client's handler when
     that is ``None``: an unsupported method as an ``InternalError``, a URL
-    httpx cannot build as a ``ValidationError``, a transport failure as an
+    httpx cannot build or a Unix socket path too long for an AF_UNIX
+    address as a ``ValidationError``, a transport failure as an
     ``ExternalServiceError``, and an error status as the category
     ``category_for_status()`` picks.
 
@@ -339,7 +361,9 @@ class ApiClient:
     of httpx's error without its request, and with no traceback left on
     its cause chain, whose frames held the body. Returning it, rather than
     handling it in the ``except`` block, keeps the original from becoming
-    the ``__context__`` of whatever the error handler raises.
+    the ``__context__`` of whatever the error handler raises. A Unix
+    socket path too long for an AF_UNIX address comes back as an
+    ``httpx.InvalidURL`` before anything is sent.
 
     Args:
         method: HTTP method, upper case.
@@ -349,6 +373,9 @@ class ApiClient:
     Returns:
         The response, or the failure.
     """
+    if self._socket_problem is not None:
+      return httpx.InvalidURL(self._socket_problem)
+
     try:
       response = self.session.request(
         method=method, url=url, **{

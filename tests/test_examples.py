@@ -323,6 +323,21 @@ class TestCli:
     assert "Step 3 is missing" in captured.err
 
   @pytest.mark.parametrize("verbose", [[], ["--verbose"]])
+  def test_too_long_socket_path_is_named(
+    self: TestCli, cli: ModuleType, verbose: list[str], capsys: pytest.CaptureFixture[str]
+  ) -> None:
+    """A socket path too long for AF_UNIX is reported as such, not as a missing bw serve (#172)."""
+    url = "unix:///" + "x" * 200
+
+    code = cli.main([*verbose, "--url", url, "status"])  # act
+
+    err = capsys.readouterr().err
+    assert code == cli.EXIT_INVALID
+    assert "AF_UNIX" in err
+    assert "Step 3 is missing" not in err
+    assert cli.SETUP_STEPS not in err
+
+  @pytest.mark.parametrize("verbose", [[], ["--verbose"]])
   def test_locked_vault_points_at_bw_unlock(
     self: TestCli, cli: ModuleType, connected: dict[str, Any], verbose: list[str], capsys: pytest.CaptureFixture[str]
   ) -> None:

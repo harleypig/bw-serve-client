@@ -197,6 +197,8 @@ do not pickle or cache models that hold them.
 A custom field's `value` is typed `str | SecretStr`. A hidden field, of
 `type` 1, holds a `SecretStr` in both the items you read back and the
 templates you build; text, boolean and linked fields hold a plain `str`.
+A value set later, by assignment or by `model_copy(update=...)`, is masked
+the same way; `model_construct` validates nothing, so it masks nothing.
 Code that reads field values checks which it has:
 
 ```python

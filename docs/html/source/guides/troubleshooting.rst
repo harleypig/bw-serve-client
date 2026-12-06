@@ -52,6 +52,19 @@ For ``bw serve --hostname unix:///run/user/1000/bw.sock``:
 
    client = ApiClient(base_url="unix:///run/user/1000/bw.sock")
 
+Invalid URL: socket path '...' is N bytes, longer than the 107 bytes an AF_UNIX address holds
+---------------------------------------------------------------------------------------------
+
+Raised as :class:`~bw_serve_client.errors.ValidationError`, with no status
+code, before anything is sent. The number is 103 on macOS and the BSDs.
+
+**Cause.** A Unix socket's address holds a path of at most that many
+bytes, so no connection can be made to a socket at a longer path. This is
+a limit of the operating system, not a sign that ``bw serve`` is down.
+
+**Fix.** Start ``bw serve`` on a socket at a shorter path, such as one
+directly under ``$XDG_RUNTIME_DIR``, and pass that path after ``unix://``.
+
 Forbidden: bw serve accepts only Host localhost, 127.0.0.1 or [::1] ...
 -----------------------------------------------------------------------
 

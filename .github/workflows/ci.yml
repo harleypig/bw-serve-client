@@ -39,10 +39,6 @@ jobs:
       - name: Run tests
         run: python -m tox -e py
 
-      - name: Temporary failure to prove the CI gate (to be reverted)
-        if: matrix.python == '3.10'
-        run: exit 1
-
   lint:
     name: Lint and type check
     runs-on: ubuntu-26.04

@@ -55,16 +55,29 @@ jobs:
         run: |
           ignore=()
 
-          # dnspython 2.9.0 and filelock 4.2.1, which fix these, need
+          # dnspython 2.9.2 and filelock 4.3.0, which fix these, need
           # Python 3.11, so 3.10 keeps the last releases it can install.
-          # The dnspython flaw (CVE-2026-114605) is in decoding DNS wire
-          # messages, which this library never does: email-validator, the
-          # only dependent, queries DNS only to check deliverability, and
-          # pydantic's EmailStr calls it with check_deliverability=False.
+          # The dnspython flaws are in decoding DNS wire messages
+          # (CVE-2026-114605) and in parsing WKS records from zone-file
+          # text (CVE-2026-128089), neither of which this library does:
+          # email-validator, the only dependent, uses dnspython only to
+          # resolve names when checking deliverability, and pydantic's
+          # EmailStr calls it with check_deliverability=False. filelock is
+          # a development dependency only, and its flaws need another
+          # local account with write access to a shared lock directory.
           # Remove when 3.10 support is dropped.
           if [[ $PYTHON_VERSION == 3.10 ]]; then
             for id in \
-              CVE-2026-114605 \
+              CVE-2026-114605 CVE-2026-128089 \
+              CVE-2026-144333 CVE-2026-144334 CVE-2026-144335 \
+              CVE-2026-144336 CVE-2026-144338 CVE-2026-144339 \
+              CVE-2026-144340 CVE-2026-144342 CVE-2026-144352 \
+              CVE-2026-144353 CVE-2026-144381 CVE-2026-144382 \
+              CVE-2026-144383 CVE-2026-144384 CVE-2026-144385 \
+              CVE-2026-144386 CVE-2026-144387 CVE-2026-144388 \
+              CVE-2026-144389 CVE-2026-144391 CVE-2026-144392 \
+              CVE-2026-144393 CVE-2026-144394 CVE-2026-144395 \
+              CVE-2026-144403 CVE-2026-144404 CVE-2026-144405 \
               CVE-2026-112906 CVE-2026-112907 CVE-2026-112908 \
               CVE-2026-112909 CVE-2026-112910 CVE-2026-112911 \
               CVE-2026-112912 CVE-2026-112913 CVE-2026-112914 \

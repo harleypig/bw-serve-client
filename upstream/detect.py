@@ -121,7 +121,6 @@ class Changes:
       sources: ``(source, was, now)`` for each lock entry that changed.
       spec: The spec's route, parameter and schema changes.
       routes: The route lines added and removed.
-      watched: The watched items and packages that changed.
       stale_fixes: The fixes that no longer match the raw spec.
       routes_compared: How the spec's routes and bw serve's disagree.
       behaviour: Recorded behaviour the routes cannot show, by route.
@@ -132,7 +131,6 @@ class Changes:
   sources: List[Tuple[str, str, str]] = field(default_factory=list)
   spec: List[str] = field(default_factory=list)
   routes: List[str] = field(default_factory=list)
-  watched: List[str] = field(default_factory=list)
   stale_fixes: List[str] = field(default_factory=list)
   routes_compared: "RouteComparison" = field(default_factory=lambda: RouteComparison())
   behaviour: List[str] = field(default_factory=list)
@@ -746,16 +744,6 @@ def compare(
   added, removed = _added_removed(old_routes, upstream.routes)
   changes.routes = [f"Added: `{r}`" for r in added] + [f"Removed: `{r}`" for r in removed]
 
-  for item, state in sorted(upstream.watched.items()):
-    old = previous_lock.get("watched", {}).get(item, {}).get("state")
-    if old != state:
-      changes.watched.append(f"{item}: {old or '(new)'} → {state}")
-
-  for name, version in sorted(upstream.packages.items()):
-    old = previous_lock.get("packages", {}).get(name, {}).get("version")
-    if old != version:
-      changes.watched.append(f"{name} (PyPI): {old or '(new)'} → {version}")
-
   return changes
 
 
@@ -1005,7 +993,6 @@ def render_report(changes: Changes, lock: Dict[str, Any]) -> str:
 
   lines.extend(_section("Spec changes", changes.spec, "None."))
   lines.extend(_section("Routes bw serve registers", changes.routes, "None."))
-  lines.extend(_section("Watched items", changes.watched, "None."))
   lines.extend(_section("Fixes that no longer match", changes.stale_fixes, "None."))
   compared = changes.routes_compared
   lines.extend(_section("Spec vs CLI routes", compared.gaps + compared.stale + compared.known, "No differences."))
@@ -1022,8 +1009,7 @@ def render_draft_data(changes: Changes) -> str:
   """Render what the changelog draft is made from, as JSON.
 
   The update pipeline reads this rather than the report, so the report's
-  layout can change without breaking the draft. Watched items are left
-  out: each one is already a changed source.
+  layout can change without breaking the draft.
 
   Arguments:
       changes: What changed.

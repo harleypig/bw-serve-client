@@ -1,9 +1,9 @@
 # Documentation
 
 The written docs for `bw-serve-client`, a Python client for the HTTP API
-that the Bitwarden CLI's `bw serve` provides. The API reference, generated
-from the docstrings, is published at
-[harleypig.github.io/bw-serve-client][pages].
+that the Bitwarden CLI's `bw serve` provides. The installation and quick
+start pages, the tutorials and the API reference, generated from the
+docstrings, are published at [harleypig.github.io/bw-serve-client][pages].
 
 ## Using the library
 

@@ -122,7 +122,7 @@ The docs site has two step-by-step tutorials, [creating and organising
 items][tut-items] and [a script over a Unix socket][tut-socket], and a
 [troubleshooting guide][trouble] that maps each common error to its fix.
 
-[arch]: ../api-architecture.md
+[arch]: https://github.com/harleypig/bw-serve-client/blob/master/docs/api-architecture.md
 [examples]: https://github.com/harleypig/bw-serve-client/tree/master/examples
 [ex-attachments]: https://github.com/harleypig/bw-serve-client/blob/master/examples/attachments.py
 [ex-device-approval]: https://github.com/harleypig/bw-serve-client/blob/master/examples/device_approval.py

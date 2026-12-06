@@ -33,6 +33,8 @@ from pydantic import SecretStr
 import pytest
 from test_spec_examples import unread_keys
 
+from bw_serve_client._custom_field import CustomField
+from bw_serve_client._custom_field import HIDDEN
 from bw_serve_client._generated import models
 from bw_serve_client._generated.models import CollectionListSuccessSchema
 from bw_serve_client._generated.models import CollectionSuccessSchema
@@ -231,8 +233,12 @@ CLEAR_ON_PURPOSE = {
 NOT_SECRET_BY_NAME = {"data", "message"}
 
 
-def _secret_names() -> set[str]:
+def _secret_names(*, custom_field: bool) -> set[str]:
   """Name every member a generated model types ``SecretStr``, as on the wire.
+
+  Args:
+    custom_field: Read the custom-field models (subclasses of
+      ``CustomField``) when True, and every other model when False.
 
   Returns:
     The aliases (or field names) of every ``SecretStr`` member.
@@ -243,6 +249,9 @@ def _secret_names() -> set[str]:
     if not (isinstance(cls, type) and issubclass(cls, BaseModel)):
       continue
 
+    if issubclass(cls, CustomField) is not custom_field:
+      continue
+
     for name, field in cls.model_fields.items():
       if SecretStr in (field.annotation, *get_args(field.annotation)):
         names.add(field.alias or name)
@@ -250,14 +259,22 @@ def _secret_names() -> set[str]:
   return names
 
 
-SECRET_NAMES = _secret_names() - NOT_SECRET_BY_NAME
+SECRET_NAMES = _secret_names(custom_field=False) - NOT_SECRET_BY_NAME
+
+#: Members of a custom field that hold a secret only when the field is
+#: hidden: the library wraps a custom field's ``value`` in ``SecretStr``
+#: for ``type`` HIDDEN alone, and a text, boolean or linked field's value is
+#: plain. A name here that some other model also types ``SecretStr`` is in
+#: ``SECRET_NAMES`` as well, and is checked wherever it appears.
+SECRET_WHEN_HIDDEN = _secret_names(custom_field=True) - NOT_SECRET_BY_NAME
 
 
 def _secret_places(payload: Payload) -> list[Place]:
   """Find every place in a recording's bodies that holds a secret.
 
   A member named in ``SECRET_NAMES``, anywhere in the request or response
-  body, and the ``data`` of a secret-string response.
+  body; a member named in ``SECRET_WHEN_HIDDEN``, in an object whose
+  ``type`` is ``HIDDEN``; and the ``data`` of a secret-string response.
 
   Args:
     payload: One recording.
@@ -270,7 +287,9 @@ def _secret_places(payload: Payload) -> list[Place]:
   def walk(node: Any, where: tuple[str | int, ...]) -> None:
     if isinstance(node, dict):
       for key, value in node.items():
-        if key in SECRET_NAMES and isinstance(value, str):
+        secret = key in SECRET_NAMES or (key in SECRET_WHEN_HIDDEN and node.get("type") == HIDDEN)
+
+        if secret and isinstance(value, str):
           found.append(((*where, key), value))
 
         walk(value, (*where, key))
@@ -406,6 +425,7 @@ class TestRecordings:
 
     # Assert
     assert {"password", "totp", "key", "accessUrl", "raw", "url"} <= SECRET_NAMES
+    assert "value" in SECRET_WHEN_HIDDEN
     assert ("send-edit", ("response", "body", "data", "key")) in places
     assert ("send-edit", ("response", "body", "data", "accessUrl")) in places
     assert ("generate", ("response", "body", "data", "data")) in places
@@ -426,6 +446,79 @@ class TestRecordings:
     result = [where for where, value in places if _in_the_clear(str(where[-1]), value)]
 
     # Assert
+    assert result == []
+
+
+def _item_with_field(field_type: int, value: str) -> Payload:
+  """Build a recording of an item holding one custom field.
+
+  No recording holds a custom field yet, so the redaction check's handling
+  of one is tested on this made-up payload instead.
+
+  Args:
+    field_type: The field's ``type``: 0 text, 1 hidden, 2 boolean, 3 linked.
+    value: The field's recorded value.
+
+  Returns:
+    A recording shaped like ``item-get``'s.
+  """
+  field = {"name": "Recorded field", "value": value, "type": field_type, "linkedId": None}
+
+  return {
+    "case": "item-get",
+    "request": {
+      "method": "GET",
+      "path": "/object/item/x",
+      "body": None
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": True,
+        "data": {
+          "object": "item",
+          "fields": [field]
+        }
+      }
+    },
+  }
+
+
+class TestCustomFieldSecrets:
+  """A custom field's value is a secret to redact only when the field is hidden.
+
+  These go red if the check flags a plain field (a future recording with a
+  text custom field would fail as an unredacted secret) or stops flagging a
+  hidden one (a hidden field's value could be recorded in the clear).
+  """
+
+  @pytest.mark.parametrize(("field_type", "value"), [(0, "plain text"), (2, "true")])
+  def test_plain_field_passes(self: TestCustomFieldSecrets, field_type: int, value: str) -> None:
+    """A text or boolean field's value is not a secret, so it may be clear."""
+    places = _secret_places(_item_with_field(field_type, value))
+
+    result = [where for where, value in places if _in_the_clear(str(where[-1]), value)]
+
+    # Assert
+    assert result == []
+
+  def test_unredacted_hidden_field_fails(self: TestCustomFieldSecrets) -> None:
+    """A hidden field's value in the clear is reported, by place only."""
+    places = _secret_places(_item_with_field(HIDDEN, "hidden value"))
+
+    result = [where for where, value in places if _in_the_clear(str(where[-1]), value)]
+
+    # Assert
+    assert result == [("response", "body", "data", "fields", 0, "value")]
+
+  def test_redacted_hidden_field_passes(self: TestCustomFieldSecrets) -> None:
+    """A hidden field's value showing the marker is not reported."""
+    places = _secret_places(_item_with_field(HIDDEN, REDACTED))
+
+    result = [where for where, value in places if _in_the_clear(str(where[-1]), value)]
+
+    # Assert
+    assert places != []
     assert result == []
 
 

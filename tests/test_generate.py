@@ -9,7 +9,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
-from typing import Any, Dict, Set, TYPE_CHECKING
+from typing import Any, Callable, Dict, List, Set, TYPE_CHECKING
 
 from _loader import load_tool
 import pytest
@@ -294,6 +294,28 @@ class TestParameterModels:
 
     assert all("session" not in schema["properties"] for schema in built.values())
 
+  def test_skipped_parameters_are_named(self: TestParameterModels) -> None:
+    """Each header and cookie parameter is listed with its route; path and query ones are not (#173)."""
+    raw = spec()
+    raw["paths"]["/object/folder/{id}"]["delete"]["parameters"] += [
+      {
+        "name": "session",
+        "in": "header",
+        "schema": {}
+      },
+      {
+        "name": "theme",
+        "in": "cookie",
+        "schema": {}
+      },
+    ]
+
+    assert generate.skipped_parameters(spec()) == []
+    assert generate.skipped_parameters(raw) == [
+      "DELETE /object/folder/{id}: header parameter session",
+      "DELETE /object/folder/{id}: cookie parameter theme",
+    ]
+
   def test_taken_name_stops_generation(self: TestParameterModels) -> None:
     """A spec schema already named like a parameter model would be replaced silently."""
     raw = spec()
@@ -309,6 +331,77 @@ class TestParameterModels:
 
     with pytest.raises(generate.GenerateError, match="a query parameter has no schema"):
       generate.parameter_schemas(raw)
+
+
+class TestCheckModelNames:
+  """The generator still names each route's models as model_name() does (#173)."""
+
+  def generator(self: TestCheckModelNames, names: Callable[[Dict[str, Any]], List[str]], code: int = 0) -> Any:
+    """Stand in for datamodel-code-generator, writing a class per given name.
+
+    Arguments:
+        names: Gives the class names from the probe spec it was handed.
+        code: The exit code to return.
+
+    Returns:
+        Any: A replacement for subprocess.run.
+    """
+
+    def run(args: Any, **kwargs: Any) -> subprocess.CompletedProcess[str]:
+      assert kwargs["cwd"] == generate.ROOT
+      assert args[args.index("--openapi-scopes") + 1:] == ["paths", "parameters"]
+      probe = json.loads(Path(args[args.index("--input") + 1]).read_text(encoding="utf-8"))
+      classes = "".join(f"class {name}:\n  pass\n\n\n" for name in names(probe))
+      Path(args[args.index("--output") + 1]).write_text(classes, encoding="utf-8")
+      return subprocess.CompletedProcess(args, code, "", "boom" if code else "")
+
+    return run
+
+  @staticmethod
+  def expected(probe: Dict[str, Any]) -> List[str]:
+    """Name each probe route's model the way model_name() does.
+
+    Arguments:
+        probe: The spec handed to the generator.
+
+    Returns:
+        List[str]: The names.
+    """
+    return [generate.model_name(method, path, "ParametersQuery") for path, item in probe["paths"].items() for method in item]
+
+  def test_matching_names_pass(self: TestCheckModelNames, mocker: MockerFixture) -> None:
+    """Names that agree for every route raise nothing, after one generator run."""
+    run = mocker.patch.object(generate.subprocess, "run", side_effect=self.generator(self.expected))
+
+    generate.check_model_names(spec())  # act
+
+    assert run.call_count == 1
+
+  @staticmethod
+  def renamed(probe: Dict[str, Any]) -> List[str]:
+    """Name the probe's models as a generator with another rule would.
+
+    Arguments:
+        probe: The spec handed to the generator.
+
+    Returns:
+        List[str]: The names, ``Folder`` shortened to ``Fold``.
+    """
+    return [name.replace("Folder", "Fold") for name in TestCheckModelNames.expected(probe)]
+
+  def test_renamed_model_stops_generation(self: TestCheckModelNames, mocker: MockerFixture) -> None:
+    """A generator that names the routes differently stops the build, naming both sets."""
+    mocker.patch.object(generate.subprocess, "run", side_effect=self.generator(self.renamed))
+
+    with pytest.raises(generate.GenerateError, match="it gives ObjectFolderIdDeleteParametersQuery.*ObjectFoldIdDelete"):
+      generate.check_model_names(spec())
+
+  def test_generator_failure_stops_generation(self: TestCheckModelNames, mocker: MockerFixture) -> None:
+    """A failing generator is an error carrying its output."""
+    mocker.patch.object(generate.subprocess, "run", side_effect=self.generator(self.expected, code=1))
+
+    with pytest.raises(generate.GenerateError, match="exited 1: boom"):
+      generate.check_model_names(spec())
 
 
 class TestInit:
@@ -397,6 +490,23 @@ class TestMain:
 
     assert generate.main() == 1
     assert "generate: error:" in capsys.readouterr().err
+
+  def test_skipped_parameter_is_reported(
+    self: TestMain, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], mocker: MockerFixture
+  ) -> None:
+    """A header parameter is reported on stderr, and generation still succeeds (#173)."""
+    raw = spec()
+    raw["paths"]["/object/folder/{id}"]["delete"]["parameters"].append({"name": "session", "in": "header", "schema": {}})
+    (tmp_path / "spec.json").write_text(json.dumps(raw), encoding="utf-8")
+    monkeypatch.setattr(generate, "PATCHED_SPEC", tmp_path / "spec.json")
+    monkeypatch.setattr(generate, "PACKAGE", tmp_path)
+    monkeypatch.setattr(generate, "ROUTES", tmp_path / "routes.py")
+    monkeypatch.setattr(generate, "INIT", tmp_path / "__init__.py")
+    mocker.patch.object(generate, "check_model_names")
+    mocker.patch.object(generate, "generate_models", return_value=["FolderSchema"])
+
+    assert generate.main() == 0
+    assert capsys.readouterr().err == "generate: warning: no model for DELETE /object/folder/{id}: header parameter session\n"
 
 
 def _docstrings(tree: ast.Module) -> Set[int]:

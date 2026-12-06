@@ -43,7 +43,7 @@ for its query parameters, named after the route the way the generator names
 its own models. `DELETE /object/item/{id}` has
 `ObjectItemIdDeletePathParameters` (`id`) and
 `ObjectItemIdDeleteQueryParameters` (`permanent`). A route with no parameters
-in a location has no model for it, and other locations get none.
+in a location has no model for it.
 
 The generator emits only one model per route, mixing both locations or
 holding the query alone. So `pyproject.toml` leaves out its `parameters`
@@ -53,6 +53,44 @@ build:
 
 - A model name that a spec schema or another route already has.
 - A parameter with no `schema`, such as one typed by `content`.
+
+`model_name()` in `generate.py` copies the generator's naming rule, since the
+generator's own is private. So before generating, `generate.py` has the
+installed generator, with the settings in `pyproject.toml`, name a model for
+every route in the patched spec. If any name differs from `model_name()`,
+the build stops and names both. CI's generated-code check runs the build,
+so a generator upgrade that changes the rule fails there instead of renaming
+the models silently (#173). The check runs in the build rather than in the
+test suite because the test environments do not install the generator.
+
+Each parameter model is a class of its own. With `reuse-model`, the
+generator made a model whose fields matched an earlier one a subclass of it,
+whatever route or location that was:
+`DeviceApprovalOrganizationIdGetPathParameters` subclassed
+`ObjectOrgCollectionPostQueryParameters`. Validation was still per
+route, but the hierarchy read as if the routes were related. The option
+scopes reuse only by file, not by location, and only parameter models were
+reused, so `pyproject.toml` turns it off (#173). Each parameter model now
+repeats its fields, and six root models the reuse left unused (`IdSchema`
+and the like) are no longer generated. To restore the old behaviour, set
+`reuse-model = true` and rebuild; `tests/test_generated.py` then fails on
+the subclasses.
+
+Header and cookie parameters get no model, as the generator gives them none.
+The patched spec has none today. When it
+does, `generate.py` prints one warning per parameter on stderr, naming the
+route, and `pipeline.py build` shows it; the build still succeeds (#173).
+
+## Optional fields
+
+Decided on #90: a field the spec does not list as `required` defaults to
+`None`, so a caller leaves it out and a response that omits it still parses.
+`pyproject.toml` once set `strip-default-none`, which made every nullable
+field required: `StatusSchema.model_validate({"success": True})` failed on
+the missing `data`. That setting was removed (#92), and
+`tests/test_generated.py` (`TestOptionalFields`) pins it for a response
+model, `LockUnlockDataSchema`, and a request model, `ItemTemplateSchema`, and
+checks that a required field stays required.
 
 ## Model strictness
 

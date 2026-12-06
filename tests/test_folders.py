@@ -76,7 +76,7 @@ class TestFolderModel:
     assert result.id is None
 
   def test_folder_extends_the_generated_response_model(self: "TestFolderModel") -> None:
-    """The public Folder is the generated folder response model, plus the id rule."""
+    """The public Folder is the generated response model, plus the id rule."""
     assert issubclass(Folder, FolderResponseSchema)
 
   def test_rejects_an_id_that_is_neither_a_uuid_nor_empty(self: "TestFolderModel") -> None:
@@ -149,7 +149,7 @@ class TestFoldersModify:
     assert request.url.path == f"/object/folder/{fake_id_str}"
 
   def test_rejects_non_uuid_folder_id(self: TestFoldersModify, make_client: MakeClient, sent: list[httpx.Request]) -> None:
-    """A folder_id that is not a UUID raises ValidationError before sending."""
+    """A folder_id that is not a UUID is refused before sending."""
     folders = Folders(make_client())
 
     with pytest.raises(ValidationError, match="invalid path"):
@@ -193,7 +193,7 @@ class TestFoldersGet:
     assert result.name == "Existing"
 
   def test_not_found_raises_validation_error(self: TestFoldersGet, make_client: MakeClient) -> None:
-    """Bw serve's 400 "Not found." is a ValidationError carrying the status."""
+    """Bw serve's 400 "Not found." is a ValidationError with the status."""
     folders = Folders(make_client(status=400, json_body={"success": False, "message": "Not found."}))
 
     with pytest.raises(ValidationError, match="Not found.") as exc_info:
@@ -249,7 +249,7 @@ class TestFoldersList:
     assert {f.name for f in result} == {"Personal", "Personal Notes"}
 
   def test_list_accepts_no_folder_entry(self: TestFoldersList, make_client: MakeClient) -> None:
-    """The "No Folder" entry, whose id is empty, parses beside the real folders."""
+    """The "No Folder" entry, with an empty id, parses beside the rest."""
     body = _folders("Personal")
     body["data"]["data"].append({"object": "folder", "id": "", "name": "No Folder"})  # type: ignore[index]
     folders = Folders(make_client(json_body=body))
@@ -295,7 +295,7 @@ class TestFoldersContract:
   def test_handled_failure_returns_the_handlers_value(
     self: TestFoldersContract, make_client: MakeClient, returning_handler: ReturningHandler
   ) -> None:
-    """A handler that returns instead of raising supplies the method's result."""
+    """A handler that returns, not raising, supplies the result."""
     folders = Folders(
       make_client(status=400, json_body={
         "success": False,

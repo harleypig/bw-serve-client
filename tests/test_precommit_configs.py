@@ -76,10 +76,13 @@ FIX_BY_ID = {hook["id"]: hook for hook in FIX_HOOKS}
 
 # -----------------------------------------------------------------------------
 class TestConfigsMatch:
-  """The two configs run the same hooks, in the same order, in the same environments."""
+  """The two configs run the same hooks, in order, in the same envs."""
 
   def test_same_top_level_settings(self: TestConfigsMatch) -> None:
-    """Settings outside ``repos`` (exclude, default versions) are the same in both."""
+    """Settings outside ``repos`` are the same in both.
+
+    That covers exclude and default versions.
+    """
     check = yaml.safe_load(CHECK.read_text(encoding="utf-8"))
     fix = yaml.safe_load(FIX.read_text(encoding="utf-8"))
 
@@ -100,7 +103,7 @@ class TestConfigsMatch:
 
   @pytest.mark.parametrize("check_hook", CHECK_HOOKS, ids=lambda hook: hook["id"])
   def test_differences_are_allowed(self: TestConfigsMatch, check_hook: dict[str, Any]) -> None:
-    """A hook differs between the configs only in keys ``ALLOWED`` names for it."""
+    """A hook differs only in keys ``ALLOWED`` names for it."""
     allowed = ALWAYS_ALLOWED | ALLOWED.get(check_hook["id"], frozenset())
     fix_hook = FIX_BY_ID.get(check_hook["id"], {})
 
@@ -109,7 +112,10 @@ class TestConfigsMatch:
 
 # -----------------------------------------------------------------------------
 class TestAllowlist:
-  """``ALLOWED`` names only real hooks and real differences, so it cannot hide drift by going stale."""
+  """``ALLOWED`` names only real hooks and real differences.
+
+  So it cannot hide drift by going stale.
+  """
 
   @pytest.mark.parametrize("hook_id", sorted(ALLOWED))
   def test_entry_names_a_hook(self: TestAllowlist, hook_id: str) -> None:
@@ -120,13 +126,19 @@ class TestAllowlist:
 
   @pytest.mark.parametrize("hook_id", sorted(ALLOWED))
   def test_entry_keys_still_differ(self: TestAllowlist, hook_id: str) -> None:
-    """Every allowlisted key does differ, so a resolved difference leaves the list."""
+    """Every allowlisted key does differ.
+
+    So a resolved difference leaves the list.
+    """
     check_hook = next(hook for hook in CHECK_HOOKS if hook["id"] == hook_id)
 
     assert ALLOWED[hook_id] - differing_keys(check_hook, FIX_BY_ID[hook_id]) == set()
 
   def test_detects_an_unlisted_difference(self: TestAllowlist) -> None:
-    """A changed dependency on an otherwise identical hook is reported, so the check is not vacuous."""
+    """A changed dependency on an identical hook is reported.
+
+    So the check is not vacuous.
+    """
     check = {"id": "demo", "additional_dependencies": ["a"]}
     fix = {"id": "demo", "additional_dependencies": ["a", "b"]}
 

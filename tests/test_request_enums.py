@@ -289,7 +289,7 @@ class TestItemBodies:
     ],
   )
   def test_fetched_template_posts_back(self: TestItemBodies, case: str, model: type[BaseModel]) -> None:
-    """What ``GET /object/template/{type}`` returns validates as a request body."""
+    """What ``GET /object/template/{type}`` returns is a valid body."""
     template = load_recorded(case)["response"]["body"]["data"]["template"]
 
     result = model.model_validate(template)  # act

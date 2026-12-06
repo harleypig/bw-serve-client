@@ -195,7 +195,10 @@ class TestUnlockSucceeds:
   """A successful unlock sends the password and returns the key, masked."""
 
   def test_secrets_stay_out_of_logs_and_result(self: TestUnlockSucceeds, debug: pytest.LogCaptureFixture) -> None:
-    """The server gets the password in the clear; nothing else shows either secret."""
+    """The server gets the password in the clear; nothing else shows it.
+
+    Neither secret appears anywhere else.
+    """
     sent: list[httpx.Request] = []
 
     result = _unlock(_client(sent, _unlocked()), {"password": PASSWORD})  # act
@@ -442,7 +445,7 @@ class TestItemRoundTrip:
 
   @pytest.mark.parametrize("fields", ITEMS, ids=["login", "card"])
   def test_add_then_modify(self: TestItemRoundTrip, debug: pytest.LogCaptureFixture, fields: dict[str, Any]) -> None:
-    """Add an item, then modify what came back; no repr or log shows a secret."""
+    """Add an item, then modify it; no repr or log shows a secret."""
     sent: list[httpx.Request] = []
     items = VaultItems(_echo(sent))
     template = models.ItemTemplateSchema.model_validate(fields)
@@ -458,11 +461,14 @@ class TestItemRoundTrip:
 
 # -----------------------------------------------------------------------------
 class TestHiddenFields:
-  """A hidden custom field's value is a SecretStr; other fields keep a str (#127)."""
+  """A hidden custom field's value is a SecretStr (#127).
+
+  Other fields keep a str.
+  """
 
   @pytest.mark.parametrize("model", [models.FieldSchema, models.FieldResponseSchema])
   def test_hidden_value_is_masked(self: TestHiddenFields, model: FieldModel, debug: pytest.LogCaptureFixture) -> None:
-    """The value is a SecretStr, readable, and in no repr, str or log record."""
+    """The value is a SecretStr, readable, and in no repr, str or log."""
     field = model.model_validate({"name": "Recovery code", "value": ITEM_SECRETS["hidden"], "type": 1})
 
     logging.getLogger(__name__).info("field %s / %r", field, field)  # act
@@ -494,7 +500,7 @@ class TestHiddenFields:
 
   @pytest.mark.parametrize("model", [models.FieldSchema, models.FieldResponseSchema])
   def test_assigning_hidden_type_masks_value(self: TestHiddenFields, model: FieldModel) -> None:
-    """Turning a text field hidden by assignment masks the value it holds (#172)."""
+    """Making a text field hidden by assignment masks its value (#172)."""
     field = model.model_validate({"name": "Note", "value": ITEM_SECRETS["hidden"], "type": 0})
 
     field.type = models.FieldTypeSchema.INTEGER_1  # act
@@ -522,13 +528,16 @@ class TestHiddenFields:
 
   @pytest.mark.parametrize("model", [models.FieldSchema, models.FieldResponseSchema])
   def test_construct_skips_masking(self: TestHiddenFields, model: FieldModel) -> None:
-    """``model_construct`` validates nothing, so masks nothing: the documented limit (#172)."""
+    """``model_construct`` validates nothing, so masks nothing (#172).
+
+    That is the documented limit.
+    """
     field = model.model_construct(name="Recovery code", value=TEXT_VALUE, type=1)  # act
 
     assert field.value == TEXT_VALUE
 
   def test_round_trip_keeps_both_kinds(self: TestHiddenFields) -> None:
-    """After add and modify, the hidden value is masked and the text value plain."""
+    """After add and modify, the hidden value is masked, the text plain."""
     sent: list[httpx.Request] = []
     items = VaultItems(_echo(sent))
 
@@ -701,7 +710,7 @@ class TestTracebackLocals:
   def test_password_is_in_no_frame(
     self: TestTracebackLocals, given: str, answer: Callable[[httpx.Request], httpx.Response]
   ) -> None:
-    """Every frame of the raised error, and of its chain, is free of the password.
+    """Every frame of the raised error, and its chain, lacks the password.
 
     A plain ``str`` is wrapped as ``unlock`` is entered (#160). It is
     passed inline, so this test's own frame holds no plaintext local.
@@ -714,7 +723,7 @@ class TestTracebackLocals:
     assert _leaking_frames(exc_info.value) == []
 
   def test_check_sees_a_plaintext_local(self: TestTracebackLocals) -> None:
-    """The walk finds a password held in a local, so a clean result means something."""
+    """The walk finds a password in a local, so a clean result counts."""
 
     def hold(body: dict[str, Any]) -> None:  # noqa: U100
       raise RuntimeError("held")
@@ -728,7 +737,10 @@ class TestTracebackLocals:
   @pytest.mark.parametrize("given", ["template", "fetched"])
   @pytest.mark.parametrize("method", ["add", "modify"])
   def test_item_secrets_are_in_no_frame(self: TestTracebackLocals, method: str, given: str, fields: dict[str, Any]) -> None:
-    """A rejected add or modify of a model item leaves its secrets in no frame (#126)."""
+    """A rejected add or modify of an item leaves no secret in a frame.
+
+    See #126.
+    """
     fetched = models.ItemSchema.model_validate(fields | {"object": "item", "id": ITEM_ID})
     item = fetched if given == "fetched" else models.ItemTemplateSchema.model_validate(fields)
 
@@ -739,7 +751,10 @@ class TestTracebackLocals:
   @pytest.mark.parametrize("given", ["secret", "str"])
   @pytest.mark.parametrize("method", ["add", "modify"])
   def test_send_password_is_in_no_frame(self: TestTracebackLocals, method: str, given: str) -> None:
-    """A rejected add or modify of a Send leaves its password in no frame (#160)."""
+    """A rejected add or modify of a Send leaves no password in a frame.
+
+    See #160.
+    """
     error = _reject_send(method, given)  # act
 
     assert _leaking_frames(error) == []

@@ -89,7 +89,7 @@ WATCHED_ITEM_RE = re.compile(r"^([\w.-]+/[\w.-]+)#(\d+)$")
 
 
 class FetchError(Exception):
-  """An upstream source could not be fetched, or returned something unusable."""
+  """An upstream source failed to fetch, or returned something unusable."""
 
 
 @dataclass
@@ -447,7 +447,7 @@ def fetch_all(session: requests.Session, watch: Dict[str, List[str]]) -> Upstrea
 
   Arguments:
       session: The HTTP session to fetch with.
-      watch: The parsed ``watch.json``: ``github`` items and ``pypi`` packages.
+      watch: Parsed ``watch.json``: ``github`` items, ``pypi`` packages.
 
   Raises:
       FetchError: Listing every source that failed.
@@ -769,7 +769,7 @@ def _route_shape_matches(spec_path: str, cli_path: str) -> bool:
 
   Arguments:
       spec_path: A path from the spec, such as ``/object/item/{id}``.
-      cli_path: A route pattern from bw serve, such as ``/object/{object}/{id}``.
+      cli_path: A bw serve route pattern, such as ``/object/{object}/{id}``.
 
   Returns:
       bool: Whether the pattern serves the path.
@@ -782,10 +782,11 @@ def _route_shape_matches(spec_path: str, cli_path: str) -> bool:
 
 # -----------------------------------------------------------------------------
 def route_shape(route: str) -> str:
-  """Reduce a ``METHOD /path`` route to its shape, with parameter names dropped.
+  """Reduce a ``METHOD /path`` route to its shape, parameter names dropped.
 
   Arguments:
-      route: A route, such as ``POST /device-approval/{organizationId}/deny/{requestId}``.
+      route: A route, such as
+          ``POST /device-approval/{organizationId}/deny/{requestId}``.
 
   Returns:
       str: The shape, such as ``POST /device-approval/{}/deny/{}``.
@@ -819,7 +820,7 @@ def compare_routes(spec: Dict[str, Any], cli_routes: List[str], decisions: Dict[
 
   Arguments:
       spec: The patched spec.
-      cli_routes: The ``METHOD /path  name`` route lines from the configurators.
+      cli_routes: The ``METHOD /path  name`` lines from the configurators.
       decisions: Recorded decisions, by ``METHOD /path``; matched by shape.
 
   Returns:
@@ -1097,7 +1098,7 @@ def read_json(path: Path, default: Any) -> Any:
 
 # -----------------------------------------------------------------------------
 def fail(report_path: Path, exc: Exception) -> int:
-  """Report a failed run on stderr and, where it can be written, in the report.
+  """Report a failed run on stderr and, where writable, in the report.
 
   Arguments:
       report_path: Where to write the error report.

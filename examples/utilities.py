@@ -1,4 +1,4 @@
-"""Generate a password and a passphrase, and read a template and the fingerprint.
+"""Generate a password and a passphrase; read a template and fingerprint.
 
 The vault must already be unlocked for the template and the fingerprint:
 start ``bw serve`` from a session where ``bw unlock`` has run. Generating

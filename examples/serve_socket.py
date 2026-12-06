@@ -46,7 +46,8 @@ def cli_problem() -> str | None:
     Why it cannot, or None when it can.
   """
   try:
-    # bw is found on PATH on purpose, as a shell would; the arguments are fixed.
+    # bw is found on PATH on purpose, as a shell would; the arguments are
+    # fixed.
     output = subprocess.run(["bw", "--version"], capture_output=True, text=True, check=True, timeout=30).stdout  # nosec B603 B607
     version = tuple(int(part) for part in output.strip().split("."))
 

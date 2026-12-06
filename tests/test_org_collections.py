@@ -126,7 +126,10 @@ class TestOrgCollectionsAdd:
   def test_unknown_access_field_is_refused_before_sending(
     self: TestOrgCollectionsAdd, make_client: MakeClient, sent: list[httpx.Request]
   ) -> None:
-    """An access entry with a field bw serve does not know is a ValidationError."""
+    """An access entry with a field bw serve does not know is refused.
+
+    It is a ValidationError.
+    """
     collections = OrgCollections(make_client())
 
     with pytest.raises(ValidationError, match="invalid body"):
@@ -142,7 +145,7 @@ class TestOrgCollectionsModify:
   def test_puts_the_recorded_body_and_parses_the_recorded_reply(
     self: TestOrgCollectionsModify, make_client: MakeClient, sent: list[httpx.Request]
   ) -> None:
-    """PUT /object/org-collection/{id}?organizationId=... with the full body."""
+    """PUT /object/org-collection/{id}?organizationId=..., full body."""
     collections = OrgCollections(make_client(json_body=_recorded("org-collection-edit")))
 
     result = collections.modify(UUID(SECOND_ID), UUID(ORG_ID), "Renamed collection", groups=[], users=[])  # act
@@ -174,7 +177,7 @@ class TestOrgCollectionsGet:
   def test_gets_and_parses_the_recorded_collection(
     self: TestOrgCollectionsGet, make_client: MakeClient, sent: list[httpx.Request]
   ) -> None:
-    """GET /object/org-collection/{id}?organizationId=... returns groups and users."""
+    """GET /object/org-collection/{id}?organizationId=...: groups, users."""
     collections = OrgCollections(make_client(json_body=_recorded("org-collection-get")))
 
     result = collections.get(COLLECTION_ID, ORG_ID)  # act
@@ -239,7 +242,7 @@ class TestOrgCollectionsList:
     assert dict(request.url.params) == expected
 
   def test_recorded_missing_organization_raises_validation_error(self: TestOrgCollectionsList, make_client: MakeClient) -> None:
-    """Bw serve's 400 when no organization is named surfaces as a ValidationError."""
+    """Bw serve's 400 for no organization surfaces as a ValidationError."""
     recorded = load_recorded("org-collections-list-no-org")["response"]
     collections = OrgCollections(make_client(status=recorded["status"], json_body=recorded["body"]))
 
@@ -274,7 +277,7 @@ class TestOrgCollectionsMove:
   def test_posts_the_recorded_array_and_parses_the_recorded_item(
     self: TestOrgCollectionsMove, make_client: MakeClient, sent: list[httpx.Request]
   ) -> None:
-    """The body is a bare JSON array of collection ids; the reply is the item."""
+    """The body is a bare JSON array of collection ids; returns the item."""
     collections = OrgCollections(make_client(json_body=_recorded("item-move")))
 
     result = collections.move(ITEM_ID, ORG_ID, [UUID(COLLECTION_ID)])  # act
@@ -288,7 +291,7 @@ class TestOrgCollectionsMove:
   def test_rejects_a_collection_id_that_is_not_a_uuid(
     self: TestOrgCollectionsMove, make_client: MakeClient, sent: list[httpx.Request]
   ) -> None:
-    """Every collection id is validated, and the failure names its position."""
+    """Every collection id is validated; a failure names its position."""
     collections = OrgCollections(make_client())
 
     with pytest.raises(ValidationError, match=r"invalid body .*: 1: "):
@@ -297,7 +300,7 @@ class TestOrgCollectionsMove:
     assert sent == []
 
   def test_rejects_no_collection_ids(self: TestOrgCollectionsMove, make_client: MakeClient, sent: list[httpx.Request]) -> None:
-    """The spec asks for one or more collection ids, so none is refused before sending."""
+    """The spec asks for one or more ids, so none is refused unsent."""
     collections = OrgCollections(make_client())
 
     with pytest.raises(ValidationError, match="needs one or more collection ids"):
@@ -313,7 +316,7 @@ class TestOrgCollectionsModifyItemCollections:
   def test_puts_the_recorded_array_and_parses_the_recorded_item(
     self: TestOrgCollectionsModifyItemCollections, make_client: MakeClient, sent: list[httpx.Request]
   ) -> None:
-    """PUT /object/item-collections/{id} with the array; the reply is the item."""
+    """PUT /object/item-collections/{id} with the array; returns the item."""
     collections = OrgCollections(make_client(json_body=_recorded("item-collections-edit")))
 
     result = collections.modify_item_collections(ITEM_ID, [COLLECTION_ID, SECOND_ID])  # act
@@ -338,7 +341,7 @@ class TestOrgCollectionsModifyItemCollections:
   def test_rejects_no_collection_ids(
     self: TestOrgCollectionsModifyItemCollections, make_client: MakeClient, sent: list[httpx.Request]
   ) -> None:
-    """The spec asks for one or more collection ids, so none is refused before sending."""
+    """The spec asks for one or more ids, so none is refused unsent."""
     collections = OrgCollections(make_client())
 
     with pytest.raises(ValidationError, match="needs one or more collection ids"):
@@ -389,7 +392,7 @@ class TestOrgCollectionsListCollections:
 
 # -----------------------------------------------------------------------------
 class TestOrgCollectionsContract:
-  """The parts of the API class contract every OrgCollections method shares."""
+  """The API class contract every OrgCollections method shares."""
 
   @pytest.mark.parametrize("call", BAD_ID_CALLS.values(), ids=BAD_ID_CALLS.keys())
   def test_rejects_non_uuid_id(
@@ -434,7 +437,7 @@ class TestOrgCollectionsContract:
   def test_handled_failure_returns_the_handlers_value(
     self: TestOrgCollectionsContract, call: Call, make_client: MakeClient, returning_handler: ReturningHandler
   ) -> None:
-    """A handler that returns instead of raising supplies the method's result."""
+    """A handler that returns, not raising, supplies the result."""
     client = make_client(status=400, json_body={"success": False, "message": "Not found."})
     collections = OrgCollections(client, error_handler=returning_handler)
 

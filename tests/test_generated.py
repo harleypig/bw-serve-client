@@ -70,17 +70,20 @@ class TestExports:
     assert _generated.__all__ == [*models.__all__, *routes.__all__]
 
   def test_package_root_exports_every_model(self: TestExports) -> None:
-    """Callers import models from bw_serve_client itself, and no model shadows a hand-written export."""
+    """Callers import models from bw_serve_client itself.
+
+    No model shadows a hand-written export.
+    """
     assert set(models.__all__) <= set(bw_serve_client.__all__)
     assert len(bw_serve_client.__all__) == len(set(bw_serve_client.__all__))
     assert all(getattr(bw_serve_client, name) is getattr(models, name) for name in models.__all__)
 
 
 class TestStrictness:
-  """Request models forbid unknown fields; response models ignore them (#22)."""
+  """Request models forbid unknown fields; responses ignore them (#22)."""
 
   def test_known_models(self: TestStrictness) -> None:
-    """A request model rejects an unknown field, and a response model drops it."""
+    """A request model rejects an unknown field; a response drops it."""
     with pytest.raises(pydantic.ValidationError):
       models.FolderSchema.model_validate({"name": "x", "nmae": "typo"})
 
@@ -88,7 +91,7 @@ class TestStrictness:
     assert "added" not in status.model_dump()
 
   def test_response_models_are_the_known_ones(self: TestStrictness) -> None:
-    """The classification itself, pinned, so the next test cannot pass by agreeing with a wrong one.
+    """The classification pinned, so the next test cannot share a wrong one.
 
     A change here means the spec's responses changed: review which models
     should ignore unknown fields, then update the list.
@@ -189,7 +192,7 @@ class TestParameterModels:
   """Each route has its own path model and query model (#112)."""
 
   def test_every_route_has_its_own_models(self: TestParameterModels) -> None:
-    """A route's path model holds exactly its path parameters, and its query model its query ones.
+    """A route's path and query models hold just their own parameters.
 
     Checked by alias against the route list, so a model borrowed from
     another route, or one mixing both locations, fails here.
@@ -218,7 +221,10 @@ class TestParameterModels:
     assert checked > 0
 
   def test_no_parameter_model_subclasses_another(self: TestParameterModels) -> None:
-    """Each route's parameter model stands alone, not as a subclass of another's (#173)."""
+    """Each route's parameter model stands alone, not as a subclass.
+
+    See #173.
+    """
     names = list(generate.parameter_schemas(SPEC))
     generated = set(model_classes())
 
@@ -234,7 +240,10 @@ class TestParameterModels:
     ] == []
 
   def test_route_with_both_kinds_accepts_each_location(self: TestParameterModels) -> None:
-    """DELETE /object/item/{id}: the id validates in the path model, permanent in the query model."""
+    """DELETE /object/item/{id}: id in the path, permanent in the query.
+
+    Each validates in its own model.
+    """
     path = models.ObjectItemIdDeletePathParameters.model_validate({"id": ITEM_ID})
     query = models.ObjectItemIdDeleteQueryParameters.model_validate({"permanent": True})
 
@@ -253,7 +262,10 @@ class TestParameterModels:
   def test_route_with_both_kinds_refuses_the_other_location(
     self: TestParameterModels, model: type[pydantic.BaseModel], fields: dict[str, object]
   ) -> None:
-    """Neither of DELETE /object/item/{id}'s models takes the other location's parameter."""
+    """Neither of DELETE /object/item/{id}'s models takes the other's.
+
+    Each refuses the other location's parameter.
+    """
     with pytest.raises(pydantic.ValidationError, match="Extra inputs are not permitted"):
       model.model_validate(fields)
 
@@ -277,14 +289,14 @@ class TestOptionalFields:
       models.ObjectItemIdPutPathParameters.model_validate({})
 
   def test_item_request_needs_only_its_required_field(self: TestOptionalFields) -> None:
-    """A caller adding an item passes type alone; the rest default to None (#90)."""
+    """An added item needs type alone; the rest default to None (#90)."""
     item = models.ItemTemplateSchema.model_validate({"type": 1})  # act
 
     assert item.folder_id is None
     assert item.notes is None
 
   def test_item_request_without_its_required_field_fails(self: TestOptionalFields) -> None:
-    """Optional fields alone do not make an item; type is still required (#90)."""
+    """Optional fields alone do not make an item; type is required (#90)."""
     with pytest.raises(pydantic.ValidationError, match="type\n  Field required"):
       models.ItemTemplateSchema.model_validate({"name": "Bank"})
 
@@ -293,11 +305,17 @@ class TestDescriptions:
   """No spec fix leaves a placeholder where a description belongs."""
 
   def test_no_model_docstring_is_a_placeholder(self: TestDescriptions) -> None:
-    """A public model's docstring describes it, never a spec-fix placeholder (#89 - status schema)."""
+    """A public model's docstring describes it, never a placeholder.
+
+    A spec-fix placeholder is refused (#89 - status schema).
+    """
     placeholders = [cls.__name__ for cls in model_classes() if "fixme" in (cls.__doc__ or "").lower()]
 
     assert placeholders == []
 
   def test_uris_schema_is_one_uri(self: TestDescriptions) -> None:
-    """A login's ``uris`` is the list, so UrisSchema describes one URI (#107 - model descriptions)."""
+    """A login's ``uris`` is the list; UrisSchema describes one URI.
+
+    See #107 - model descriptions.
+    """
     assert "collection" not in (models.UrisSchema.__doc__ or "").lower()

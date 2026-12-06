@@ -176,7 +176,7 @@ class TestRun:
     assert "## Recorded fixtures\n\nNone; every fixture was recorded with the pinned CLI.\n" in report
 
   def test_mismatch_reported_without_changing_exit_code(self: TestRun, repo: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A stale payload is in the report and on stdout, and the run still exits 0."""
+    """A stale payload is reported and printed; the run still exits 0."""
     write_fixture(repo / "serve", "a.json", recorded("2026.10.1"))
     write_fixture(repo / "serve", "b.json", {"case": "b"})
     run(repo)

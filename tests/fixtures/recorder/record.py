@@ -1,4 +1,4 @@
-"""Record bw serve payloads into tests/fixtures/serve/, one JSON file per case.
+"""Record bw serve payloads into tests/fixtures/serve/, a JSON file per case.
 
 Everything runs in Docker: a throwaway Vaultwarden and an image holding the
 pinned bw CLI share a private network, and only ``bw serve``'s port is

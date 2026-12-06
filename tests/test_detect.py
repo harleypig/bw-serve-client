@@ -111,13 +111,15 @@ def upstream_routes(spec_page: Optional[str] = None,
   """Build a URL table for one complete, healthy upstream.
 
   Arguments:
-      spec_page: The help page HTML to serve, instead of the script-form recording.
+      spec_page: The help page HTML to serve, instead of the script-form
+          recording.
       release: The newest CLI release tag.
       state: The state of the one watched issue.
       sdk: The latest bitwarden-sdk version.
 
   Returns:
-      Dict[str, Union[FakeResponse, Exception]]: Each URL, mapped to its answer.
+      Dict[str, Union[FakeResponse, Exception]]: Each URL, mapped to its
+          answer.
   """
   configurator = (FIXTURES / "serve-configurator.ts").read_text(encoding="utf-8")
 
@@ -412,7 +414,7 @@ class TestCliAndRoutes:
       detect.fetch_cli_release(session)  # type: ignore[arg-type]
 
   def test_extract_routes_rewrites_parameters(self: TestCliAndRoutes) -> None:
-    """Koa :params become {params}; quote style and line breaks do not matter."""
+    """Koa :params become {params}, whatever the quotes and line breaks."""
     source = (FIXTURES / "serve-configurator.ts").read_text(encoding="utf-8")
 
     assert detect.extract_routes(source) == [
@@ -567,7 +569,10 @@ class TestRoutes:
     ],
   )
   def test_shape_matching(self: TestRoutes, spec_path: str, cli_path: str, matches: bool) -> None:
-    """CLI parameters match any segment; names are ignored; literals must agree."""
+    """CLI parameters match any segment; literals must agree.
+
+    Parameter names are ignored.
+    """
     assert detect._route_shape_matches(spec_path, cli_path) is matches
 
   def test_gaps_in_both_directions(self: TestRoutes) -> None:
@@ -581,7 +586,10 @@ class TestRoutes:
     assert result.known == []
 
   def test_recorded_decision_makes_a_gap_known(self: TestRoutes) -> None:
-    """A gap with a recorded decision is reported with it, not as needing one."""
+    """A gap with a recorded decision is reported with it.
+
+    It is not reported as needing one.
+    """
     result = detect.compare_routes(
       fixture_spec(), ["GET /status  oss", "GET /object/{object}/{id}  oss", "POST /lock  oss"],
       {"POST /lock": "licensed build only"}
@@ -591,7 +599,7 @@ class TestRoutes:
     assert result.known == ["`POST /lock`: registered by bw serve, but not documented. Decision: licensed build only"]
 
   def test_decision_matches_by_shape(self: TestRoutes) -> None:
-    """A decision keyed with the spec's parameter names covers the CLI's route."""
+    """A decision keyed with the spec's names covers the CLI's route."""
     result = detect.compare_routes(
       fixture_spec(), ["GET /status  oss", "GET /object/{object}/{id}  oss", "POST /move/{itemId}  oss"],
       {"POST /move/{id}": "not in the spec"}
@@ -602,13 +610,19 @@ class TestRoutes:
     assert result.known == ["`POST /move/{itemId}`: registered by bw serve, but not documented. Decision: not in the spec"]
 
   def test_licensed_only_route_is_its_own_difference(self: TestRoutes) -> None:
-    """A documented route only the licensed build registers is a difference, not served."""
+    """A route only the licensed build registers is not served.
+
+    The documented route is reported as a difference.
+    """
     result = detect.compare_routes(fixture_spec(), ["GET /status  oss", "GET /object/{object}/{id}  bit"], {})
 
     assert result.gaps == ["`GET /object/item/{id}`: registered only by the licensed build; needs a decision"]
 
   def test_route_both_builds_register_is_served(self: TestRoutes) -> None:
-    """A route the open-source build registers is served, whatever else registers it."""
+    """A route the open-source build registers is served.
+
+    Whatever else registers it does not change that.
+    """
     result = detect.compare_routes(
       fixture_spec(), ["GET /status  oss", "GET /object/{object}/{id}  oss", "GET /object/{object}/{id}  bit"], {}
     )
@@ -662,7 +676,10 @@ class TestRun:
     assert "No upstream changes." in (repo / "change-report.md").read_text(encoding="utf-8")
 
   def test_change_is_reported_and_fetch_date_moves(self: TestRun, repo: Path) -> None:
-    """A new CLI release and a merged PR are reported; unchanged dates hold."""
+    """A new CLI release and a merged PR are reported.
+
+    Unchanged dates hold.
+    """
     run(repo, upstream_routes())
     lock = json.loads((repo / "lock.json").read_text(encoding="utf-8"))
     lock["spec"]["fetched"] = "2026-01-01"
@@ -692,7 +709,7 @@ class TestRun:
     assert "| packages bitwarden-sdk | 2.1.0 | 2.2.0 |" in report
 
   def test_broken_fetch_is_an_error_and_writes_only_the_report(self: TestRun, repo: Path) -> None:
-    """A failed fetch exits 1, says why, and leaves the recorded state alone."""
+    """A failed fetch exits 1, says why, and leaves the state alone."""
     run(repo, upstream_routes())
     before = snapshot(repo)
     routes = upstream_routes(release="cli-v2026.11.0")
@@ -744,7 +761,7 @@ class TestRun:
     assert "`GET /object/item/{id}`: documented, but bw serve registers no matching route. Decision: fixture:" in report
 
   def test_stale_decision_is_work(self: TestRun, repo: Path) -> None:
-    """A recorded decision that matches no difference keeps detect at exit 2."""
+    """A recorded decision matching no difference keeps exit 2."""
     decisions = {**FIXTURE_DECISIONS, "POST /gone": "fixture: nothing registers this."}
     (repo / "route-decisions.json").write_text(json.dumps({"routes": decisions}), encoding="utf-8")
     run(repo, upstream_routes())
@@ -756,7 +773,7 @@ class TestRun:
                                                                                 / "change-report.md").read_text(encoding="utf-8")
 
   def test_behaviour_is_reported_without_counting_as_work(self: TestRun, repo: Path) -> None:
-    """Recorded behaviour goes in the report and leaves an unchanged upstream at exit 0."""
+    """Recorded behaviour is reported; an unchanged upstream exits 0."""
     recorded = {"routes": FIXTURE_DECISIONS, "behaviour": {"GET /status": "fixture: answers 400."}}
     (repo / "route-decisions.json").write_text(json.dumps(recorded), encoding="utf-8")
     run(repo, upstream_routes())
@@ -774,7 +791,7 @@ class TestRun:
     assert "No such file or directory" in (repo / "change-report.md").read_text(encoding="utf-8")
 
   def test_old_format_fixes_file_is_an_error(self: TestRun, repo: Path) -> None:
-    """A fixes file without a fixes list stops detection rather than passing."""
+    """A fixes file with no fixes list stops detection, not passing."""
     (repo / "spec-fixes.json").write_text(json.dumps({"operations": []}), encoding="utf-8")
 
     assert run(repo, upstream_routes()) == 1
@@ -809,7 +826,7 @@ class TestRun:
     assert "## Work created" in report
 
   def test_run_interrupted_at_the_lock_changes_nothing(self: TestRun, repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """A run interrupted while writing the lock leaves every file as it was."""
+    """A run interrupted mid-lock-write leaves every file as it was."""
     older_upstream(repo)
     before = snapshot(repo)
     fail_writing(monkeypatch, "lock.json", Interrupted())
@@ -822,7 +839,7 @@ class TestRun:
   def test_failed_write_is_an_error_and_writes_only_the_report(
     self: TestRun, repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
   ) -> None:
-    """A write that fails exits 1, says why, and leaves the recorded state alone."""
+    """A failed write exits 1, says why, and leaves the state alone."""
     older_upstream(repo)
     before = snapshot(repo)
     capsys.readouterr()
@@ -850,7 +867,10 @@ class TestRun:
   def test_unwritable_report_is_still_an_error(
     self: TestRun, repo: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
   ) -> None:
-    """A run that cannot write even the error report exits 1 and says so on stderr."""
+    """A run that cannot write the error report exits 1.
+
+    It says so on stderr.
+    """
     fail_writing(monkeypatch, "change-report.md", DISK_FULL)
 
     code = run(repo, upstream_routes())
@@ -864,7 +884,7 @@ class TestRun:
 
   @pytest.mark.parametrize("error", STOPS, ids=["interrupt", "disk-full"])
   def test_run_after_a_stopped_one_reports_the_spec_diff(self: TestRun, repo: Path, error: BaseException) -> None:
-    """The run after one stopped while writing the lock still has the full spec diff."""
+    """After a run stopped mid-lock-write, the full spec diff remains."""
     older_upstream(repo)
     stopped_run(repo, error)
 
@@ -875,7 +895,7 @@ class TestRun:
 
   @pytest.mark.usefixtures("_umask_022")
   def test_written_files_get_the_usual_permissions(self: TestRun, repo: Path) -> None:
-    """Files renamed into place keep the mode a plain write would give them."""
+    """Files renamed into place keep a plain write's mode."""
     run(repo, upstream_routes())
 
     result = {path.name: path.stat().st_mode & 0o777 for path in repo.iterdir() if path.name in ("lock.json", "change-report.md")}

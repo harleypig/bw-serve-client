@@ -27,7 +27,7 @@ LONG = "Lock your vault. This action will destroy the session key required to au
 
 
 def spec() -> Dict[str, Any]:
-  """Build a small spec: a request-only schema, and response-only ones by ref and inline.
+  """Build a small spec: request-only, and response by ref and inline.
 
   Returns:
       Dict[str, Any]: The spec.
@@ -156,7 +156,10 @@ class TestResponseModels:
   """Which models ignore unknown fields."""
 
   def test_only_response_models_are_named(self: TestResponseModels) -> None:
-    """Response schemas, by ref, nested and inline, are named; request schemas are not."""
+    """Response schemas, by ref, nested and inline, are named.
+
+    Request schemas are not.
+    """
     assert generate.response_models(spec()) == ["DeletedSchema", "StatusDataSchema", "StatusSchema"]
 
   def test_untitled_response_object_stops_generation(self: TestResponseModels) -> None:
@@ -182,7 +185,10 @@ class TestRoutes:
   """The route list module."""
 
   def test_every_operation_becomes_a_route(self: TestRoutes) -> None:
-    """Method, path, parameters, summary and description carry over, in spec order."""
+    """Method, path, parameters, summary and description carry over.
+
+    They keep the spec's order.
+    """
     namespace = run_module(generate.render_routes(spec()))
 
     routes = namespace["ROUTES"]
@@ -204,7 +210,10 @@ class TestRoutes:
     "text", ["", "short", LONG, "a" * 300, "line one\nline two " * 20, "a\tb " * 40, "\n" * 100, "it's \\ \"q\" " * 30]
   )
   def test_literal_is_exact_and_fits(self: TestRoutes, text: str) -> None:
-    """Any string, tabs and escapes included, evaluates back to itself in literals that fit."""
+    """Any string, tabs and escapes too, evaluates back to itself.
+
+    This holds for literals that fit.
+    """
     source = generate.literal(text, "    ")
 
     assert ast.literal_eval(source.strip()) == text
@@ -222,7 +231,10 @@ class TestParameters:
   """Parameters from the path and the operation, with references resolved."""
 
   def test_path_level_and_references(self: TestParameters) -> None:
-    """Path parameters come first, a reference resolves, and the operation's own replaces a same-named one."""
+    """Path parameters come first, and a reference resolves.
+
+    The operation's own parameter replaces a same-named one.
+    """
     raw = spec()
     item = raw["paths"]["/object/folder/{id}"]
     item["parameters"] = [{"name": "id", "in": "path", "description": "old"}, {"$ref": "#/components/parameters/session"}]
@@ -235,7 +247,10 @@ class TestParameters:
 
   @pytest.mark.parametrize(("parameter", "message"), [(DANGLING, "does not resolve"), (NAMELESS, "no name or location")])
   def test_bad_parameter_stops_generation(self: TestParameters, parameter: Dict[str, Any], message: str) -> None:
-    """A dangling reference or a nameless parameter is a named error, not a crash."""
+    """A dangling reference or nameless parameter is a named error.
+
+    It is not a crash.
+    """
     raw = spec()
     raw["paths"]["/object/folder/{id}"]["parameters"] = [parameter]
 
@@ -259,7 +274,10 @@ class TestParameterModels:
     assert generate.model_name(method, path, "PathParameters") == expected
 
   def test_route_with_both_kinds_gets_two_models(self: TestParameterModels) -> None:
-    """The path id and the query flag land in separate schemas, each titled with its model name."""
+    """The path id and query flag land in separate schemas.
+
+    Each is titled with its model name.
+    """
     built = generate.parameter_schemas(spec())
 
     assert built == {
@@ -286,7 +304,7 @@ class TestParameterModels:
     }
 
   def test_other_locations_get_no_model(self: TestParameterModels) -> None:
-    """A header parameter is in neither model, as the generator left it out."""
+    """A header parameter is in neither model; the generator drops it."""
     raw = spec()
     raw["paths"]["/object/folder/{id}"]["delete"]["parameters"].append({"name": "session", "in": "header", "schema": {}})
 
@@ -295,7 +313,10 @@ class TestParameterModels:
     assert all("session" not in schema["properties"] for schema in built.values())
 
   def test_skipped_parameters_are_named(self: TestParameterModels) -> None:
-    """Each header and cookie parameter is listed with its route; path and query ones are not (#173)."""
+    """Header and cookie parameters are listed with their route (#173).
+
+    Path and query ones are not.
+    """
     raw = spec()
     raw["paths"]["/object/folder/{id}"]["delete"]["parameters"] += [
       {
@@ -317,7 +338,10 @@ class TestParameterModels:
     ]
 
   def test_taken_name_stops_generation(self: TestParameterModels) -> None:
-    """A spec schema already named like a parameter model would be replaced silently."""
+    """A spec schema named like a parameter model would be replaced.
+
+    The replacement would be silent.
+    """
     raw = spec()
     raw["components"]["schemas"]["ObjectFolderIdDeleteQueryParameters"] = {"type": "object"}
 
@@ -325,7 +349,10 @@ class TestParameterModels:
       generate.parameter_schemas(raw)
 
   def test_parameter_without_schema_stops_generation(self: TestParameterModels) -> None:
-    """A parameter typed by content, not schema, is a named error, not a KeyError."""
+    """A parameter typed by content, not schema, is a named error.
+
+    It is not a KeyError.
+    """
     raw = spec()
     del raw["paths"]["/object/folder/{id}"]["delete"]["parameters"][1]["schema"]
 
@@ -334,7 +361,10 @@ class TestParameterModels:
 
 
 class TestCheckModelNames:
-  """The generator still names each route's models as model_name() does (#173)."""
+  """The generator names each route's models as model_name() does.
+
+  See #173.
+  """
 
   def generator(self: TestCheckModelNames, names: Callable[[Dict[str, Any]], List[str]], code: int = 0) -> Any:
     """Stand in for datamodel-code-generator, writing a class per given name.
@@ -370,7 +400,7 @@ class TestCheckModelNames:
     return [generate.model_name(method, path, "ParametersQuery") for path, item in probe["paths"].items() for method in item]
 
   def test_matching_names_pass(self: TestCheckModelNames, mocker: MockerFixture) -> None:
-    """Names that agree for every route raise nothing, after one generator run."""
+    """Names that agree for every route raise nothing, in one run."""
     run = mocker.patch.object(generate.subprocess, "run", side_effect=self.generator(self.expected))
 
     generate.check_model_names(spec())  # act
@@ -390,7 +420,10 @@ class TestCheckModelNames:
     return [name.replace("Folder", "Fold") for name in TestCheckModelNames.expected(probe)]
 
   def test_renamed_model_stops_generation(self: TestCheckModelNames, mocker: MockerFixture) -> None:
-    """A generator that names the routes differently stops the build, naming both sets."""
+    """A generator naming routes differently stops the build.
+
+    The error names both sets.
+    """
     mocker.patch.object(generate.subprocess, "run", side_effect=self.generator(self.renamed))
 
     with pytest.raises(generate.GenerateError, match="it gives ObjectFolderIdDeleteParametersQuery.*ObjectFoldIdDelete"):
@@ -454,7 +487,10 @@ class TestGenerateModels:
     return run
 
   def test_overrides_reach_the_generator_and_all_is_added(self: TestGenerateModels, models: Path, mocker: MockerFixture) -> None:
-    """The ignore overrides are passed in, and __all__ lists the classes in order."""
+    """The ignore overrides are passed, and __all__ lists the classes.
+
+    The classes are listed in order.
+    """
     mocker.patch.object(generate.subprocess, "run", side_effect=self.generator(models))
 
     names = generate.generate_models(spec(), ["StatusSchema"])
@@ -465,7 +501,7 @@ class TestGenerateModels:
     assert source.endswith('\n\n__all__ = ["FolderSchema", "StatusSchema"]\n')
 
   def test_override_for_a_missing_model_stops_generation(self: TestGenerateModels, models: Path, mocker: MockerFixture) -> None:
-    """A response title with no generated class means its override did nothing."""
+    """A response title with no class means its override did nothing."""
     mocker.patch.object(generate.subprocess, "run", side_effect=self.generator(models))
 
     with pytest.raises(generate.GenerateError, match="GoneSchema"):
@@ -494,7 +530,10 @@ class TestMain:
   def test_skipped_parameter_is_reported(
     self: TestMain, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], mocker: MockerFixture
   ) -> None:
-    """A header parameter is reported on stderr, and generation still succeeds (#173)."""
+    """A header parameter is reported on stderr (#173).
+
+    Generation still succeeds.
+    """
     raw = spec()
     raw["paths"]["/object/folder/{id}"]["delete"]["parameters"].append({"name": "session", "in": "header", "schema": {}})
     (tmp_path / "spec.json").write_text(json.dumps(raw), encoding="utf-8")
@@ -530,13 +569,14 @@ def _docstrings(tree: ast.Module) -> Set[int]:
 
 
 def _header_rest(source: str) -> str:
-  """Drop a module's first line, its docstring summary, and keep the docstring's rest.
+  """Drop a module's first line, its docstring summary, keep the rest.
 
   Arguments:
       source: The module's source.
 
   Returns:
-      str: Everything after the summary line, up to and including the closing quotes.
+      str: Everything after the summary line, up to and including the
+          closing quotes.
   """
   rest = source.split("\n", 1)[1]
   return rest[:rest.index('"""') + 3]
@@ -546,7 +586,10 @@ class TestSnippets:
   """The fixed text generate.py writes lives in codegen/snippets/ (#91)."""
 
   def test_no_multiline_literal_in_generate(self: TestSnippets) -> None:
-    """Any multi-line text to write belongs in a snippet file; docstrings are not written."""
+    """Multi-line text to write belongs in a snippet file.
+
+    Docstrings are not written.
+    """
     tree = ast.parse(GENERATE_SOURCE.read_text(encoding="utf-8"))
     docstrings = _docstrings(tree)
 
@@ -560,7 +603,10 @@ class TestSnippets:
     assert multiline == []
 
   def test_every_snippet_is_used(self: TestSnippets) -> None:
-    """Each snippet file is read by generate.py or named in pyproject.toml, so none goes stale unused."""
+    """Each snippet file is read or named, so none goes stale.
+
+    generate.py reads it or pyproject.toml names it.
+    """
     users = GENERATE_SOURCE.read_text(encoding="utf-8") + (generate.ROOT / "pyproject.toml").read_text(encoding="utf-8")
     snippets = sorted(path.name for path in generate.SNIPPETS.iterdir() if path.is_file())
 
@@ -568,7 +614,7 @@ class TestSnippets:
     assert [name for name in snippets if name not in users] == []
 
   def test_generated_modules_share_the_header(self: TestSnippets) -> None:
-    """All three committed modules carry header.txt's wording below their own summary."""
+    """The three committed modules carry header.txt below their summary."""
     expected = _header_rest(generate.snippet("header.txt"))
 
     for module in (generate.MODELS, generate.ROUTES, generate.INIT):

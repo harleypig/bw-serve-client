@@ -65,7 +65,7 @@ class TestSendsAdd:
   def test_posts_a_text_send_and_parses_the_recorded_reply(
     self: TestSendsAdd, make_client: MakeClient, sent: list[httpx.Request]
   ) -> None:
-    """POST /object/send with a type-0 body; the reply parses into SendSchema."""
+    """POST /object/send, a type-0 body; the reply parses to SendSchema."""
     sends = Sends(make_client(json_body=_recorded_body("send-create")))
 
     result = sends.add("Recorded send", "Made-up send text.", password=PASSWORD, deletion_date=DELETION)  # act
@@ -146,7 +146,7 @@ class TestSendsAdd:
   def test_invalid_body_is_refused_before_sending(
     self: TestSendsAdd, kwargs: dict[str, Any], make_client: MakeClient, sent: list[httpx.Request]
   ) -> None:
-    """A body the template rejects raises ValidationError and sends nothing."""
+    """A body the template rejects raises ValidationError, sending nothing."""
     sends = Sends(make_client())
 
     with pytest.raises(ValidationError, match="invalid body"):
@@ -189,7 +189,7 @@ class TestSendsModify:
     assert result.text.hidden is True
 
   def test_omitting_disabled_sends_false(self: TestSendsModify, make_client: MakeClient, sent: list[httpx.Request]) -> None:
-    """A modify without ``disabled`` sends false, which re-enables the Send."""
+    """A modify without ``disabled`` sends false, re-enabling the Send."""
     sends = Sends(make_client(json_body=_recorded_body("send-edit")))
 
     sends.modify(SEND_ID, "n", "t")  # act
@@ -235,7 +235,10 @@ class TestSendsGet:
     assert result.emails == []
 
   def test_recorded_not_found_raises_validation_error(self: TestSendsGet, make_client: MakeClient) -> None:
-    """Bw serve's recorded 400 "Not found." is a ValidationError with the status."""
+    """Bw serve's recorded 400 "Not found." is a ValidationError.
+
+    It carries the status.
+    """
     sends = Sends(make_client(status=400, json_body=_recorded_body("send-get-deleted")))
 
     with pytest.raises(ValidationError, match="Not found.") as exc_info:

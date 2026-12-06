@@ -1,4 +1,4 @@
-"""Attach a file to an item, download it, and delete it through a running bw serve.
+"""Attach a file to an item, download it and delete it via bw serve.
 
 The vault must already be unlocked: start ``bw serve`` from a session
 where ``bw unlock`` has run. This script unlocks nothing itself.

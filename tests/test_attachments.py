@@ -205,7 +205,7 @@ class TestAttachmentsAdd:
     assert sent == []
 
   def test_server_error_is_external_service_error(self: TestAttachmentsAdd, make_client: MakeClient) -> None:
-    """The recorded 500 for an upload with no file is an ExternalServiceError."""
+    """An upload with no file: the recorded 500 is an ExternalServiceError."""
     recorded = load_recorded("attachment-no-file")["response"]
     attachments = Attachments(make_client(status=recorded["status"], text_body=recorded["body"]))
 
@@ -283,7 +283,10 @@ class TestAttachmentsGet:
 
   @pytest.mark.parametrize("attachment_id", ["", "../object/item", "a/b", "a?b", "a b"])
   def test_rejects_unsafe_attachment_ids(self: TestAttachmentsGet, attachment_id: str, sent: list[httpx.Request]) -> None:
-    """An id that would change the path raises ValidationError before sending."""
+    """An id that would change the path is refused before sending.
+
+    It raises ValidationError.
+    """
     attachments = Attachments(_file_client(sent, b"x"))
 
     with pytest.raises(ValidationError, match="invalid path"):

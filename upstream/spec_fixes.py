@@ -53,7 +53,7 @@ class Fix:
   Attributes:
       op: ``add``, ``set``, ``delete`` or ``append``.
       path: Object keys and array-element selectors, from the spec's root.
-      value: The value to write (``add``, ``set``) or the element to add (``append``).
+      value: The value to write (``add``, ``set``) or append (``append``).
       expected: The value that must be there now, for ``set`` and ``delete``.
       why: Why the fix exists, where it changes meaning rather than naming.
   """

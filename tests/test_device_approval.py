@@ -104,7 +104,7 @@ class TestDeviceApprovalList:
     assert pending.object == "auth-request"
 
   def test_bare_array_reply_is_an_external_service_error(self: TestDeviceApprovalList, make_client: MakeClient) -> None:
-    """A reply of the requests alone, without the envelope, is not accepted."""
+    """A reply of the requests alone, without the envelope, is refused."""
     approvals = DeviceApproval(make_client(json_body=_list_reply()["data"]["data"]))
 
     with pytest.raises(ExternalServiceError, match="no data member"):
@@ -155,7 +155,7 @@ class TestDeviceApprovalActions:
 
 # -----------------------------------------------------------------------------
 class TestDeviceApprovalContract:
-  """The parts of the API class contract every DeviceApproval method shares."""
+  """The API class contract every DeviceApproval method shares."""
 
   @pytest.mark.parametrize("call", BAD_ORG_CALLS.values(), ids=BAD_ORG_CALLS.keys())
   def test_rejects_non_uuid_organization_id(
@@ -171,7 +171,10 @@ class TestDeviceApprovalContract:
 
   @pytest.mark.parametrize("call", CALLS.values(), ids=CALLS.keys())
   def test_open_source_build_answers_404(self: TestDeviceApprovalContract, call: Call, make_client: MakeClient) -> None:
-    """On the open-source build the route is unknown: a 404 ValidationError."""
+    """On the open-source build the route is unknown: a 404.
+
+    It is a ValidationError.
+    """
     recorded = load_recorded("unknown-route")["response"]
     approvals = DeviceApproval(make_client(status=recorded["status"], text_body=recorded["body"]))
 
@@ -208,7 +211,7 @@ class TestDeviceApprovalContract:
   def test_handled_failure_returns_the_handlers_value(
     self: TestDeviceApprovalContract, call: Call, make_client: MakeClient, returning_handler: ReturningHandler
   ) -> None:
-    """A handler that returns instead of raising supplies the method's result."""
+    """A handler that returns, not raising, supplies the result."""
     client = make_client(status=400, json_body={"success": False, "message": "The request id is invalid."})
     approvals = DeviceApproval(client, error_handler=returning_handler)
 

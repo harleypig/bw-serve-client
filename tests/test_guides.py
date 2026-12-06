@@ -294,7 +294,7 @@ def _pages() -> list[Path]:
 
 # -----------------------------------------------------------------------------
 def test_guides_are_found() -> None:
-  """The page list is derived, so it must hold the known pages and their code."""
+  """The page list is derived; it must hold the known pages and code."""
   names = {path.name for path in _pages()}
 
   assert {"organise-items.rst", "script-over-socket.rst", "troubleshooting.rst"} <= names
@@ -343,7 +343,7 @@ class TestOrganiseItems:
   def test_hidden_value_is_sent_but_never_printed(
     self: TestOrganiseItems, fake: FakeServe, capsys: pytest.CaptureFixture[str]
   ) -> None:
-    """The hidden field reaches bw serve in the clear and the output masked."""
+    """The hidden field reaches bw serve in the clear, output masked."""
     _run("".join(_blocks(self.PAGE)), self.PAGE)  # act
 
     added = next(body for method, path, body in fake.sent if (method, path) == ("POST", "/object/item"))
@@ -410,7 +410,7 @@ class TestScriptOverSocket:
 
   @pytest.mark.parametrize(("failure", "expected"), [("locked", 1), ("unreachable", 2), ("forbidden", 3)])
   def test_failure_exit_status(self: TestScriptOverSocket, fake: FakeServe, failure: str, expected: int) -> None:
-    """A locked vault, no server and a refused Host each get their own status."""
+    """A locked vault, no server and a refused Host each get a status."""
     setattr(fake, failure, True)
 
     status = self._main()()  # act

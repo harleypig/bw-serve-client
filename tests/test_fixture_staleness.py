@@ -9,67 +9,18 @@ code: the update pipeline keeps running until someone re-records.
 
 from __future__ import annotations
 
-import importlib.util
 import json
-from pathlib import Path
-import sys
 from typing import Any, Dict, TYPE_CHECKING
 
+from _loader import load_tool
 import pytest
 
 if TYPE_CHECKING:
-  from types import ModuleType
+  from pathlib import Path
 
-UPSTREAM = Path(__file__).resolve().parent.parent / "upstream"
 PIN = "cli-v2026.11.0"
 
-
-def _load(name: str, filename: str) -> ModuleType:
-  """Load an ``upstream/`` module by path, under a name no other module uses.
-
-  The module is registered under that name, as dataclasses need to find
-  their module in ``sys.modules``.
-
-  Arguments:
-    name: The module name to load it under.
-    filename: The file in ``upstream/``.
-
-  Returns:
-    The loaded module.
-  """
-  spec = importlib.util.spec_from_file_location(name, UPSTREAM / filename)
-  assert spec is not None
-  assert spec.loader is not None
-  module = importlib.util.module_from_spec(spec)
-  sys.modules[name] = module
-  spec.loader.exec_module(module)
-
-  return module
-
-
-def _load_detect() -> ModuleType:
-  """Load ``upstream/detect.py`` by path, leaving ``sys.path`` alone.
-
-  detect does a bare ``import spec_fixes``, so that one name is lent to
-  ``sys.modules`` while detect loads, and taken back after unless something
-  else had already imported it.
-
-  Returns:
-    The loaded module.
-  """
-  lent = "spec_fixes" not in sys.modules
-  if lent:
-    sys.modules["spec_fixes"] = _load("_bw_upstream_spec_fixes_for_fixture_staleness", "spec_fixes.py")
-
-  try:
-    return _load("_bw_upstream_detect_for_fixture_staleness", "detect.py")
-
-  finally:
-    if lent:
-      del sys.modules["spec_fixes"]
-
-
-detect = _load_detect()
+detect = load_tool("upstream/detect.py", "_bw_test_fixture_staleness_detect")
 
 
 def write_fixture(directory: Path, name: str, content: Any) -> None:

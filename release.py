@@ -59,7 +59,7 @@ def section_body(text: str, start: int) -> str:
       str: The section's body, unstripped.
   """
   end = SECTION_END.search(text, start)
-  return text[start:end.start() if end else len(text)]
+  return text[start : end.start() if end else len(text)]
 
 
 # -----------------------------------------------------------------------------
@@ -115,15 +115,17 @@ def cut_changelog(text: str, version: str, date: str) -> str:
   if not body.strip():
     raise ReleaseError("nothing to release: `## [Unreleased]` is empty")
 
-  rest = text[heading.end() + len(body):]
+  rest = text[heading.end() + len(body) :]
   released = f"## [{version}] - {date}\n\n{body.strip(chr(10))}\n"
-  text = f"{text[:heading.end()]}\n{released}{chr(10) if rest else ''}{rest}"
+  text = f"{text[: heading.end()]}\n{released}{chr(10) if rest else ''}{rest}"
 
   tag = f"{TAG_PREFIX}{version}"
 
   return UNRELEASED_LINK.sub(
-    lambda link: f"[Unreleased]: {link['base']}/compare/{tag}...HEAD\n"
-    f"[{version}]: {link['base']}/compare/{link['previous']}...{tag}", text
+    lambda link: (
+      f"[Unreleased]: {link['base']}/compare/{tag}...HEAD\n[{version}]: {link['base']}/compare/{link['previous']}...{tag}"
+    ),
+    text,
   )
 
 

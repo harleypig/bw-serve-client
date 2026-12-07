@@ -141,24 +141,10 @@ class TestSecretsOf:
   @pytest.mark.parametrize(
     ("name", "body"),
     [
-      ("send-create", {
-        "data": {
-          "key": "k"
-        }
-      }),
-      ("send-create", {
-        "success": True
-      }),
-      ("attachment-create", {
-        "data": {
-          "id": "i"
-        }
-      }),
-      ("attachment-create", {
-        "data": {
-          "attachments": None
-        }
-      }),
+      ("send-create", {"data": {"key": "k"}}),
+      ("send-create", {"success": True}),
+      ("attachment-create", {"data": {"id": "i"}}),
+      ("attachment-create", {"data": {"attachments": None}}),
     ],
   )
   def test_missing_member_names_case(self: TestSecretsOf, name: str, body: object) -> None:
@@ -210,29 +196,11 @@ class TestKeptOf:
   @pytest.mark.parametrize(
     ("name", "body", "member"),
     [
-      ("attachment-create", {
-        "data": {
-          "id": "i"
-        }
-      }, r"KeyError: 'attachments'"),
-      ("attachment-create", {
-        "data": {
-          "attachments": []
-        }
-      }, r"IndexError: "),
-      ("attachment-create", {
-        "data": {
-          "attachments": None
-        }
-      }, r"TypeError: "),
-      ("folder-create", {
-        "success": True
-      }, r"KeyError: 'data'"),
-      ("organizations-list", {
-        "data": {
-          "data": []
-        }
-      }, r"IndexError: "),
+      ("attachment-create", {"data": {"id": "i"}}, r"KeyError: 'attachments'"),
+      ("attachment-create", {"data": {"attachments": []}}, r"IndexError: "),
+      ("attachment-create", {"data": {"attachments": None}}, r"TypeError: "),
+      ("folder-create", {"success": True}, r"KeyError: 'data'"),
+      ("organizations-list", {"data": {"data": []}}, r"IndexError: "),
     ],
   )
   def test_missing_member_names_case(self: TestKeptOf, name: str, body: object, member: str) -> None:
@@ -261,7 +229,7 @@ class TestWritePayloads:
 
 
 # -----------------------------------------------------------------------------
-def _not_ready(base: str, container: str) -> None:  # noqa: U100 - stands in for wait_ready; no use for them.
+def _not_ready(base: str, container: str) -> None:  # noqa: ARG001 - stands in for wait_ready; no use for them.
   """Fail the way a bw serve that never answers does.
 
   Raises:
@@ -277,7 +245,7 @@ class _FakeDocker:
   def __init__(self: _FakeDocker) -> None:
     self.calls: list[tuple[str, ...]] = []
 
-  def __call__(self: _FakeDocker, *args: str, **kwargs: object) -> str:  # noqa: U100 - takes docker()'s keywords; no use for them.
+  def __call__(self: _FakeDocker, *args: str, **kwargs: object) -> str:  # noqa: ARG002 - takes docker()'s keywords; no use for them.
     """Record the call.
 
     Args:

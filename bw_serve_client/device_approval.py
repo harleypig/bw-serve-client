@@ -65,10 +65,8 @@ class DeviceApproval(Resource):
       "POST",
       "/device-approval/{organizationId}/approve/{request-id}",
       path_params=(
-        DeviceApprovalOrganizationIdApproveRequestIdPostPathParameters, {
-          "organizationId": organization_id,
-          "request-id": request_id
-        }
+        DeviceApprovalOrganizationIdApproveRequestIdPostPathParameters,
+        {"organizationId": organization_id, "request-id": request_id},
       ),
     )
 
@@ -86,9 +84,7 @@ class DeviceApproval(Resource):
     return self._request(
       "POST",
       "/device-approval/{organizationId}/approve-all",
-      path_params=(DeviceApprovalOrganizationIdApproveAllPostPathParameters, {
-        "organizationId": organization_id
-      }),
+      path_params=(DeviceApprovalOrganizationIdApproveAllPostPathParameters, {"organizationId": organization_id}),
     )
 
   # ---------------------------------------------------------------------------
@@ -110,10 +106,8 @@ class DeviceApproval(Resource):
       "POST",
       "/device-approval/{organizationId}/deny/{request-id}",
       path_params=(
-        DeviceApprovalOrganizationIdDenyRequestIdPostPathParameters, {
-          "organizationId": organization_id,
-          "request-id": request_id
-        }
+        DeviceApprovalOrganizationIdDenyRequestIdPostPathParameters,
+        {"organizationId": organization_id, "request-id": request_id},
       ),
     )
 
@@ -131,9 +125,7 @@ class DeviceApproval(Resource):
     return self._request(
       "POST",
       "/device-approval/{organizationId}/deny-all",
-      path_params=(DeviceApprovalOrganizationIdDenyAllPostPathParameters, {
-        "organizationId": organization_id
-      }),
+      path_params=(DeviceApprovalOrganizationIdDenyAllPostPathParameters, {"organizationId": organization_id}),
     )
 
   # ---------------------------------------------------------------------------
@@ -153,8 +145,6 @@ class DeviceApproval(Resource):
     return self._request(
       "GET",
       "/device-approval/{organizationId}",
-      path_params=(DeviceApprovalOrganizationIdGetPathParameters, {
-        "organizationId": organization_id
-      }),
+      path_params=(DeviceApprovalOrganizationIdGetPathParameters, {"organizationId": organization_id}),
       response_type=list[DeviceApprovalPropertiesSchema],
     )

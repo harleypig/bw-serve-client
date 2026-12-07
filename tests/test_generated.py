@@ -216,10 +216,9 @@ class TestParameterModels:
         checked += 1
 
     # Every route with a parameter counted, so the loop cannot pass empty.
-    assert checked == len({(r.method, r.path, p.location)
-                           for r in routes.ROUTES
-                           for p in r.parameters
-                           if p.location in generate.LOCATION_SUFFIXES})
+    assert checked == len(
+      {(r.method, r.path, p.location) for r in routes.ROUTES for p in r.parameters if p.location in generate.LOCATION_SUFFIXES}
+    )
     assert checked > 0
 
   def test_no_parameter_model_subclasses_another(self: TestParameterModels) -> None:
@@ -252,15 +251,13 @@ class TestParameterModels:
     assert str(path.id) == ITEM_ID
     assert query.permanent is True
 
-  @pytest.mark.parametrize(("model", "fields"), [
-    (models.ObjectItemIdDeletePathParameters, {
-      "id": ITEM_ID,
-      "permanent": True
-    }),
-    (models.ObjectItemIdDeleteQueryParameters, {
-      "id": ITEM_ID
-    }),
-  ])
+  @pytest.mark.parametrize(
+    ("model", "fields"),
+    [
+      (models.ObjectItemIdDeletePathParameters, {"id": ITEM_ID, "permanent": True}),
+      (models.ObjectItemIdDeleteQueryParameters, {"id": ITEM_ID}),
+    ],
+  )
   def test_route_with_both_kinds_refuses_the_other_location(
     self: TestParameterModels, model: type[pydantic.BaseModel], fields: dict[str, object]
   ) -> None:

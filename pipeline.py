@@ -126,7 +126,7 @@ def set_report_section(title: str, lines: List[str], empty: str) -> None:
   match = section_pattern(title).search(text)
 
   if match:
-    text = f"{text[:match.start()]}{section}\n{text[match.end():]}".rstrip("\n") + "\n"
+    text = f"{text[: match.start()]}{section}\n{text[match.end() :]}".rstrip("\n") + "\n"
 
   else:
     text = f"{text.rstrip(chr(10))}\n\n{section}"
@@ -191,18 +191,22 @@ def draft_changelog(data_path: Path) -> None:
     outcome = f"Already drafted in `{CHANGELOG.name}` (draft {key}); nothing added."
 
   else:
-    block = "\n".join([
-      f"<!-- draft {key}: written by the update pipeline from the change report.",
-      "Edit these, move them under Added, Changed or Fixed, then delete both",
-      "draft comments. -->",
-      "",
-      *(f"- {bullet}" for bullet in bullets),
-      "",
-      f"<!-- end draft {key} -->",
-      "",
-    ])
-    CHANGELOG.write_text(f"{text[:heading.end()]}\n{block}{text[heading.end():]}", encoding="utf-8")
-    outcome = f"Drafted an entry under `## [Unreleased]` in `{CHANGELOG.name}` (draft {key}); edit it and delete its draft comments."
+    block = "\n".join(
+      [
+        f"<!-- draft {key}: written by the update pipeline from the change report.",
+        "Edit these, move them under Added, Changed or Fixed, then delete both",
+        "draft comments. -->",
+        "",
+        *(f"- {bullet}" for bullet in bullets),
+        "",
+        f"<!-- end draft {key} -->",
+        "",
+      ]
+    )
+    CHANGELOG.write_text(f"{text[: heading.end()]}\n{block}{text[heading.end() :]}", encoding="utf-8")
+    outcome = (
+      f"Drafted an entry under `## [Unreleased]` in `{CHANGELOG.name}` (draft {key}); edit it and delete its draft comments."
+    )
 
   set_report_section("Changelog", [outcome], "")
   print(f"detect: {outcome}")
@@ -265,9 +269,7 @@ def build_steps() -> None:
       StageError: When a step fails.
   """
   steps = [
-    ("patch the spec", [sys.executable,
-                        str(ROOT / "upstream" / "spec_fixes.py"), "apply", "--out",
-                        relative(PATCHED_SPEC)]),
+    ("patch the spec", [sys.executable, str(ROOT / "upstream" / "spec_fixes.py"), "apply", "--out", relative(PATCHED_SPEC)]),
     ("generate the package", [sys.executable, str(ROOT / "codegen" / "generate.py")]),
   ]
 
@@ -289,9 +291,10 @@ def build_steps() -> None:
   # Only the formatters: the fix config also runs poetry lock on every
   # invocation, which would reach the network and rewrite poetry.lock.
   files = [*map(relative, build_outputs())]
-  passes = [[
-    run_tool([pre_commit, "run", hook, "--config", ".pre-commit-config-fix.yaml", "--files", *files]) for hook in FORMAT_HOOKS
-  ] for _ in range(2)]
+  passes = [
+    [run_tool([pre_commit, "run", hook, "--config", ".pre-commit-config-fix.yaml", "--files", *files]) for hook in FORMAT_HOOKS]
+    for _ in range(2)
+  ]
 
   # A fixing hook exits 1 when it changed a file, so the second pass is the
   # one that must come back clean.
@@ -345,8 +348,9 @@ def check() -> int:
 
   failed = [line.split(" ", 2)[:2] for line in result.stdout.splitlines() if line.startswith(("FAILED ", "ERROR "))]
   set_report_section(
-    "Work created", [f"{'Failing' if kind == 'FAILED' else 'Erroring'} test: `{name}`" for kind, name in failed],
-    "None; every test passes."
+    "Work created",
+    [f"{'Failing' if kind == 'FAILED' else 'Erroring'} test: `{name}`" for kind, name in failed],
+    "None; every test passes.",
   )
   return CHANGE if result.returncode == 1 else NO_CHANGE
 

@@ -48,8 +48,8 @@ class FakeSession:
   def get(
     self: FakeSession,
     url: str,
-    headers: Optional[Dict[str, str]] = None,  # noqa: U100 - detect passes it; the fake has no use for it.
-    timeout: int = 0,  # noqa: U100 - detect passes it; the fake has no use for it.
+    headers: Optional[Dict[str, str]] = None,  # noqa: ARG002 - detect passes it; the fake has no use for it.
+    timeout: int = 0,  # noqa: ARG002 - detect passes it; the fake has no use for it.
   ) -> FakeResponse:
     """Look the URL up.
 
@@ -104,10 +104,9 @@ def gh(path: str) -> str:
   return f"{detect.GITHUB_API}{path}"
 
 
-def upstream_routes(spec_page: Optional[str] = None,
-                    release: str = "cli-v2026.10.1",
-                    state: str = "open",
-                    sdk: str = "2.1.0") -> Dict[str, Union[FakeResponse, Exception]]:
+def upstream_routes(
+  spec_page: Optional[str] = None, release: str = "cli-v2026.10.1", state: str = "open", sdk: str = "2.1.0"
+) -> Dict[str, Union[FakeResponse, Exception]]:
   """Build a URL table for one complete, healthy upstream.
 
   Arguments:
@@ -124,27 +123,15 @@ def upstream_routes(spec_page: Optional[str] = None,
   configurator = (FIXTURES / "serve-configurator.ts").read_text(encoding="utf-8")
 
   routes: Dict[str, Union[FakeResponse, Exception]] = {
-    detect.HELP_PAGE_URL:
-      FakeResponse(spec_page or page_html()),
-    gh(f"/repos/{detect.CLIENTS_REPO}/releases?per_page=100"):
-      FakeResponse([
-        {
-          "tag_name": "web-v2026.10.2",
-          "draft": False,
-          "prerelease": False
-        },
-        {
-          "tag_name": release,
-          "draft": False,
-          "prerelease": False
-        },
-      ]),
-    gh("/repos/bitwarden/clients/issues/1"):
-      FakeResponse({"state": state}),
-    detect.PYPI_URL.format(package="bitwarden-sdk"):
-      FakeResponse({"info": {
-        "version": sdk
-      }}),
+    detect.HELP_PAGE_URL: FakeResponse(spec_page or page_html()),
+    gh(f"/repos/{detect.CLIENTS_REPO}/releases?per_page=100"): FakeResponse(
+      [
+        {"tag_name": "web-v2026.10.2", "draft": False, "prerelease": False},
+        {"tag_name": release, "draft": False, "prerelease": False},
+      ]
+    ),
+    gh("/repos/bitwarden/clients/issues/1"): FakeResponse({"state": state}),
+    detect.PYPI_URL.format(package="bitwarden-sdk"): FakeResponse({"info": {"version": sdk}}),
   }
 
   for path, sha in ((OSS, "a" * 40), (BIT, "b" * 40)):
@@ -358,21 +345,9 @@ class TestCliAndRoutes:
   def test_highest_version_wins_over_creation_order(self: TestCliAndRoutes) -> None:
     """A hotfix for an older line, created later, is not the latest."""
     releases = [
-      {
-        "tag_name": "cli-v2026.9.3",
-        "draft": False,
-        "prerelease": False
-      },
-      {
-        "tag_name": "cli-v2026.10.1",
-        "draft": False,
-        "prerelease": False
-      },
-      {
-        "tag_name": "cli-v2026.10.0",
-        "draft": False,
-        "prerelease": False
-      },
+      {"tag_name": "cli-v2026.9.3", "draft": False, "prerelease": False},
+      {"tag_name": "cli-v2026.10.1", "draft": False, "prerelease": False},
+      {"tag_name": "cli-v2026.10.0", "draft": False, "prerelease": False},
     ]
     session = FakeSession({gh(f"/repos/{detect.CLIENTS_REPO}/releases?per_page=100"): FakeResponse(releases)})
 
@@ -381,26 +356,10 @@ class TestCliAndRoutes:
   def test_latest_cli_release_skips_other_apps_and_prereleases(self: TestCliAndRoutes) -> None:
     """The first published cli-v* tag wins."""
     releases = [
-      {
-        "tag_name": "desktop-v1",
-        "draft": False,
-        "prerelease": False
-      },
-      {
-        "tag_name": "cli-v3",
-        "draft": False,
-        "prerelease": True
-      },
-      {
-        "tag_name": "cli-v2",
-        "draft": True,
-        "prerelease": False
-      },
-      {
-        "tag_name": "cli-v1",
-        "draft": False,
-        "prerelease": False
-      },
+      {"tag_name": "desktop-v1", "draft": False, "prerelease": False},
+      {"tag_name": "cli-v3", "draft": False, "prerelease": True},
+      {"tag_name": "cli-v2", "draft": True, "prerelease": False},
+      {"tag_name": "cli-v1", "draft": False, "prerelease": False},
     ]
     session = FakeSession({gh(f"/repos/{detect.CLIENTS_REPO}/releases?per_page=100"): FakeResponse(releases)})
 
@@ -430,7 +389,9 @@ class TestCliAndRoutes:
 
     assert commits == {OSS: "a" * 40, BIT: "b" * 40}
     assert routes[:3] == [
-      "GET /list/object/{object}  bit", "GET /list/object/{object}  oss", "POST /move/{id}/{organizationId}  bit"
+      "GET /list/object/{object}  bit",
+      "GET /list/object/{object}  oss",
+      "POST /move/{id}/{organizationId}  bit",
     ]
 
   def test_configurator_without_routes_is_an_error(self: TestCliAndRoutes) -> None:
@@ -455,29 +416,11 @@ class TestWatched:
   @pytest.mark.parametrize(
     ("issue", "state"),
     [
-      ({
-        "state": "open"
-      }, "open"),
-      ({
-        "state": "closed",
-        "state_reason": "completed"
-      }, "closed"),
-      ({
-        "state": "closed",
-        "state_reason": "not_planned"
-      }, "closed (not planned)"),
-      ({
-        "state": "closed",
-        "pull_request": {
-          "merged_at": None
-        }
-      }, "closed"),
-      ({
-        "state": "closed",
-        "pull_request": {
-          "merged_at": "2026-10-01T00:00:00Z"
-        }
-      }, "merged"),
+      ({"state": "open"}, "open"),
+      ({"state": "closed", "state_reason": "completed"}, "closed"),
+      ({"state": "closed", "state_reason": "not_planned"}, "closed (not planned)"),
+      ({"state": "closed", "pull_request": {"merged_at": None}}, "closed"),
+      ({"state": "closed", "pull_request": {"merged_at": "2026-10-01T00:00:00Z"}}, "merged"),
     ],
   )
   def test_states(self: TestWatched, issue: Dict[str, Any], state: str) -> None:
@@ -591,8 +534,9 @@ class TestRoutes:
     It is not reported as needing one.
     """
     result = detect.compare_routes(
-      fixture_spec(), ["GET /status  oss", "GET /object/{object}/{id}  oss", "POST /lock  oss"],
-      {"POST /lock": "licensed build only"}
+      fixture_spec(),
+      ["GET /status  oss", "GET /object/{object}/{id}  oss", "POST /lock  oss"],
+      {"POST /lock": "licensed build only"},
     )
 
     assert result.gaps == []
@@ -601,8 +545,9 @@ class TestRoutes:
   def test_decision_matches_by_shape(self: TestRoutes) -> None:
     """A decision keyed by the spec's parameter names covers the CLI route."""
     result = detect.compare_routes(
-      fixture_spec(), ["GET /status  oss", "GET /object/{object}/{id}  oss", "POST /move/{itemId}  oss"],
-      {"POST /move/{id}": "not in the spec"}
+      fixture_spec(),
+      ["GET /status  oss", "GET /object/{object}/{id}  oss", "POST /move/{itemId}  oss"],
+      {"POST /move/{id}": "not in the spec"},
     )
 
     assert result.gaps == []
@@ -664,14 +609,8 @@ class TestRun:
     code = run(repo, upstream_routes())
 
     assert code == 0
-    assert {
-      k: v
-      for k, v in snapshot(repo).items()
-      if k != "change-report.md"
-    } == {
-      k: v
-      for k, v in before.items()
-      if k != "change-report.md"
+    assert {k: v for k, v in snapshot(repo).items() if k != "change-report.md"} == {
+      k: v for k, v in before.items() if k != "change-report.md"
     }
     assert "No upstream changes." in (repo / "change-report.md").read_text(encoding="utf-8")
 
@@ -722,14 +661,8 @@ class TestRun:
     assert code == 1
     assert "## Errors" in report
     assert "no Inertia page data" in report
-    assert {
-      k: v
-      for k, v in after.items()
-      if k != "change-report.md"
-    } == {
-      k: v
-      for k, v in before.items()
-      if k != "change-report.md"
+    assert {k: v for k, v in after.items() if k != "change-report.md"} == {
+      k: v for k, v in before.items() if k != "change-report.md"
     }
 
   def test_stale_fix_is_reported_on_every_run(self: TestRun, repo: Path) -> None:
@@ -769,8 +702,9 @@ class TestRun:
     code = run(repo, upstream_routes())
 
     assert code == 2
-    assert "`POST /gone`: recorded decision matches no difference any more" in (repo
-                                                                                / "change-report.md").read_text(encoding="utf-8")
+    assert "`POST /gone`: recorded decision matches no difference any more" in (repo / "change-report.md").read_text(
+      encoding="utf-8"
+    )
 
   def test_behaviour_is_reported_without_counting_as_work(self: TestRun, repo: Path) -> None:
     """Recorded behaviour is reported; an unchanged upstream exits 0."""
@@ -854,14 +788,8 @@ class TestRun:
     assert "## Errors" in report
     assert "No space left on device" in report
     assert "No space left on device" in stderr
-    assert {
-      k: v
-      for k, v in after.items()
-      if k != "change-report.md"
-    } == {
-      k: v
-      for k, v in before.items()
-      if k != "change-report.md"
+    assert {k: v for k, v in after.items() if k != "change-report.md"} == {
+      k: v for k, v in before.items() if k != "change-report.md"
     }
 
   def test_unwritable_report_is_still_an_error(

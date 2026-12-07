@@ -27,32 +27,13 @@ def spec() -> Dict[str, Any]:
       "/items": {
         "get": {
           "parameters": [
-            {
-              "in": "query",
-              "name": "search",
-              "schema": {
-                "type": "string"
-              }
-            },
-            {
-              "in": "query",
-              "name": "url",
-              "schema": {
-                "type": "string",
-                "format": "url"
-              }
-            },
+            {"in": "query", "name": "search", "schema": {"type": "string"}},
+            {"in": "query", "name": "url", "schema": {"type": "string", "format": "url"}},
           ]
         }
       }
     },
-    "components": {
-      "schemas": {
-        "item": {
-          "type": "object"
-        }
-      }
-    },
+    "components": {"schemas": {"item": {"type": "object"}}},
   }
 
 
@@ -131,19 +112,9 @@ class TestOperations:
     It differs from a query parameter of that name.
     """
     patched, problems = apply({"op": "append", "path": PARAMS, "value": {"name": "search"}})
-    _, taken = apply({
-      "op": "append",
-      "path": PARAMS,
-      "value": {
-        "name": "search"
-      }
-    }, {
-      "op": "append",
-      "path": PARAMS,
-      "value": {
-        "name": "search"
-      }
-    })
+    _, taken = apply(
+      {"op": "append", "path": PARAMS, "value": {"name": "search"}}, {"op": "append", "path": PARAMS, "value": {"name": "search"}}
+    )
 
     assert problems == []
     assert patched["paths"]["/items"]["get"]["parameters"][-1] == {"name": "search"}

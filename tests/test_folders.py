@@ -300,10 +300,7 @@ class TestFoldersContract:
   ) -> None:
     """A handler that returns instead of raising supplies the result."""
     folders = Folders(
-      make_client(status=400, json_body={
-        "success": False,
-        "message": "Not found."
-      }), error_handler=returning_handler
+      make_client(status=400, json_body={"success": False, "message": "Not found."}), error_handler=returning_handler
     )
 
     result = folders.get(uuid4())  # act

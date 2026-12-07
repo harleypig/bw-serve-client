@@ -32,7 +32,7 @@ def line(indent: str, prefix: str, length: int) -> str:
   Returns:
     The line, without a newline.
   """
-  return (indent + prefix + WORDS)[:length - 1] + "x"
+  return (indent + prefix + WORDS)[: length - 1] + "x"
 
 
 def findings(source: str) -> list[tuple[int, str]]:
@@ -149,7 +149,7 @@ class TestDocstrings:
   def test_allowed_line(self: TestDocstrings) -> None:
     """A line in ``ALLOWED`` passes wherever it sits."""
     allowed = next(iter(check_wrap.ALLOWED))
-    source = f"class C:\n  def f(self):\n    {allowed}\n    \"\"\"\n"
+    source = f'class C:\n  def f(self):\n    {allowed}\n    """\n'
 
     assert len(source.splitlines()[2]) > check_wrap.LIMIT
     assert findings(source) == []

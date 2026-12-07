@@ -291,8 +291,11 @@ class TestCli:
     return path, status, body
 
   def test_item_masks_secrets(
-    self: TestCli, cli: ModuleType, connected: dict[str, Any], item_with_hidden_field: tuple[str, int, Any],
-    capsys: pytest.CaptureFixture[str]
+    self: TestCli,
+    cli: ModuleType,
+    connected: dict[str, Any],
+    item_with_hidden_field: tuple[str, int, Any],
+    capsys: pytest.CaptureFixture[str],
   ) -> None:
     """``item`` prints the item with its password and hidden field masked."""
     code = cli.main(["item", ITEM_ID], self.serve(connected, item_with_hidden_field))  # act
@@ -305,8 +308,11 @@ class TestCli:
     assert "made-up-pin" not in out
 
   def test_item_shows_secrets_on_request(
-    self: TestCli, cli: ModuleType, connected: dict[str, Any], item_with_hidden_field: tuple[str, int, Any],
-    capsys: pytest.CaptureFixture[str]
+    self: TestCli,
+    cli: ModuleType,
+    connected: dict[str, Any],
+    item_with_hidden_field: tuple[str, int, Any],
+    capsys: pytest.CaptureFixture[str],
   ) -> None:
     """``--show-secrets`` prints the password and hidden field plainly."""
     cli.main(["item", ITEM_ID, "--show-secrets"], self.serve(connected, item_with_hidden_field))  # act
@@ -363,13 +369,21 @@ class TestCli:
     assert "Vault is locked" in err
     assert "bw unlock" in err
 
-  @pytest.mark.parametrize(("state", "code_name", "missing"), [
-    ("status-unlocked", "EXIT_OK", "All set"),
-    ("status-locked", "EXIT_LOCKED", "Step 2 is missing"),
-  ])
+  @pytest.mark.parametrize(
+    ("state", "code_name", "missing"),
+    [
+      ("status-unlocked", "EXIT_OK", "All set"),
+      ("status-locked", "EXIT_LOCKED", "Step 2 is missing"),
+    ],
+  )
   def test_setup_says_which_step_is_missing(
-    self: TestCli, cli: ModuleType, connected: dict[str, Any], state: str, code_name: str, missing: str,
-    capsys: pytest.CaptureFixture[str]
+    self: TestCli,
+    cli: ModuleType,
+    connected: dict[str, Any],
+    state: str,
+    code_name: str,
+    missing: str,
+    capsys: pytest.CaptureFixture[str],
   ) -> None:
     """``setup`` prints the steps, then names the one still to do."""
     code = cli.main(["setup"], self.serve(connected, self.recorded(state)))  # act
@@ -379,13 +393,21 @@ class TestCli:
     assert "bw login" in captured.out
     assert missing in captured.out + captured.err
 
-  @pytest.mark.parametrize(("status", "code_name", "says"), [
-    (403, "EXIT_INVALID", "Request refused"),
-    (500, "EXIT_SERVER_ERROR", "bw serve failed"),
-  ])
+  @pytest.mark.parametrize(
+    ("status", "code_name", "says"),
+    [
+      (403, "EXIT_INVALID", "Request refused"),
+      (500, "EXIT_SERVER_ERROR", "bw serve failed"),
+    ],
+  )
   def test_errors_map_to_distinct_exit_codes(
-    self: TestCli, cli: ModuleType, connected: dict[str, Any], status: int, code_name: str, says: str,
-    capsys: pytest.CaptureFixture[str]
+    self: TestCli,
+    cli: ModuleType,
+    connected: dict[str, Any],
+    status: int,
+    code_name: str,
+    says: str,
+    capsys: pytest.CaptureFixture[str],
   ) -> None:
     """A refused request and a failing server each get a message.
 

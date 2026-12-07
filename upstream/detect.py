@@ -297,7 +297,7 @@ def fetch_cli_release(session: requests.Session) -> str:
   versions = {}
   for release in releases:
     tag = release["tag_name"]
-    version = tag[len(CLI_TAG_PREFIX):].split(".")
+    version = tag[len(CLI_TAG_PREFIX) :].split(".")
     published = not release["draft"] and not release["prerelease"]
     if published and tag.startswith(CLI_TAG_PREFIX) and all(part.isdigit() for part in version):
       versions[tag] = tuple(int(part) for part in version)
@@ -658,24 +658,14 @@ def build_lock(upstream: Upstream, previous: Dict[str, Any], today: str) -> Dict
     return {**content, "fetched": fetched or today}
 
   return {
-    "spec": entry("spec", None, {
-      "source": HELP_PAGE_URL,
-      "sha256": canonical_sha256(upstream.spec)
-    }),
+    "spec": entry("spec", None, {"source": HELP_PAGE_URL, "sha256": canonical_sha256(upstream.spec)}),
     "cli": entry("cli", None, {"release": upstream.cli_release}),
     "configurators": {
-      path: entry("configurators", path, {"commit": commit})
-      for path, commit in sorted(upstream.configurator_commits.items())
+      path: entry("configurators", path, {"commit": commit}) for path, commit in sorted(upstream.configurator_commits.items())
     },
     "serve_routes": entry("serve_routes", None, {"sha256": canonical_sha256(upstream.routes)}),
-    "watched": {
-      item: entry("watched", item, {"state": state})
-      for item, state in sorted(upstream.watched.items())
-    },
-    "packages": {
-      name: entry("packages", name, {"version": version})
-      for name, version in sorted(upstream.packages.items())
-    },
+    "watched": {item: entry("watched", item, {"state": state}) for item, state in sorted(upstream.watched.items())},
+    "packages": {name: entry("packages", name, {"version": version}) for name, version in sorted(upstream.packages.items())},
   }
 
 
@@ -863,7 +853,8 @@ def compare_routes(spec: Dict[str, Any], cli_routes: List[str], decisions: Dict[
       record(f"{method} {path}", "registered by bw serve, but not documented")
 
   result.stale = [
-    f"`{route}`: recorded decision matches no difference any more; remove it" for shape, (route, _) in sorted(by_shape.items())
+    f"`{route}`: recorded decision matches no difference any more; remove it"
+    for shape, (route, _) in sorted(by_shape.items())
     if shape not in used
   ]
   return result
@@ -1020,15 +1011,13 @@ def render_draft_data(changes: Changes) -> str:
       "now"}`` objects, empty when no recorded source changed; ``spec`` and
       ``routes``, the report's bullets for those two sections.
   """
-  return json_text({
-    "sources": [{
-      "source": name,
-      "was": was,
-      "now": now
-    } for name, was, now in changes.sources],
-    "spec": changes.spec,
-    "routes": changes.routes,
-  })
+  return json_text(
+    {
+      "sources": [{"source": name, "was": was, "now": now} for name, was, now in changes.sources],
+      "spec": changes.spec,
+      "routes": changes.routes,
+    }
+  )
 
 
 # -----------------------------------------------------------------------------
@@ -1065,8 +1054,9 @@ def write_files(files: List[Tuple[Path, str]]) -> None:
 
   try:
     for path, text in files:
-      with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, prefix=f".{path.name}.", suffix=".tmp",
-                                       delete=False) as handle:
+      with tempfile.NamedTemporaryFile(
+        "w", encoding="utf-8", dir=path.parent, prefix=f".{path.name}.", suffix=".tmp", delete=False
+      ) as handle:
         staged.append((Path(handle.name), path))
         os.fchmod(handle.fileno(), 0o666 & ~umask)
         handle.write(text)

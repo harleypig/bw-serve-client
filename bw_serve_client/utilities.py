@@ -57,10 +57,8 @@ class Utilities(Resource):
     result = self._request(
       "GET",
       "/object/template/{type}",
-      path_params=(ObjectTemplateTypeGetPathParameters, {
-        "type": object_type
-      }),
-      response_type=TemplateResponseSchema
+      path_params=(ObjectTemplateTypeGetPathParameters, {"type": object_type}),
+      response_type=TemplateResponseSchema,
     )
 
     return self._member(result, TemplateResponseSchema, "template")

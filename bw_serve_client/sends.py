@@ -65,10 +65,7 @@ def _template(
   return {
     "name": name,
     "type": SendTypeSchema.INTEGER_0,
-    "text": {
-      "text": text,
-      "hidden": hidden
-    },
+    "text": {"text": text, "hidden": hidden},
     "notes": notes,
     "password": password,
     "deletion_date": deletion_date,
@@ -196,9 +193,7 @@ class Sends(Resource):
     return self._request(
       "PUT",
       "/object/send/{id}",
-      path_params=(ObjectSendIdPutPathParameters, {
-        "id": send_id
-      }),
+      path_params=(ObjectSendIdPutPathParameters, {"id": send_id}),
       body=(SendTemplateSchema, body),
       response_type=SendSchema,
     )
@@ -217,9 +212,7 @@ class Sends(Resource):
         The Send.
     """
     return self._request(
-      "GET", "/object/send/{id}", path_params=(ObjectSendIdGetPathParameters, {
-        "id": send_id
-      }), response_type=SendSchema
+      "GET", "/object/send/{id}", path_params=(ObjectSendIdGetPathParameters, {"id": send_id}), response_type=SendSchema
     )
 
   # ---------------------------------------------------------------------------
@@ -271,8 +264,6 @@ class Sends(Resource):
     return self._request(
       "POST",
       "/send/{id}/remove-password",
-      path_params=(SendIdRemovePasswordPostPathParameters, {
-        "id": send_id
-      }),
+      path_params=(SendIdRemovePasswordPostPathParameters, {"id": send_id}),
       response_type=SendSchema,
     )

@@ -93,12 +93,8 @@ class Folders(Resource):
     return self._request(
       "PUT",
       "/object/folder/{id}",
-      path_params=(ObjectFolderIdPutPathParameters, {
-        "id": folder_id
-      }),
-      body=(FolderSchema, {
-        "name": name
-      }),
+      path_params=(ObjectFolderIdPutPathParameters, {"id": folder_id}),
+      body=(FolderSchema, {"name": name}),
       response_type=Folder,
     )
 
@@ -114,9 +110,7 @@ class Folders(Resource):
         The :class:`Folder`.
     """
     return self._request(
-      "GET", "/object/folder/{id}", path_params=(ObjectFolderIdGetPathParameters, {
-        "id": folder_id
-      }), response_type=Folder
+      "GET", "/object/folder/{id}", path_params=(ObjectFolderIdGetPathParameters, {"id": folder_id}), response_type=Folder
     )
 
   # ---------------------------------------------------------------------------

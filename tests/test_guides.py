@@ -161,7 +161,7 @@ class FakeServe:
       template = {
         "serverUrl": "https://vault.example.com",
         "userEmail": "someone@example.com",
-        "status": "locked" if self.locked else "unlocked"
+        "status": "locked" if self.locked else "unlocked",
       }
       return self._ok({"object": "template", "template": template})
 
@@ -225,7 +225,7 @@ class FakeServe:
         "object": "collection",
         "id": self.COLLECTION,
         "organizationId": self.ORGANIZATION,
-        "name": "Tutorial collection"
+        "name": "Tutorial collection",
       }
       return self._listed([collection] if params.get("search", "") in collection["name"] else [])
 
@@ -275,7 +275,7 @@ def fake(monkeypatch: pytest.MonkeyPatch) -> FakeServe:
   """
   server = FakeServe()
 
-  def transport(**kwargs: Any) -> httpx.MockTransport:  # noqa: U100 - takes HTTPTransport's keywords, and needs none.
+  def transport(**kwargs: Any) -> httpx.MockTransport:  # noqa: ARG001 - takes HTTPTransport's keywords, and needs none.
     return httpx.MockTransport(server)
 
   monkeypatch.setattr(httpx, "HTTPTransport", transport)
@@ -383,24 +383,10 @@ class TestScriptOverSocket:
     """Logins are counted under their folder's name; other items are not."""
     fake.folders["9725df6a-c6b5-43c8-af66-875309714845"] = "Work"
     fake.items = {
-      "1": {
-        "id": str(uuid.uuid4()),
-        "type": 1,
-        "folderId": "9725df6a-c6b5-43c8-af66-875309714845"
-      },
-      "2": {
-        "id": str(uuid.uuid4()),
-        "type": 1,
-        "folderId": "9725df6a-c6b5-43c8-af66-875309714845"
-      },
-      "3": {
-        "id": str(uuid.uuid4()),
-        "type": 1
-      },
-      "4": {
-        "id": str(uuid.uuid4()),
-        "type": 2
-      },
+      "1": {"id": str(uuid.uuid4()), "type": 1, "folderId": "9725df6a-c6b5-43c8-af66-875309714845"},
+      "2": {"id": str(uuid.uuid4()), "type": 1, "folderId": "9725df6a-c6b5-43c8-af66-875309714845"},
+      "3": {"id": str(uuid.uuid4()), "type": 1},
+      "4": {"id": str(uuid.uuid4()), "type": 2},
     }
 
     status = self._main()()  # act

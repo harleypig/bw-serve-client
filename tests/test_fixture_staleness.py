@@ -70,25 +70,14 @@ class TestStaleFixtures:
     ]
 
   @pytest.mark.parametrize(
-    "content", [
-      {
-        "case": "x"
-      },
-      {
-        "recorded": {
-          "date": "2026-11-01"
-        }
-      },
-      {
-        "recorded": {
-          "cli": ""
-        }
-      },
-      {
-        "recorded": "2026.11.0"
-      },
+    "content",
+    [
+      {"case": "x"},
+      {"recorded": {"date": "2026-11-01"}},
+      {"recorded": {"cli": ""}},
+      {"recorded": "2026.11.0"},
     ],
-    ids=["no-recorded", "no-cli", "empty-cli", "recorded-not-an-object"]
+    ids=["no-recorded", "no-cli", "empty-cli", "recorded-not-an-object"],
   )
   def test_missing_version_listed(self: TestStaleFixtures, tmp_path: Path, content: Dict[str, Any]) -> None:
     """A payload naming no CLI version is listed, never taken as a match."""
@@ -145,7 +134,7 @@ def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
   monkeypatch.setattr(detect, "SERVE_FIXTURES_DIR", tmp_path / "serve")
 
   upstream = detect.Upstream({"paths": {}}, PIN, {}, [], {}, {})
-  monkeypatch.setattr(detect, "fetch_all", lambda session, watch: upstream)  # noqa: U100 - matches fetch_all's signature.
+  monkeypatch.setattr(detect, "fetch_all", lambda session, watch: upstream)  # noqa: ARG005 - matches fetch_all's signature.
   return tmp_path
 
 

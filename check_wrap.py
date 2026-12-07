@@ -41,9 +41,11 @@ SEPARATOR = re.compile(r"^\s*#(?:\s*-{3,}|#{3,})\s*$")
 # the line moves. A resource method's summary line is its route's spec
 # summary, verbatim on one line (tests/test_docstrings.py), so a summary
 # too long to fit cannot be wrapped or reworded.
-ALLOWED = frozenset({
-  '"""Retrieve the number of times a password has been exposed for a login item.',
-})
+ALLOWED = frozenset(
+  {
+    '"""Retrieve the number of times a password has been exposed for a login item.',
+  }
+)
 
 
 # -----------------------------------------------------------------------------
@@ -110,7 +112,7 @@ def comment_lines(source: str) -> Iterator[int]:
     1-based line numbers of comments with only whitespace before them.
   """
   for token in tokenize.generate_tokens(io.StringIO(source).readline):
-    if token.type == tokenize.COMMENT and not token.line[:token.start[1]].strip():
+    if token.type == tokenize.COMMENT and not token.line[: token.start[1]].strip():
       yield token.start[0]
 
 

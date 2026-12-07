@@ -169,25 +169,10 @@ class TestUnlockKeepsSecrets:
   @pytest.mark.parametrize(
     ("status", "body"),
     [
-      (400, {
-        "success": False,
-        "message": "Invalid master password."
-      }),
-      (500, {
-        "success": False,
-        "message": "Internal Server Error"
-      }),
-      (200, {
-        "success": True,
-        "data": SESSION
-      }),
-      (200, {
-        "success": True,
-        "data": {
-          "object": "message",
-          "title": "Your vault is now unlocked!"
-        }
-      }),
+      (400, {"success": False, "message": "Invalid master password."}),
+      (500, {"success": False, "message": "Internal Server Error"}),
+      (200, {"success": True, "data": SESSION}),
+      (200, {"success": True, "data": {"object": "message", "title": "Your vault is now unlocked!"}}),
     ],
     ids=["rejected", "server-error", "unparseable", "no-session-key"],
   )

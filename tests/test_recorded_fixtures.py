@@ -340,7 +340,8 @@ def _route_model(payload: Payload) -> type[BaseModel]:
   method = payload["request"]["method"].lower()
   path = payload["request"]["path"].split("?", 1)[0]
   matches = [
-    template for template, item in SPEC["paths"].items()
+    template
+    for template, item in SPEC["paths"].items()
     if method in item and re.fullmatch(re.sub(r"\\\{[^}]+\\\}", "[^/]+", re.escape(template)), path)
   ]
 
@@ -469,21 +470,8 @@ def _item_with_field(field_type: int, value: str) -> Payload:
 
   return {
     "case": "item-get",
-    "request": {
-      "method": "GET",
-      "path": "/object/item/x",
-      "body": None
-    },
-    "response": {
-      "status": 200,
-      "body": {
-        "success": True,
-        "data": {
-          "object": "item",
-          "fields": [field]
-        }
-      }
-    },
+    "request": {"method": "GET", "path": "/object/item/x", "body": None},
+    "response": {"status": 200, "body": {"success": True, "data": {"object": "item", "fields": [field]}}},
   }
 
 

@@ -144,9 +144,7 @@ class TestBuild:
   def test_step_failure_raises(self: TestBuild, mocker: MockerFixture) -> None:
     """Build_steps stops at the first failing tool."""
     mocker.patch.object(
-      pipeline,
-      "run_tool",
-      return_value=subprocess.CompletedProcess([], 2, "Loading files...\n", "Error: Missing required field\n")
+      pipeline, "run_tool", return_value=subprocess.CompletedProcess([], 2, "Loading files...\n", "Error: Missing required field\n")
     )
 
     with pytest.raises(pipeline.StageError, match=r"could not patch the spec \(exit 2\): Error: Missing required field"):

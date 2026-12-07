@@ -21,35 +21,17 @@ class TestAPISpecToolBasic:
     self.tool = APISpecTool()
     self.sample_swagger_data: Dict[str, Any] = {
       "openapi": "3.0.0",
-      "info": {
-        "title": "Test API",
-        "description": "A test API",
-        "version": "1.0.0"
-      },
-      "servers": [{
-        "url": "https://api.example.com",
-        "description": "Test server"
-      }],
+      "info": {"title": "Test API", "description": "A test API", "version": "1.0.0"},
+      "servers": [{"url": "https://api.example.com", "description": "Test server"}],
       "paths": {
         "/users": {
           "get": {
             "tags": ["users"],
             "summary": "Get users",
-            "responses": {
-              "200": {
-                "description": "Success",
-                "content": {
-                  "application/json": {
-                    "schema": {
-                      "type": "array"
-                    }
-                  }
-                }
-              }
-            }
+            "responses": {"200": {"description": "Success", "content": {"application/json": {"schema": {"type": "array"}}}}},
           }
         }
-      }
+      },
     }
 
   def test_init(self: "TestAPISpecToolBasic") -> None:
@@ -60,7 +42,7 @@ class TestAPISpecToolBasic:
 
   def test_load_json_file_success(self: "TestAPISpecToolBasic") -> None:  # noqa: AAA01
     """Test successful JSON file loading."""
-    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:  # act
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:  # act
       json.dump(self.sample_swagger_data, f)
       temp_file = f.name
 
@@ -77,7 +59,7 @@ class TestAPISpecToolBasic:
 
   def test_analyze_api_structure(self: "TestAPISpecToolBasic") -> None:  # noqa: AAA01
     """Test API structure analysis."""
-    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:  # act
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:  # act
       json.dump(self.sample_swagger_data, f)
       temp_file = f.name
 
@@ -85,29 +67,29 @@ class TestAPISpecToolBasic:
       analysis = self.tool.analyze_api_structure(temp_file)
 
       # Check basic structure
-      assert 'api_info' in analysis
-      assert 'authentication' in analysis
-      assert 'server_info' in analysis
-      assert 'response_patterns' in analysis
-      assert 'error_codes' in analysis
-      assert 'data_models' in analysis
-      assert 'parameter_patterns' in analysis
-      assert 'request_body_patterns' in analysis
-      assert 'tags' in analysis
-      assert 'examples' in analysis
-      assert 'validation_rules' in analysis
+      assert "api_info" in analysis
+      assert "authentication" in analysis
+      assert "server_info" in analysis
+      assert "response_patterns" in analysis
+      assert "error_codes" in analysis
+      assert "data_models" in analysis
+      assert "parameter_patterns" in analysis
+      assert "request_body_patterns" in analysis
+      assert "tags" in analysis
+      assert "examples" in analysis
+      assert "validation_rules" in analysis
 
       # Check specific values
-      assert analysis['api_info']['title'] == "Test API"
-      assert analysis['api_info']['version'] == "1.0.0"
-      assert "users" in analysis['tags']
-      assert "200" in analysis['error_codes']
+      assert analysis["api_info"]["title"] == "Test API"
+      assert analysis["api_info"]["version"] == "1.0.0"
+      assert "users" in analysis["tags"]
+      assert "200" in analysis["error_codes"]
     finally:
       os.unlink(temp_file)
 
   def test_extract_routes(self: "TestAPISpecToolBasic") -> None:  # noqa: AAA01
     """Test route extraction."""
-    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:  # act
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:  # act
       json.dump(self.sample_swagger_data, f)
       temp_file = f.name
 
@@ -118,14 +100,14 @@ class TestAPISpecToolBasic:
       assert len(routes) > 0
 
       # Check for expected routes
-      route_paths = [route['path'] for route in routes]
+      route_paths = [route["path"] for route in routes]
       assert "/users" in route_paths
     finally:
       os.unlink(temp_file)
 
   def test_format_markdown(self: "TestAPISpecToolBasic") -> None:
     """Test markdown formatting."""
-    routes = [{'path': '/users', 'method': 'GET', 'summary': 'Get users', 'tags': ['users']}]
+    routes = [{"path": "/users", "method": "GET", "summary": "Get users", "tags": ["users"]}]
 
     result = self.tool.format_markdown(routes)  # act
 
@@ -134,7 +116,7 @@ class TestAPISpecToolBasic:
 
   def test_format_text(self: "TestAPISpecToolBasic") -> None:
     """Test text formatting."""
-    routes = [{'path': '/users', 'method': 'GET', 'summary': 'Get users', 'tags': ['users']}]
+    routes = [{"path": "/users", "method": "GET", "summary": "Get users", "tags": ["users"]}]
 
     result = self.tool.format_text(routes)  # act
 
@@ -143,15 +125,15 @@ class TestAPISpecToolBasic:
 
   def test_format_json(self: "TestAPISpecToolBasic") -> None:
     """Test JSON formatting."""
-    routes = [{'path': '/users', 'method': 'GET', 'summary': 'Get users', 'tags': ['users']}]
+    routes = [{"path": "/users", "method": "GET", "summary": "Get users", "tags": ["users"]}]
 
     result = self.tool.format_json(routes)  # act
 
     parsed = json.loads(result)
-    assert 'users' in parsed
-    assert '/users' in parsed['users']
-    assert 'GET' in parsed['users']['/users']
+    assert "users" in parsed
+    assert "/users" in parsed["users"]
+    assert "GET" in parsed["users"]["/users"]
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
   pytest.main([__file__])

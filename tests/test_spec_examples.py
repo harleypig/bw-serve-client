@@ -98,7 +98,7 @@ def _model_name(schema: Optional[Dict[str, Any]], method: str, path: str, suffix
   resolved = schema
   ref = schema.get("$ref")
   if isinstance(ref, str) and ref.startswith(generate.SCHEMA_REF):
-    resolved = SPEC["components"]["schemas"][ref[len(generate.SCHEMA_REF):]]
+    resolved = SPEC["components"]["schemas"][ref[len(generate.SCHEMA_REF) :]]
 
   title = resolved.get("title")
   return title if isinstance(title, str) else _scoped_name(method, path, suffix)

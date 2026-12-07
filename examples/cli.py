@@ -223,7 +223,7 @@ def build_parser() -> argparse.ArgumentParser:
   parser.add_argument(
     "--url",
     default=os.environ.get("BW_SERVE_URL", "http://localhost:8087"),
-    help="where bw serve listens: http://host:port or unix:///path/to/socket (default: $BW_SERVE_URL, else http://localhost:8087)"
+    help="where bw serve listens: http://host:port or unix:///path/to/socket (default: $BW_SERVE_URL, else http://localhost:8087)",
   )
   parser.add_argument("-v", "--verbose", action="store_true", help="log each request and every error to stderr")
 

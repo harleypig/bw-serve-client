@@ -332,7 +332,7 @@ class Resource:
       data=validated.get("body"),
       params=validated.get("query") or None,
       files=files,
-      error_handler=self.error_handler
+      error_handler=self.error_handler,
     )
 
     if not isinstance(response, httpx.Response):

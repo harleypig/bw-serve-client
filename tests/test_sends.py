@@ -76,10 +76,7 @@ class TestSendsAdd:
     assert json.loads(request.content) == {
       "name": "Recorded send",
       "type": 0,
-      "text": {
-        "text": "Made-up send text.",
-        "hidden": False
-      },
+      "text": {"text": "Made-up send text.", "hidden": False},
       "password": PASSWORD,
       "deletionDate": "2026-11-08T00:00:00Z",
       "disabled": False,
@@ -130,18 +127,13 @@ class TestSendsAdd:
     assert body["hideEmail"] is True
 
   @pytest.mark.parametrize(
-    "kwargs", [
-      {
-        "emails": ["not-an-email"]
-      },
-      {
-        "deletion_date": "2026-11-08T00:00:00"
-      },
-      {
-        "max_access_count": "many"
-      },
+    "kwargs",
+    [
+      {"emails": ["not-an-email"]},
+      {"deletion_date": "2026-11-08T00:00:00"},
+      {"max_access_count": "many"},
     ],
-    ids=["bad-email", "naive-date", "non-integer-count"]
+    ids=["bad-email", "naive-date", "non-integer-count"],
   )
   def test_invalid_body_is_refused_before_sending(
     self: TestSendsAdd, kwargs: dict[str, Any], make_client: MakeClient, sent: list[httpx.Request]

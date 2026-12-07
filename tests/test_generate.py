@@ -40,59 +40,20 @@ def spec() -> Dict[str, Any]:
         "post": {
           "summary": "Add a folder.",
           "description": LONG,
-          "requestBody": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/folder"
-                }
-              }
-            }
-          },
-          "responses": {
-            "200": {
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "$ref": "#/components/schemas/status"
-                  }
-                }
-              }
-            }
-          },
+          "requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/folder"}}}},
+          "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/status"}}}}},
         },
         "x-ignored": {},
       },
       "/object/folder/{id}": {
         "delete": {
-          "parameters": [{
-            "name": "id",
-            "in": "path",
-            "required": True,
-            "schema": {
-              "type": "string"
-            }
-          }, {
-            "name": "force",
-            "in": "query",
-            "schema": {
-              "type": "boolean"
-            }
-          }],
+          "parameters": [
+            {"name": "id", "in": "path", "required": True, "schema": {"type": "string"}},
+            {"name": "force", "in": "query", "schema": {"type": "boolean"}},
+          ],
           "responses": {
             "200": {
-              "content": {
-                "application/json": {
-                  "schema": {
-                    "title": "DeletedSchema",
-                    "properties": {
-                      "ok": {
-                        "type": "boolean"
-                      }
-                    }
-                  }
-                }
-              }
+              "content": {"application/json": {"schema": {"title": "DeletedSchema", "properties": {"ok": {"type": "boolean"}}}}}
             }
           },
         }
@@ -100,25 +61,11 @@ def spec() -> Dict[str, Any]:
     },
     "components": {
       "schemas": {
-        "folder": {
-          "title": "FolderSchema",
-          "properties": {
-            "name": {
-              "type": "string"
-            }
-          }
-        },
+        "folder": {"title": "FolderSchema", "properties": {"name": {"type": "string"}}},
         "status": {
           "title": "StatusSchema",
           "properties": {
-            "data": {
-              "title": "StatusDataSchema",
-              "properties": {
-                "template": {
-                  "$ref": "#/components/schemas/status"
-                }
-              }
-            }
+            "data": {"title": "StatusDataSchema", "properties": {"template": {"$ref": "#/components/schemas/status"}}}
           },
         },
       }
@@ -209,7 +156,7 @@ class TestRoutes:
     assert max(len(line) for line in source.splitlines()) <= 132
 
   @pytest.mark.parametrize(
-    "text", ["", "short", LONG, "a" * 300, "line one\nline two " * 20, "a\tb " * 40, "\n" * 100, "it's \\ \"q\" " * 30]
+    "text", ["", "short", LONG, "a" * 300, "line one\nline two " * 20, "a\tb " * 40, "\n" * 100, 'it\'s \\ "q" ' * 30]
   )
   def test_literal_is_exact_and_fits(self: TestRoutes, text: str) -> None:
     """Any string, tabs and escapes too, evaluates back to itself.
@@ -223,7 +170,7 @@ class TestRoutes:
 
   def test_splits_between_words(self: TestRoutes) -> None:
     """Text of short words, escapes included, splits only at whitespace."""
-    chunks = generate._chunks("it's \\ \"q\" " * 30)  # noqa: SF01 - the splitting rule is what is under test.
+    chunks = generate._chunks('it\'s \\ "q" ' * 30)  # noqa: SF01 - the splitting rule is what is under test.
 
     assert len(chunks) > 1
     assert all(chunk.endswith(" ") for chunk in chunks[:-1])
@@ -244,8 +191,11 @@ class TestParameters:
 
     found = generate.parameters(raw, "/object/folder/{id}", item["delete"])
 
-    assert [(p["name"], p["in"], p.get("required")) for p in found] == [("id", "path", True), ("session", "header", True),
-                                                                        ("force", "query", None)]
+    assert [(p["name"], p["in"], p.get("required")) for p in found] == [
+      ("id", "path", True),
+      ("session", "header", True),
+      ("force", "query", None),
+    ]
 
   @pytest.mark.parametrize(("parameter", "message"), [(DANGLING, "does not resolve"), (NAMELESS, "no name or location")])
   def test_bad_parameter_stops_generation(self: TestParameters, parameter: Dict[str, Any], message: str) -> None:
@@ -263,14 +213,18 @@ class TestParameters:
 class TestParameterModels:
   """One path model and one query model per route (#112)."""
 
-  @pytest.mark.parametrize(("method", "path", "expected"), [
-    ("delete", "/object/item/{id}", "ObjectItemIdDeletePathParameters"),
-    (
-      "post", "/device-approval/{organizationId}/approve/{request-id}",
-      "DeviceApprovalOrganizationIdApproveRequestIdPostPathParameters"
-    ),
-    ("get", "/list/object/items", "ListObjectItemsGetPathParameters"),
-  ])
+  @pytest.mark.parametrize(
+    ("method", "path", "expected"),
+    [
+      ("delete", "/object/item/{id}", "ObjectItemIdDeletePathParameters"),
+      (
+        "post",
+        "/device-approval/{organizationId}/approve/{request-id}",
+        "DeviceApprovalOrganizationIdApproveRequestIdPostPathParameters",
+      ),
+      ("get", "/list/object/items", "ListObjectItemsGetPathParameters"),
+    ],
+  )
   def test_model_name_follows_the_generator(self: TestParameterModels, method: str, path: str, expected: str) -> None:
     """Names camel-case the path's words and keep each word's own capitals."""
     assert generate.model_name(method, path, "PathParameters") == expected
@@ -286,21 +240,13 @@ class TestParameterModels:
       "ObjectFolderIdDeletePathParameters": {
         "type": "object",
         "title": "ObjectFolderIdDeletePathParameters",
-        "properties": {
-          "id": {
-            "type": "string"
-          }
-        },
+        "properties": {"id": {"type": "string"}},
         "required": ["id"],
       },
       "ObjectFolderIdDeleteQueryParameters": {
         "type": "object",
         "title": "ObjectFolderIdDeleteQueryParameters",
-        "properties": {
-          "force": {
-            "type": "boolean"
-          }
-        },
+        "properties": {"force": {"type": "boolean"}},
         "required": [],
       },
     }
@@ -321,16 +267,8 @@ class TestParameterModels:
     """
     raw = spec()
     raw["paths"]["/object/folder/{id}"]["delete"]["parameters"] += [
-      {
-        "name": "session",
-        "in": "header",
-        "schema": {}
-      },
-      {
-        "name": "theme",
-        "in": "cookie",
-        "schema": {}
-      },
+      {"name": "session", "in": "header", "schema": {}},
+      {"name": "theme", "in": "cookie", "schema": {}},
     ]
 
     assert generate.skipped_parameters(spec()) == []
@@ -381,7 +319,7 @@ class TestCheckModelNames:
 
     def run(args: Any, **kwargs: Any) -> subprocess.CompletedProcess[str]:
       assert kwargs["cwd"] == generate.ROOT
-      assert args[args.index("--openapi-scopes") + 1:] == ["paths", "parameters"]
+      assert args[args.index("--openapi-scopes") + 1 :] == ["paths", "parameters"]
       probe = json.loads(Path(args[args.index("--input") + 1]).read_text(encoding="utf-8"))
       classes = "".join(f"class {name}:\n  pass\n\n\n" for name in names(probe))
       Path(args[args.index("--output") + 1]).write_text(classes, encoding="utf-8")
@@ -480,8 +418,9 @@ class TestGenerateModels:
     def run(args: Any, **kwargs: Any) -> subprocess.CompletedProcess[str]:
       assert kwargs["cwd"] == generate.ROOT
       handed = json.loads(Path(args[args.index("--input") + 1]).read_text(encoding="utf-8"))
-      assert {"folder", "ObjectFolderIdDeletePathParameters",
-              "ObjectFolderIdDeleteQueryParameters"} <= set(handed["components"]["schemas"])
+      assert {"folder", "ObjectFolderIdDeletePathParameters", "ObjectFolderIdDeleteQueryParameters"} <= set(
+        handed["components"]["schemas"]
+      )
       template = Path(args[args.index("--extra-template-data") + 1]).read_text(encoding="utf-8")
       models.write_text(f"# {template}\nclass FolderSchema:\n  pass\n\n\nclass StatusSchema:\n  pass\n", encoding="utf-8")
       return subprocess.CompletedProcess(args, code, "", "boom" if code else "")
@@ -581,7 +520,7 @@ def _header_rest(source: str) -> str:
           closing quotes.
   """
   rest = source.split("\n", 1)[1]
-  return rest[:rest.index('"""') + 3]
+  return rest[: rest.index('"""') + 3]
 
 
 class TestSnippets:
@@ -598,8 +537,9 @@ class TestSnippets:
     multiline = [
       node.lineno
       for node in ast.walk(tree)
-      if (isinstance(node, ast.JoinedStr) or isinstance(node, ast.Constant) and isinstance(node.value, str)) and
-      id(node) not in docstrings and node.end_lineno != node.lineno
+      if (isinstance(node, ast.JoinedStr) or isinstance(node, ast.Constant) and isinstance(node.value, str))
+      and id(node) not in docstrings
+      and node.end_lineno != node.lineno
     ]
 
     assert multiline == []

@@ -85,7 +85,7 @@ def run(
     detect's exit code.
   """
   upstream = detect.Upstream({"paths": {}}, release, {}, routes or [], {"bitwarden/clients#1": state}, {"bitwarden-sdk": package})
-  monkeypatch.setattr(detect, "fetch_all", lambda session, watch: upstream)  # noqa: U100 - matches fetch_all's signature.
+  monkeypatch.setattr(detect, "fetch_all", lambda session, watch: upstream)  # noqa: ARG005 - matches fetch_all's signature.
 
   return detect.run(None, repo / "change-report.md", "2026-11-03", repo / "draft.json" if draft else None)
 
@@ -197,7 +197,7 @@ class TestFromDetect:
   def test_failed_run_writes_no_data(self: TestFromDetect, repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """A failed fetch leaves no data behind to draft from."""
 
-    def broken(session: Any, watch: Any) -> Any:  # noqa: U100 - matches fetch_all's signature.
+    def broken(session: Any, watch: Any) -> Any:  # noqa: ARG001 - matches fetch_all's signature.
       raise detect.FetchError("no spec")
 
     monkeypatch.setattr(detect, "fetch_all", broken)

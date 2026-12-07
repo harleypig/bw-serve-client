@@ -126,22 +126,9 @@ class TestValidation:
   @pytest.mark.parametrize(
     "kwargs",
     [
-      {
-        "path_params": (ObjectFolderIdGetPathParameters, {
-          "id": "not-a-uuid"
-        })
-      },
-      {
-        "query": (ListObjectFoldersGetQueryParameters, {
-          "search": 5
-        })
-      },
-      {
-        "body": (FolderSchema, {
-          "name": "x",
-          "unexpected": True
-        })
-      },
+      {"path_params": (ObjectFolderIdGetPathParameters, {"id": "not-a-uuid"})},
+      {"query": (ListObjectFoldersGetQueryParameters, {"search": 5})},
+      {"body": (FolderSchema, {"name": "x", "unexpected": True})},
     ],
     ids=["path", "query", "body"],
   )
@@ -284,17 +271,9 @@ class TestResponseParsing:
   @pytest.mark.parametrize(
     ("body", "match"),
     [
-      ({
-        "text_body": "<html>oops</html>"
-      }, "no data member"),
-      ({
-        "json_body": {
-          "success": True
-        }
-      }, "no data member"),
-      ({
-        "json_body": _ok({"id": "1"})
-      }, "does not match"),
+      ({"text_body": "<html>oops</html>"}, "no data member"),
+      ({"json_body": {"success": True}}, "no data member"),
+      ({"json_body": _ok({"id": "1"})}, "does not match"),
     ],
     ids=["not-json", "no-data", "wrong-shape"],
   )
@@ -430,7 +409,6 @@ class TestRouteDeclaration:
     """
 
     class Base:
-
       @route("POST", "/lock")
       def lock(self: Base) -> None:
         """Lock."""
@@ -439,7 +417,6 @@ class TestRouteDeclaration:
         """Do nothing; no route is declared."""
 
     class Child(Base):
-
       @route("POST", "/unlock")
       def unlock(self: Child) -> None:
         """Unlock."""

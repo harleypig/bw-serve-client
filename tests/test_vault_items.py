@@ -82,9 +82,7 @@ class TestAdd:
     assert _body(request) == recorded["request"]["body"] | {
       "login": {
         "password": PASSWORD,
-        "uris": [{
-          "uri": "https://example.com/"
-        }],
+        "uris": [{"uri": "https://example.com/"}],
         "username": "someone@example.com",
       }
     }
@@ -191,9 +189,7 @@ class TestModify:
       "login": {
         "fido2Credentials": [],
         "password": PASSWORD,
-        "uris": [{
-          "uri": "https://example.com/"
-        }],
+        "uris": [{"uri": "https://example.com/"}],
         "username": "someone@example.com",
       },
       "name": "Renamed",
@@ -207,37 +203,22 @@ class TestModify:
   def test_nested_response_fields_are_dropped(self: TestModify, make_client: MakeClient, sent: list[httpx.Request]) -> None:
     """A URI's checksum is dropped; a linked field's linkedId is kept."""
     items = VaultItems(make_client(json_body=_response("item-edit")))
-    fetched = ItemSchema.model_validate({
-      "id": ITEM_ID,
-      "type": 1,
-      "fields": [{
-        "name": "Linked",
-        "type": 3,
-        "linkedId": 100
-      }],
-      "login": {
-        "uris": [{
-          "uri": "https://example.com/",
-          "uriChecksum": "abc"
-        }]
-      },
-    })
+    fetched = ItemSchema.model_validate(
+      {
+        "id": ITEM_ID,
+        "type": 1,
+        "fields": [{"name": "Linked", "type": 3, "linkedId": 100}],
+        "login": {"uris": [{"uri": "https://example.com/", "uriChecksum": "abc"}]},
+      }
+    )
 
     items.modify(ITEM_ID, fetched)  # act
 
     [request] = sent
     assert _body(request) == {
       "type": 1,
-      "fields": [{
-        "name": "Linked",
-        "type": 3,
-        "linkedId": 100
-      }],
-      "login": {
-        "uris": [{
-          "uri": "https://example.com/"
-        }]
-      },
+      "fields": [{"name": "Linked", "type": 3, "linkedId": 100}],
+      "login": {"uris": [{"uri": "https://example.com/"}]},
     }
 
   def test_password_history_secret_survives(self: TestModify, make_client: MakeClient, sent: list[httpx.Request]) -> None:

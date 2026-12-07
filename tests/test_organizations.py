@@ -200,8 +200,11 @@ class TestOrganizationsContract:
 
   @pytest.mark.parametrize("call", CALLS.values(), ids=CALLS.keys())
   def test_sends_no_authorization_header(
-    self: TestOrganizationsContract, call: Call, make_client: MakeClient, sent: list[httpx.Request],
-    returning_handler: ReturningHandler
+    self: TestOrganizationsContract,
+    call: Call,
+    make_client: MakeClient,
+    sent: list[httpx.Request],
+    returning_handler: ReturningHandler,
   ) -> None:
     """Bw serve has no endpoint auth, so no Authorization header is sent."""
     # The reply is beside the point; the handler absorbs a reply that does

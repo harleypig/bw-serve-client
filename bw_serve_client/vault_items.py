@@ -256,9 +256,7 @@ class VaultItems(Resource):
     return self._request(
       "PUT",
       "/object/item/{id}",
-      path_params=(ObjectItemIdPutPathParameters, {
-        "id": item_id
-      }),
+      path_params=(ObjectItemIdPutPathParameters, {"id": item_id}),
       body=(ItemTemplateSchema, _request_body(item)),
       response_type=ItemSchema,
     )
@@ -314,12 +312,8 @@ class VaultItems(Resource):
     return self._request(
       "DELETE",
       "/object/item/{id}",
-      path_params=(ObjectItemIdDeletePathParameters, {
-        "id": item_id
-      }),
-      query=(ObjectItemIdDeleteQueryParameters, {
-        "permanent": permanent or None
-      }),
+      path_params=(ObjectItemIdDeletePathParameters, {"id": item_id}),
+      query=(ObjectItemIdDeleteQueryParameters, {"permanent": permanent or None}),
     )
 
   # ---------------------------------------------------------------------------
@@ -357,8 +351,5 @@ class VaultItems(Resource):
     return self._request(
       "POST",
       "/archive/{object}/{id}",
-      path_params=(ArchiveObjectIdPostPathParameters, {
-        "object": "item",
-        "id": item_id
-      }),
+      path_params=(ArchiveObjectIdPostPathParameters, {"object": "item", "id": item_id}),
     )

@@ -246,6 +246,43 @@ responses, and no recorded fixture holds a 429. The server has one user,
 who is the caller. A 429, should one ever arrive, raises a
 `ValidationError` with `status_code` 429 and is not retried.
 
+## Async Classes: Declined
+
+The client is synchronous only. There is no `Async*` twin of any resource
+class, and none is planned for now (#57 - async client variant).
+
+- **A second public surface.** An async variant means a twin for every
+  resource class, each with its own tests, example and docs, kept in step
+  with the sync class from then on. The request building and response
+  parsing could be shared, but the calling layer, which is most of what a
+  user sees, would exist twice.
+- **No throughput to gain.** `bw serve` is a local server for one user,
+  answering in milliseconds ([When to use it][when]). Async pays off when
+  many slow requests are in flight at once, and nothing here is slow.
+- **A caller in an event loop is covered today.** Python's
+  `asyncio.to_thread` runs a blocking call in a worker thread and returns
+  an awaitable ([asyncio, *Running in Threads*][asyncio-threads]), so the
+  event loop keeps running while the sync client waits:
+
+  ```python
+  import asyncio
+
+  from bw_serve_client import ApiClient, Folders
+
+
+  async def main() -> None:
+    with ApiClient() as client:
+      # The call runs in a worker thread; the loop stays free meanwhile.
+      folders = await asyncio.to_thread(Folders(client).list)
+      print(f"{len(folders)} folders")
+
+
+  asyncio.run(main())
+  ```
+
+This is reopened when a user asks for async classes, preferably with the
+case a thread does not meet.
+
 ## Class Implementation Guidelines
 
 When creating Python classes from API routes, consider the following elements
@@ -332,6 +369,7 @@ All API classes MUST implement:
 - **Type safety**: pyright and pydantic integration for comprehensive type
   checking
 
+[asyncio-threads]: https://docs.python.org/3/library/asyncio-task.html#running-in-threads
 [examples]: ../examples/
 [exclusions]: ../tests/route_exclusions.json
 [httpx-transports]: https://www.python-httpx.org/advanced/transports/

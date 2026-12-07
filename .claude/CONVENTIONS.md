@@ -12,15 +12,21 @@ global `CLAUDE.md`.
 ## Formatter
 
 This repo formats with **ruff** (`ruff format`), configured in
-`pyproject.toml` under `[tool.ruff]`:
+`pyproject.toml` under `[tool.ruff]` and `[tool.ruff.format]`:
 
 - `indent-width = 2`
 - `line-length = 132`
 - `target-version = "py310"`
+- `quote-style = "preserve"`: string quotes are left as written. The code
+  base mixes them (mostly double in hand-written code, mostly single in
+  what the generator emits), and yapf never changed them, so neither
+  `double` nor `single` could be adopted without rewriting hundreds of
+  lines. Every triple-quoted string, docstrings included, uses double
+  quotes.
 
-Everything else is ruff's default style: double quotes, a trailing comma
-on every exploded collection or call, and a collection exploded one item
-per line when it ends in a trailing comma (the "magic trailing comma").
+Everything else is ruff's default style: a trailing comma on every
+exploded collection or call, and a collection exploded one item per line
+when it ends in a trailing comma (the "magic trailing comma").
 To keep a short collection exploded, end it with a comma. Imports are
 sorted by ruff's isort rules (`I`), set to isort's google profile: one
 import per line, except from `typing` and `collections.abc`, sorted
@@ -45,16 +51,18 @@ not rewrap or restructure docstrings.
 Measured on 2026-12-06 against the yapf + isort + flake8 stack it
 replaced (ruff 0.17.6; 79 Python files, 27,052 lines):
 
-- **Churn.** The one-time reformat changed 4,570 lines (2,267 added,
-  2,303 removed) in 55 files. 2,254 of those are in the generated
-  package; the hand-written code took 2,316 changed lines in 52 files,
-  about 10% of its 24,153 lines. The kinds: single quotes become double
-  (about 250 lines), exploded calls and collections gain a trailing
-  comma, yapf's half-split dict arguments collapse to one line, long
-  inline lists explode one item per line, and a slice with a complex
-  bound gets spaces around the colon (`base_url[len(UNIX_SCHEME) :]`).
-  About 15 deeply nested literals in tests collapsed onto one long line;
-  a trailing comma inside them keeps them exploded if that reads better.
+- **Churn.** The one-time reformat changed 2,356 lines (1,207 added,
+  1,149 removed) in 55 files. 532 of those are in the generated package;
+  the hand-written code took 1,824 changed lines in 52 files, about 8% of
+  its 24,153 lines. With ruff's default double quotes it would have been
+  4,570 lines (2,254 generated, 2,316 hand-written); preserving quotes is
+  most of the difference. The kinds: exploded calls and collections gain
+  a trailing comma, yapf's half-split dict arguments collapse to one
+  line, long inline lists explode one item per line, and a slice with a
+  complex bound gets spaces around the colon
+  (`base_url[len(UNIX_SCHEME) :]`). Deeply nested literals in tests that
+  would have collapsed onto one long line were kept one item per line
+  with trailing commas.
 - **Speed.** The format and lint hooks went from about 6.4 s to 3.1 s
   per `pre-commit run --all-files` (median of five warm runs each, every
   hook including pre-commit's own start-up of about 0.5 s). ruff itself

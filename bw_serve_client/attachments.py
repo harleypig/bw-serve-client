@@ -88,9 +88,7 @@ class Attachments(Resource):
     return self._request(
       "POST",
       "/attachment",
-      query=(AttachmentPostQueryParameters, {
-        "itemid": item_id
-      }),
+      query=(AttachmentPostQueryParameters, {"itemid": item_id}),
       files={"file": (file_name, content)},
       response_type=ItemSchema,
     )
@@ -117,12 +115,8 @@ class Attachments(Resource):
     return self._request(
       "GET",
       "/object/attachment/{id}",
-      path_params=(ObjectAttachmentIdGetPathParameters, {
-        "id": attachment_id
-      }),
-      query=(ObjectAttachmentIdGetQueryParameters, {
-        "itemid": item_id
-      }),
+      path_params=(ObjectAttachmentIdGetPathParameters, {"id": attachment_id}),
+      query=(ObjectAttachmentIdGetQueryParameters, {"itemid": item_id}),
       response_type=bytes,
     )
 
@@ -141,10 +135,6 @@ class Attachments(Resource):
     return self._request(
       "DELETE",
       "/object/attachment/{id}",
-      path_params=(ObjectAttachmentIdDeletePathParameters, {
-        "id": attachment_id
-      }),
-      query=(ObjectAttachmentIdDeleteQueryParameters, {
-        "itemid": item_id
-      }),
+      path_params=(ObjectAttachmentIdDeletePathParameters, {"id": attachment_id}),
+      query=(ObjectAttachmentIdDeleteQueryParameters, {"itemid": item_id}),
     )

@@ -187,7 +187,7 @@ class ApiClient:
     *,
     base_url: Optional[str] = None,
     transport: Optional[httpx.BaseTransport] = None,
-    error_handler: Optional[ErrorHandler] = None
+    error_handler: Optional[ErrorHandler] = None,
   ) -> None:
     from . import __version__
 
@@ -198,7 +198,7 @@ class ApiClient:
       if transport is not None:
         raise ValueError("pass either a unix:// base_url or a transport, not both")
 
-      socket_path = base_url[len(UNIX_SCHEME):]
+      socket_path = base_url[len(UNIX_SCHEME) :]
 
       if not socket_path:
         raise ValueError(f"no socket path in base_url {base_url!r}")
@@ -258,7 +258,7 @@ class ApiClient:
     files: Optional[Dict[str, Any]] = None,
     headers: Optional[Dict[str, str]] = None,
     *,
-    error_handler: Optional[ErrorHandler] = None
+    error_handler: Optional[ErrorHandler] = None,
   ) -> Union[httpx.Response, Any]:
     """Make an HTTP request to the API.
 
@@ -290,8 +290,7 @@ class ApiClient:
 
     if method_upper not in supported_methods:
       return handler.handle(
-        InternalError, f"Unsupported HTTP method: {method}. "
-        f"Supported methods are: {', '.join(sorted(supported_methods))}"
+        InternalError, f"Unsupported HTTP method: {method}. Supported methods are: {', '.join(sorted(supported_methods))}"
       )
 
     # Use uppercase method for the actual request
@@ -379,10 +378,7 @@ class ApiClient:
 
     try:
       response = self.session.request(
-        method=method, url=url, **{
-          name: _reveal(value) if name in ('json', 'data') else value
-          for name, value in kwargs.items()
-        }
+        method=method, url=url, **{name: _reveal(value) if name in ('json', 'data') else value for name, value in kwargs.items()}
       )
 
     except (httpx.RequestError, httpx.InvalidURL) as e:

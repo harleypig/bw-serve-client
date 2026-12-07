@@ -249,12 +249,7 @@ class TestUnlockFails:
 
   @pytest.mark.parametrize(
     "body",
-    [{
-      "pasword": PASSWORD
-    }, {
-      "password": PASSWORD,
-      "extra": PASSWORD
-    }],
+    [{"pasword": PASSWORD}, {"password": PASSWORD, "extra": PASSWORD}],
     ids=["misspelled-field", "extra-field"],
   )
   def test_invalid_body(self: TestUnlockFails, debug: pytest.LogCaptureFixture, body: dict[str, Any]) -> None:
@@ -270,14 +265,8 @@ class TestUnlockFails:
   @pytest.mark.parametrize(
     ("body", "match"),
     [
-      ({
-        "success": True,
-        "data": SESSION
-      }, "does not match"),
-      ({
-        "success": True,
-        "raw": SESSION
-      }, "no data member"),
+      ({"success": True, "data": SESSION}, "does not match"),
+      ({"success": True, "raw": SESSION}, "no data member"),
     ],
     ids=["wrong-shape", "no-data"],
   )
@@ -381,16 +370,8 @@ TEXT_VALUE = "made-up-text-field-Pw2c"
 
 #: A hidden custom field and a text one (#127).
 CUSTOM_FIELDS = [
-  {
-    "name": "Recovery code",
-    "value": ITEM_SECRETS["hidden"],
-    "type": 1
-  },
-  {
-    "name": "Note",
-    "value": TEXT_VALUE,
-    "type": 0
-  },
+  {"name": "Recovery code", "value": ITEM_SECRETS["hidden"], "type": 1},
+  {"name": "Note", "value": TEXT_VALUE, "type": 0},
 ]
 
 #: The two generated custom-field models.
@@ -509,13 +490,11 @@ class TestHiddenFields:
     assert ITEM_SECRETS["hidden"] not in repr(field)
 
   @pytest.mark.parametrize("model", [models.FieldSchema, models.FieldResponseSchema])
-  @pytest.mark.parametrize(("kind", "update"), [(1, {
-    "value": ITEM_SECRETS["hidden"]
-  }), (0, {
-    "value": ITEM_SECRETS["hidden"],
-    "type": 1
-  })],
-                           ids=["value", "value-and-type"])
+  @pytest.mark.parametrize(
+    ("kind", "update"),
+    [(1, {"value": ITEM_SECRETS["hidden"]}), (0, {"value": ITEM_SECRETS["hidden"], "type": 1})],
+    ids=["value", "value-and-type"],
+  )
   def test_copied_value_is_masked(self: TestHiddenFields, model: FieldModel, kind: int, update: dict[str, Any]) -> None:
     """``model_copy(update=...)`` masks a hidden field's new value (#172)."""
     field = model.model_validate({"name": "Recovery code", "value": TEXT_VALUE, "type": kind})
@@ -621,7 +600,8 @@ def _leaking_frames(error: BaseException, secrets: tuple[str, ...] = (PASSWORD,)
     while tb is not None:
       frame = tb.tb_frame
       leaks += [
-        f"{frame.f_code.co_name}:{name}" for name, value in frame.f_locals.items()
+        f"{frame.f_code.co_name}:{name}"
+        for name, value in frame.f_locals.items()
         if _holds(value, secrets=secrets) or any(secret in repr(value) for secret in secrets)
       ]
       tb = tb.tb_next
@@ -629,7 +609,7 @@ def _leaking_frames(error: BaseException, secrets: tuple[str, ...] = (PASSWORD,)
   return leaks
 
 
-def _answer_400(request: httpx.Request) -> httpx.Response:  # noqa: U100
+def _answer_400(request: httpx.Request) -> httpx.Response:  # noqa: ARG001
   """Reject the password the way bw serve does.
 
   Returns:
@@ -725,7 +705,7 @@ class TestTracebackLocals:
   def test_check_sees_a_plaintext_local(self: TestTracebackLocals) -> None:
     """The walk finds a password in a local, so a clean result counts."""
 
-    def hold(body: dict[str, Any]) -> None:  # noqa: U100
+    def hold(body: dict[str, Any]) -> None:  # noqa: ARG001
       raise RuntimeError("held")
 
     with pytest.raises(RuntimeError) as exc_info:  # act

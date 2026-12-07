@@ -224,12 +224,9 @@ class TestOrgCollectionsList:
     assert isinstance(collection, CollectionResponseSchema)
     assert (collection.id, collection.name) == (UUID(COLLECTION_ID), "Recorded collection")
 
-  @pytest.mark.parametrize(("search", "expected"), [("Recorded", {
-    "organizationId": ORG_ID,
-    "search": "Recorded"
-  }), ("", {
-    "organizationId": ORG_ID
-  })])
+  @pytest.mark.parametrize(
+    ("search", "expected"), [("Recorded", {"organizationId": ORG_ID, "search": "Recorded"}), ("", {"organizationId": ORG_ID})]
+  )
   def test_search_joins_the_organization_in_the_query(
     self: TestOrgCollectionsList, search: str, expected: dict[str, str], make_client: MakeClient, sent: list[httpx.Request]
   ) -> None:
@@ -378,8 +375,11 @@ class TestOrgCollectionsListCollections:
 
   @pytest.mark.parametrize(("search", "expected"), [("Recorded", {"search": "Recorded"}), ("", {})])
   def test_search_is_a_query_parameter(
-    self: TestOrgCollectionsListCollections, search: str, expected: dict[str, str], make_client: MakeClient,
-    sent: list[httpx.Request]
+    self: TestOrgCollectionsListCollections,
+    search: str,
+    expected: dict[str, str],
+    make_client: MakeClient,
+    sent: list[httpx.Request],
   ) -> None:
     """A search term is forwarded; an empty one is left out."""
     collections = OrgCollections(make_client(json_body=EMPTY_LIST))
@@ -408,8 +408,11 @@ class TestOrgCollectionsContract:
 
   @pytest.mark.parametrize("call", CALLS.values(), ids=CALLS.keys())
   def test_sends_no_authorization_header(
-    self: TestOrgCollectionsContract, call: Call, make_client: MakeClient, sent: list[httpx.Request],
-    returning_handler: ReturningHandler
+    self: TestOrgCollectionsContract,
+    call: Call,
+    make_client: MakeClient,
+    sent: list[httpx.Request],
+    returning_handler: ReturningHandler,
   ) -> None:
     """Bw serve has no endpoint auth, so no Authorization header is sent."""
     # The reply is beside the point; the handler absorbs a reply that does

@@ -32,7 +32,7 @@ def line(indent: str, prefix: str, length: int) -> str:
   Returns:
     The line, without a newline.
   """
-  return (indent + prefix + WORDS)[:length - 1] + "x"
+  return (indent + prefix + WORDS)[: length - 1] + "x"
 
 
 def findings(source: str) -> list[tuple[int, str]]:

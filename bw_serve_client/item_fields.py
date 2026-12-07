@@ -65,8 +65,11 @@ class ItemFields(Resource):
 
   # ---------------------------------------------------------------------------
   def _field(
-    self: ItemFields, path: str, parameters: type[BaseModel], item_id: ItemId,
-    response_type: type[Union[StringResponseSchema, SecretStringResponseSchema]]
+    self: ItemFields,
+    path: str,
+    parameters: type[BaseModel],
+    item_id: ItemId,
+    response_type: type[Union[StringResponseSchema, SecretStringResponseSchema]],
   ) -> Any:
     """Fetch one field and unwrap it from its string envelope.
 

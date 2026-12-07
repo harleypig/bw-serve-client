@@ -21,15 +21,8 @@ class TestAPISpecToolBasic:
     self.tool = APISpecTool()
     self.sample_swagger_data: Dict[str, Any] = {
       "openapi": "3.0.0",
-      "info": {
-        "title": "Test API",
-        "description": "A test API",
-        "version": "1.0.0"
-      },
-      "servers": [{
-        "url": "https://api.example.com",
-        "description": "Test server"
-      }],
+      "info": {"title": "Test API", "description": "A test API", "version": "1.0.0"},
+      "servers": [{"url": "https://api.example.com", "description": "Test server"}],
       "paths": {
         "/users": {
           "get": {
@@ -41,15 +34,15 @@ class TestAPISpecToolBasic:
                 "content": {
                   "application/json": {
                     "schema": {
-                      "type": "array"
-                    }
-                  }
-                }
-              }
-            }
+                      "type": "array",
+                    },
+                  },
+                },
+              },
+            },
           }
         }
-      }
+      },
     }
 
   def test_init(self: "TestAPISpecToolBasic") -> None:

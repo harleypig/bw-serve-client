@@ -26,6 +26,7 @@ from bw_serve_client._custom_field import CustomField
 
 class ItemTypeSchema(IntEnum):
   """Type of vault item (1=login, 2=secure note, 3=card, 4=identity, 5=SSH key, 6=bank account, 7=driver's license, 8=passport)."""
+
   INTEGER_1 = 1
   INTEGER_2 = 2
   INTEGER_3 = 3
@@ -38,12 +39,14 @@ class ItemTypeSchema(IntEnum):
 
 class RepromptSchema(IntEnum):
   """Master password re-prompt requirement (0=none, 1=required)."""
+
   INTEGER_0 = 0
   INTEGER_1 = 1
 
 
 class ItemSecureNoteSchema(BaseModel):
   """Secure note data schema for vault items."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -53,6 +56,7 @@ class ItemSecureNoteSchema(BaseModel):
 
 class ItemCardSchema(BaseModel):
   """Credit card data schema for vault items."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -67,6 +71,7 @@ class ItemCardSchema(BaseModel):
 
 class ItemIdentitySchema(BaseModel):
   """Identity data schema for vault items."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -93,6 +98,7 @@ class ItemIdentitySchema(BaseModel):
 
 class MatchSchema(IntEnum):
   """URI matching behavior (0=domain, 1=host, 2=startsWith, 3=exact, 4=regex, 5=never)."""
+
   INTEGER_0 = 0
   INTEGER_1 = 1
   INTEGER_2 = 2
@@ -103,19 +109,21 @@ class MatchSchema(IntEnum):
 
 class UrisSchema(BaseModel):
   """One URI of a login item, with how it is matched."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
   )
   match: Annotated[
     MatchSchema | None,
-    Field(description='URI matching behavior (0=domain, 1=host, 2=startsWith, 3=exact, 4=regex, 5=never)', title='MatchSchema')
+    Field(description='URI matching behavior (0=domain, 1=host, 2=startsWith, 3=exact, 4=regex, 5=never)', title='MatchSchema'),
   ] = None
   uri: Annotated[str | None, Field(description='The URI/URL value')] = None
 
 
 class FieldTypeSchema(IntEnum):
   """Field type (0=text, 1=hidden, 2=boolean, 3=linked)."""
+
   INTEGER_0 = 0
   INTEGER_1 = 1
   INTEGER_2 = 2
@@ -127,27 +135,31 @@ class FieldSchema(CustomField):
 
   The value of a hidden field (type 1) is a SecretStr; read it with get_secret_value().
   """
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
   )
   name: Annotated[str | None, Field(description='Name of the custom field', title='FieldNameSchema')] = None
-  value: Annotated[str | SecretStr | None,
-                   Field(description='Value of the custom field', title='FieldValueSchema', union_mode='smart')] = None
-  type: Annotated[FieldTypeSchema | None,
-                  Field(description='Field type (0=text, 1=hidden, 2=boolean, 3=linked)', title='FieldTypeSchema')] = None
+  value: Annotated[
+    str | SecretStr | None, Field(description='Value of the custom field', title='FieldValueSchema', union_mode='smart')
+  ] = None
+  type: Annotated[
+    FieldTypeSchema | None, Field(description='Field type (0=text, 1=hidden, 2=boolean, 3=linked)', title='FieldTypeSchema')
+  ] = None
   linked_id: Annotated[
     int | None,
     Field(
       alias='linkedId',
-      description=
-      "For a linked field (type 3), the item property it shows: 100-101 a login's, 300-305 a card's, 400-418 an identity's",
-      title='FieldLinkedIdSchema'
-    )] = None
+      description="For a linked field (type 3), the item property it shows: 100-101 a login's, 300-305 a card's, 400-418 an identity's",
+      title='FieldLinkedIdSchema',
+    ),
+  ] = None
 
 
 class FolderSchema(BaseModel):
   """Folder schema for organizing vault items."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -157,12 +169,14 @@ class FolderSchema(BaseModel):
 
 class SendTypeSchema(IntEnum):
   """Type of Send (0=text, 1=file)."""
+
   INTEGER_0 = 0
   INTEGER_1 = 1
 
 
 class SendTextSchema(BaseModel):
   """Text content schema for Bitwarden Send items."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -173,6 +187,7 @@ class SendTextSchema(BaseModel):
 
 class GroupSchema(BaseModel):
   """Group schema for user management."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -185,6 +200,7 @@ class GroupSchema(BaseModel):
 
 class TemplateStatusSchema(Enum):
   """Vault status (locked, unlocked, or unauthenticated)."""
+
   LOCKED = 'locked'
   UNLOCKED = 'unlocked'
   UNAUTHENTICATED = 'unauthenticated'
@@ -192,6 +208,7 @@ class TemplateStatusSchema(Enum):
 
 class TemplateSchema(BaseModel):
   """Vault template schema containing server URL, sync info, and user details."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -200,12 +217,15 @@ class TemplateSchema(BaseModel):
   last_sync: Annotated[AwareDatetime | None, Field(alias='lastSync')] = None
   user_email: Annotated[EmailStr | None, Field(alias='userEmail')] = None
   user_id: Annotated[UUID | None, Field(alias='userId')] = None
-  status: Annotated[TemplateStatusSchema | None,
-                    Field(description='Vault status (locked, unlocked, or unauthenticated)', title='TemplateStatusSchema')] = None
+  status: Annotated[
+    TemplateStatusSchema | None,
+    Field(description='Vault status (locked, unlocked, or unauthenticated)', title='TemplateStatusSchema'),
+  ] = None
 
 
 class StatusDataSchema(BaseModel):
   """Status response data containing template information."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -213,22 +233,26 @@ class StatusDataSchema(BaseModel):
   object: Literal['template'] | None = None
   template: Annotated[
     TemplateSchema | None,
-    Field(description='Vault template schema containing server URL, sync info, and user details', title='TemplateSchema')] = None
+    Field(description='Vault template schema containing server URL, sync info, and user details', title='TemplateSchema'),
+  ] = None
 
 
 class StatusSchema(BaseModel):
   """The /status response: the vault's lock state, server URL, last sync time and logged-in user."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
   )
   success: bool | None = None
-  data: Annotated[StatusDataSchema | None,
-                  Field(description='Status response data containing template information', title='StatusDataSchema')] = None
+  data: Annotated[
+    StatusDataSchema | None, Field(description='Status response data containing template information', title='StatusDataSchema')
+  ] = None
 
 
 class LockUnlockDataSchema(BaseModel):
   """Data schema for lock/unlock response containing status message and display options."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -242,20 +266,23 @@ class LockUnlockDataSchema(BaseModel):
 
 class LockUnlockSuccessSchema(BaseModel):
   """Success response schema for lock/unlock operations."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
   )
   success: bool | None = None
-  data: Annotated[LockUnlockDataSchema | None,
-                  Field(
-                    description='Data schema for lock/unlock response containing status message and display options',
-                    title='LockUnlockDataSchema'
-                  )] = None
+  data: Annotated[
+    LockUnlockDataSchema | None,
+    Field(
+      description='Data schema for lock/unlock response containing status message and display options', title='LockUnlockDataSchema'
+    ),
+  ] = None
 
 
 class DeviceApprovalPropertiesSchema(BaseModel):
   """Device approval properties schema for organization management."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -274,6 +301,7 @@ class DeviceApprovalPropertiesSchema(BaseModel):
 
 class PasswordHistorySchema(BaseModel):
   """A password an item used before."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -284,6 +312,7 @@ class PasswordHistorySchema(BaseModel):
 
 class Fido2CredentialSchema(BaseModel):
   """A passkey stored on a login."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -305,6 +334,7 @@ class Fido2CredentialSchema(BaseModel):
 
 class ItemSshKeySchema(BaseModel):
   """SSH key data schema for vault items."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -316,6 +346,7 @@ class ItemSshKeySchema(BaseModel):
 
 class ItemBankAccountSchema(BaseModel):
   """Bank account data schema for vault items."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -334,6 +365,7 @@ class ItemBankAccountSchema(BaseModel):
 
 class ItemDriversLicenseSchema(BaseModel):
   """Driver's license data schema for vault items."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -353,6 +385,7 @@ class ItemDriversLicenseSchema(BaseModel):
 
 class ItemPassportSchema(BaseModel):
   """Passport data schema for vault items."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -374,6 +407,7 @@ class ItemPassportSchema(BaseModel):
 
 class AttachmentSchema(BaseModel):
   """An attachment on a vault item."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -387,6 +421,7 @@ class AttachmentSchema(BaseModel):
 
 class PasswordHistoryResponseSchema(BaseModel):
   """A password an item used before."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -397,6 +432,7 @@ class PasswordHistoryResponseSchema(BaseModel):
 
 class Fido2CredentialResponseSchema(BaseModel):
   """A passkey stored on a login."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -418,6 +454,7 @@ class Fido2CredentialResponseSchema(BaseModel):
 
 class LoginUriResponseSchema(BaseModel):
   """A URI on a login."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -432,6 +469,7 @@ class FieldResponseSchema(CustomField):
 
   The value of a hidden field (type 1) is a SecretStr; read it with get_secret_value().
   """
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -444,6 +482,7 @@ class FieldResponseSchema(CustomField):
 
 class LoginResponseSchema(BaseModel):
   """Login data of a vault item."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -458,6 +497,7 @@ class LoginResponseSchema(BaseModel):
 
 class SecureNoteResponseSchema(BaseModel):
   """Secure note data of a vault item."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -467,6 +507,7 @@ class SecureNoteResponseSchema(BaseModel):
 
 class CardResponseSchema(BaseModel):
   """Card data of a vault item."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -481,6 +522,7 @@ class CardResponseSchema(BaseModel):
 
 class IdentityResponseSchema(BaseModel):
   """Identity data of a vault item."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -507,6 +549,7 @@ class IdentityResponseSchema(BaseModel):
 
 class SshKeyResponseSchema(BaseModel):
   """SSH key data of a vault item."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -518,6 +561,7 @@ class SshKeyResponseSchema(BaseModel):
 
 class BankAccountResponseSchema(BaseModel):
   """Bank account data of a vault item."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -536,6 +580,7 @@ class BankAccountResponseSchema(BaseModel):
 
 class DriversLicenseResponseSchema(BaseModel):
   """Driver's license data of a vault item."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -555,6 +600,7 @@ class DriversLicenseResponseSchema(BaseModel):
 
 class PassportResponseSchema(BaseModel):
   """Passport data of a vault item."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -576,6 +622,7 @@ class PassportResponseSchema(BaseModel):
 
 class ItemSchema(BaseModel):
   """A vault item as bw serve returns it."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -609,18 +656,21 @@ class ItemSchema(BaseModel):
 
 class FolderResponseSchema(BaseModel):
   """A folder as bw serve returns it."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
   )
   object: Literal['folder'] | None = None
-  id: Annotated[UUID | Literal[''] | None,
-                Field(description="The folder's id; empty for the built-in No Folder.", union_mode='smart')] = None
+  id: Annotated[
+    UUID | Literal[''] | None, Field(description="The folder's id; empty for the built-in No Folder.", union_mode='smart')
+  ] = None
   name: str | None = None
 
 
 class SendTextResponseSchema(BaseModel):
   """Text content of a Send."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -631,6 +681,7 @@ class SendTextResponseSchema(BaseModel):
 
 class SendFileResponseSchema(BaseModel):
   """File content of a Send."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -643,6 +694,7 @@ class SendFileResponseSchema(BaseModel):
 
 class SendSchema(BaseModel):
   """A Send as bw serve returns it."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -672,6 +724,7 @@ class SendSchema(BaseModel):
 
 class OrganizationSchema(BaseModel):
   """An organization the user belongs to."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -686,6 +739,7 @@ class OrganizationSchema(BaseModel):
 
 class CollectionResponseSchema(BaseModel):
   """A collection as bw serve returns it."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -699,6 +753,7 @@ class CollectionResponseSchema(BaseModel):
 
 class CollectionAccessSchema(BaseModel):
   """A group's or user's access to a collection."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -711,6 +766,7 @@ class CollectionAccessSchema(BaseModel):
 
 class OrgCollectionSchema(BaseModel):
   """An organization collection with its access lists."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -726,6 +782,7 @@ class OrgCollectionSchema(BaseModel):
 
 class OrgMemberSchema(BaseModel):
   """A member of an organization."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -741,6 +798,7 @@ class OrgMemberSchema(BaseModel):
 
 class StringResponseSchema(BaseModel):
   """A single string value."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -751,6 +809,7 @@ class StringResponseSchema(BaseModel):
 
 class SecretStringResponseSchema(BaseModel):
   """A single string value that is a secret."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -761,6 +820,7 @@ class SecretStringResponseSchema(BaseModel):
 
 class TemplateResponseSchema(BaseModel):
   """A template, or the collection ids of an item."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -771,6 +831,7 @@ class TemplateResponseSchema(BaseModel):
 
 class SyncMessageSchema(BaseModel):
   """A message bw serve shows after an action."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -783,6 +844,7 @@ class SyncMessageSchema(BaseModel):
 
 class ItemListSchema(BaseModel):
   """A list of Item objects."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -793,6 +855,7 @@ class ItemListSchema(BaseModel):
 
 class FolderListSchema(BaseModel):
   """A list of Folder objects."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -803,6 +866,7 @@ class FolderListSchema(BaseModel):
 
 class SendListSchema(BaseModel):
   """A list of Send objects."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -813,6 +877,7 @@ class SendListSchema(BaseModel):
 
 class OrganizationListSchema(BaseModel):
   """A list of Organization objects."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -823,6 +888,7 @@ class OrganizationListSchema(BaseModel):
 
 class CollectionListSchema(BaseModel):
   """A list of Collection objects."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -833,6 +899,7 @@ class CollectionListSchema(BaseModel):
 
 class OrgMemberListSchema(BaseModel):
   """A list of OrgMember objects."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -843,6 +910,7 @@ class OrgMemberListSchema(BaseModel):
 
 class SuccessSchema(BaseModel):
   """Success response with no data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -852,6 +920,7 @@ class SuccessSchema(BaseModel):
 
 class ItemSuccessSchema(BaseModel):
   """Success response carrying Item data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -862,6 +931,7 @@ class ItemSuccessSchema(BaseModel):
 
 class ItemListSuccessSchema(BaseModel):
   """Success response carrying ItemList data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -872,6 +942,7 @@ class ItemListSuccessSchema(BaseModel):
 
 class StringSuccessSchema(BaseModel):
   """Success response carrying String data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -882,6 +953,7 @@ class StringSuccessSchema(BaseModel):
 
 class SecretStringSuccessSchema(BaseModel):
   """Success response carrying SecretString data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -892,6 +964,7 @@ class SecretStringSuccessSchema(BaseModel):
 
 class FolderSuccessSchema(BaseModel):
   """Success response carrying Folder data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -902,6 +975,7 @@ class FolderSuccessSchema(BaseModel):
 
 class FolderListSuccessSchema(BaseModel):
   """Success response carrying FolderList data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -912,6 +986,7 @@ class FolderListSuccessSchema(BaseModel):
 
 class SendSuccessSchema(BaseModel):
   """Success response carrying Send data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -922,6 +997,7 @@ class SendSuccessSchema(BaseModel):
 
 class SendListSuccessSchema(BaseModel):
   """Success response carrying SendList data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -932,6 +1008,7 @@ class SendListSuccessSchema(BaseModel):
 
 class OrganizationSuccessSchema(BaseModel):
   """Success response carrying Organization data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -942,6 +1019,7 @@ class OrganizationSuccessSchema(BaseModel):
 
 class OrganizationListSuccessSchema(BaseModel):
   """Success response carrying OrganizationList data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -952,6 +1030,7 @@ class OrganizationListSuccessSchema(BaseModel):
 
 class CollectionSuccessSchema(BaseModel):
   """Success response carrying Collection data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -962,6 +1041,7 @@ class CollectionSuccessSchema(BaseModel):
 
 class CollectionListSuccessSchema(BaseModel):
   """Success response carrying CollectionList data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -972,6 +1052,7 @@ class CollectionListSuccessSchema(BaseModel):
 
 class OrgCollectionSuccessSchema(BaseModel):
   """Success response carrying OrgCollection data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -982,6 +1063,7 @@ class OrgCollectionSuccessSchema(BaseModel):
 
 class OrgMemberListSuccessSchema(BaseModel):
   """Success response carrying OrgMemberList data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -992,6 +1074,7 @@ class OrgMemberListSuccessSchema(BaseModel):
 
 class TemplateSuccessSchema(BaseModel):
   """Success response carrying Template data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -1002,6 +1085,7 @@ class TemplateSuccessSchema(BaseModel):
 
 class SyncMessageSuccessSchema(BaseModel):
   """Success response carrying SyncMessage data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -1484,6 +1568,7 @@ class ObjectTemplateTypeGetPathParameters(BaseModel):
 
 class UnlockPostRequestSchema(BaseModel):
   """Request schema for unlocking the vault with master password."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -1509,6 +1594,7 @@ class MoveItemRequestSchema(RootModel[Sequence[UUID]]):
 
 class ItemLoginSchema(BaseModel):
   """Login-specific data schema for vault items."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -1522,6 +1608,7 @@ class ItemLoginSchema(BaseModel):
 
 class SendTemplateSchema(BaseModel):
   """Template schema for Bitwarden Send items."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -1542,6 +1629,7 @@ class SendTemplateSchema(BaseModel):
 
 class CollectionSchema(BaseModel):
   """Collection schema for organizing vault items."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
@@ -1555,6 +1643,7 @@ class CollectionSchema(BaseModel):
 
 class DeviceApprovalRequestListSchema(BaseModel):
   """A list of pending device approval requests."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -1562,11 +1651,13 @@ class DeviceApprovalRequestListSchema(BaseModel):
   object: Literal['list'] | None = None
   data: Annotated[
     Sequence[DeviceApprovalPropertiesSchema] | None,
-    Field(description='Device approval list schema for organization management', title='DeviceApprovalListSchema')] = None
+    Field(description='Device approval list schema for organization management', title='DeviceApprovalListSchema'),
+  ] = None
 
 
 class DeviceApprovalRequestListSuccessSchema(BaseModel):
   """Success response carrying DeviceApprovalRequestList data."""
+
   model_config = ConfigDict(
     extra='ignore',
     populate_by_name=True,
@@ -1577,26 +1668,29 @@ class DeviceApprovalRequestListSuccessSchema(BaseModel):
 
 class ItemTemplateSchema(BaseModel):
   """Template schema for vault items with all possible fields."""
+
   model_config = ConfigDict(
     extra='forbid',
     populate_by_name=True,
   )
   organization_id: Annotated[
     UUID | None,
-    Field(alias='organizationId', description='Organization ID if item belongs to an organization', title='OrganizationIdSchema')
+    Field(alias='organizationId', description='Organization ID if item belongs to an organization', title='OrganizationIdSchema'),
   ] = None
   collection_ids: Annotated[
     Sequence[UUID] | None,
-    Field(alias='collectionIds', description='Array of collection IDs for organization items', title='CollectionIdsSchema')] = None
-  folder_id: Annotated[UUID | None,
-                       Field(alias='folderId', description='Folder ID for organizing the item', title='FolderIdSchema')] = None
+    Field(alias='collectionIds', description='Array of collection IDs for organization items', title='CollectionIdsSchema'),
+  ] = None
+  folder_id: Annotated[
+    UUID | None, Field(alias='folderId', description='Folder ID for organizing the item', title='FolderIdSchema')
+  ] = None
   type: Annotated[
     ItemTypeSchema,
     Field(
-      description=
-      "Type of vault item (1=login, 2=secure note, 3=card, 4=identity, 5=SSH key, 6=bank account, 7=driver's license, 8=passport)",
-      title='ItemTypeSchema'
-    )]
+      description="Type of vault item (1=login, 2=secure note, 3=card, 4=identity, 5=SSH key, 6=bank account, 7=driver's license, 8=passport)",
+      title='ItemTypeSchema',
+    ),
+  ]
   name: Annotated[str | None, Field(description='Display name of the vault item', title='ItemNameSchema')] = None
   notes: Annotated[str | None, Field(description='Free-form notes associated with the item', title='ItemNotesSchema')] = None
   favorite: Annotated[bool | None, Field(description='Whether the item is marked as a favorite', title='ItemFavoriteSchema')] = None
@@ -1606,8 +1700,8 @@ class ItemTemplateSchema(BaseModel):
   card: Annotated[ItemCardSchema | None, Field(description='Credit card data')] = None
   identity: Annotated[ItemIdentitySchema | None, Field(description='Identity data')] = None
   reprompt: Annotated[
-    RepromptSchema | None,
-    Field(description='Master password re-prompt requirement (0=none, 1=required)', title='RepromptSchema')] = None
+    RepromptSchema | None, Field(description='Master password re-prompt requirement (0=none, 1=required)', title='RepromptSchema')
+  ] = None
   password_history: Annotated[Sequence[PasswordHistorySchema] | None, Field(alias='passwordHistory')] = None
   ssh_key: Annotated[ItemSshKeySchema | None, Field(alias='sshKey')] = None
   bank_account: Annotated[ItemBankAccountSchema | None, Field(alias='bankAccount')] = None
@@ -1616,41 +1710,145 @@ class ItemTemplateSchema(BaseModel):
 
 
 __all__ = [
-  "ItemTypeSchema", "RepromptSchema", "ItemSecureNoteSchema", "ItemCardSchema", "ItemIdentitySchema", "MatchSchema", "UrisSchema",
-  "FieldTypeSchema", "FieldSchema", "FolderSchema", "SendTypeSchema", "SendTextSchema", "GroupSchema", "TemplateStatusSchema",
-  "TemplateSchema", "StatusDataSchema", "StatusSchema", "LockUnlockDataSchema", "LockUnlockSuccessSchema",
-  "DeviceApprovalPropertiesSchema", "PasswordHistorySchema", "Fido2CredentialSchema", "ItemSshKeySchema", "ItemBankAccountSchema",
-  "ItemDriversLicenseSchema", "ItemPassportSchema", "AttachmentSchema", "PasswordHistoryResponseSchema",
-  "Fido2CredentialResponseSchema", "LoginUriResponseSchema", "FieldResponseSchema", "LoginResponseSchema",
-  "SecureNoteResponseSchema", "CardResponseSchema", "IdentityResponseSchema", "SshKeyResponseSchema", "BankAccountResponseSchema",
-  "DriversLicenseResponseSchema", "PassportResponseSchema", "ItemSchema", "FolderResponseSchema", "SendTextResponseSchema",
-  "SendFileResponseSchema", "SendSchema", "OrganizationSchema", "CollectionResponseSchema", "CollectionAccessSchema",
-  "OrgCollectionSchema", "OrgMemberSchema", "StringResponseSchema", "SecretStringResponseSchema", "TemplateResponseSchema",
-  "SyncMessageSchema", "ItemListSchema", "FolderListSchema", "SendListSchema", "OrganizationListSchema", "CollectionListSchema",
-  "OrgMemberListSchema", "SuccessSchema", "ItemSuccessSchema", "ItemListSuccessSchema", "StringSuccessSchema",
-  "SecretStringSuccessSchema", "FolderSuccessSchema", "FolderListSuccessSchema", "SendSuccessSchema", "SendListSuccessSchema",
-  "OrganizationSuccessSchema", "OrganizationListSuccessSchema", "CollectionSuccessSchema", "CollectionListSuccessSchema",
-  "OrgCollectionSuccessSchema", "OrgMemberListSuccessSchema", "TemplateSuccessSchema", "SyncMessageSuccessSchema",
-  "ObjectItemIdPutPathParameters", "ObjectItemIdGetPathParameters", "ObjectItemIdDeletePathParameters",
-  "ObjectItemIdDeleteQueryParameters", "ObjectItemCollectionsIdGetPathParameters", "ObjectItemCollectionsIdPutPathParameters",
-  "RestoreItemIdPostPathParameters", "ArchiveObjectIdPostPathParameters", "ListObjectItemsGetQueryParameters",
-  "AttachmentPostQueryParameters", "ObjectAttachmentIdGetPathParameters", "ObjectAttachmentIdGetQueryParameters",
-  "ObjectAttachmentIdDeletePathParameters", "ObjectAttachmentIdDeleteQueryParameters", "ObjectUsernameIdGetPathParameters",
-  "ObjectPasswordIdGetPathParameters", "ObjectUriIdGetPathParameters", "ObjectTotpIdGetPathParameters",
-  "ObjectNotesIdGetPathParameters", "ObjectExposedIdGetPathParameters", "ObjectFolderIdPutPathParameters",
-  "ObjectFolderIdGetPathParameters", "ObjectFolderIdDeletePathParameters", "ListObjectFoldersGetQueryParameters",
-  "ObjectSendIdPutPathParameters", "ObjectSendIdGetPathParameters", "ObjectSendIdDeletePathParameters",
-  "ListObjectSendGetQueryParameters", "SendListGetQueryParameters", "SendIdRemovePasswordPostPathParameters",
-  "MoveItemidOrganizationIdPostPathParameters", "ObjectOrgCollectionPostQueryParameters", "ObjectOrgCollectionIdPutPathParameters",
-  "ObjectOrgCollectionIdPutQueryParameters", "ObjectOrgCollectionIdGetPathParameters", "ObjectOrgCollectionIdGetQueryParameters",
-  "ObjectOrgCollectionIdDeletePathParameters", "ObjectOrgCollectionIdDeleteQueryParameters",
-  "ListObjectOrgCollectionsGetQueryParameters", "ListObjectCollectionsGetQueryParameters",
-  "ListObjectOrganizationsGetQueryParameters", "ListObjectOrgMembersGetQueryParameters", "ObjectCollectionIdGetPathParameters",
-  "ObjectOrganizationIdGetPathParameters", "ConfirmOrgMemberIdPostPathParameters", "ConfirmOrgMemberIdPostQueryParameters",
-  "DeviceApprovalOrganizationIdGetPathParameters", "DeviceApprovalOrganizationIdApproveRequestIdPostPathParameters",
-  "DeviceApprovalOrganizationIdApproveAllPostPathParameters", "DeviceApprovalOrganizationIdDenyRequestIdPostPathParameters",
-  "DeviceApprovalOrganizationIdDenyAllPostPathParameters", "SyncPostQueryParameters", "GenerateGetQueryParameters", "TypeSchema",
-  "ObjectTemplateTypeGetPathParameters", "UnlockPostRequestSchema", "ObjectItemCollectionsIdPutRequest", "AttachmentRequestSchema",
-  "MoveItemRequestSchema", "ItemLoginSchema", "SendTemplateSchema", "CollectionSchema", "DeviceApprovalRequestListSchema",
-  "DeviceApprovalRequestListSuccessSchema", "ItemTemplateSchema"
+  "ItemTypeSchema",
+  "RepromptSchema",
+  "ItemSecureNoteSchema",
+  "ItemCardSchema",
+  "ItemIdentitySchema",
+  "MatchSchema",
+  "UrisSchema",
+  "FieldTypeSchema",
+  "FieldSchema",
+  "FolderSchema",
+  "SendTypeSchema",
+  "SendTextSchema",
+  "GroupSchema",
+  "TemplateStatusSchema",
+  "TemplateSchema",
+  "StatusDataSchema",
+  "StatusSchema",
+  "LockUnlockDataSchema",
+  "LockUnlockSuccessSchema",
+  "DeviceApprovalPropertiesSchema",
+  "PasswordHistorySchema",
+  "Fido2CredentialSchema",
+  "ItemSshKeySchema",
+  "ItemBankAccountSchema",
+  "ItemDriversLicenseSchema",
+  "ItemPassportSchema",
+  "AttachmentSchema",
+  "PasswordHistoryResponseSchema",
+  "Fido2CredentialResponseSchema",
+  "LoginUriResponseSchema",
+  "FieldResponseSchema",
+  "LoginResponseSchema",
+  "SecureNoteResponseSchema",
+  "CardResponseSchema",
+  "IdentityResponseSchema",
+  "SshKeyResponseSchema",
+  "BankAccountResponseSchema",
+  "DriversLicenseResponseSchema",
+  "PassportResponseSchema",
+  "ItemSchema",
+  "FolderResponseSchema",
+  "SendTextResponseSchema",
+  "SendFileResponseSchema",
+  "SendSchema",
+  "OrganizationSchema",
+  "CollectionResponseSchema",
+  "CollectionAccessSchema",
+  "OrgCollectionSchema",
+  "OrgMemberSchema",
+  "StringResponseSchema",
+  "SecretStringResponseSchema",
+  "TemplateResponseSchema",
+  "SyncMessageSchema",
+  "ItemListSchema",
+  "FolderListSchema",
+  "SendListSchema",
+  "OrganizationListSchema",
+  "CollectionListSchema",
+  "OrgMemberListSchema",
+  "SuccessSchema",
+  "ItemSuccessSchema",
+  "ItemListSuccessSchema",
+  "StringSuccessSchema",
+  "SecretStringSuccessSchema",
+  "FolderSuccessSchema",
+  "FolderListSuccessSchema",
+  "SendSuccessSchema",
+  "SendListSuccessSchema",
+  "OrganizationSuccessSchema",
+  "OrganizationListSuccessSchema",
+  "CollectionSuccessSchema",
+  "CollectionListSuccessSchema",
+  "OrgCollectionSuccessSchema",
+  "OrgMemberListSuccessSchema",
+  "TemplateSuccessSchema",
+  "SyncMessageSuccessSchema",
+  "ObjectItemIdPutPathParameters",
+  "ObjectItemIdGetPathParameters",
+  "ObjectItemIdDeletePathParameters",
+  "ObjectItemIdDeleteQueryParameters",
+  "ObjectItemCollectionsIdGetPathParameters",
+  "ObjectItemCollectionsIdPutPathParameters",
+  "RestoreItemIdPostPathParameters",
+  "ArchiveObjectIdPostPathParameters",
+  "ListObjectItemsGetQueryParameters",
+  "AttachmentPostQueryParameters",
+  "ObjectAttachmentIdGetPathParameters",
+  "ObjectAttachmentIdGetQueryParameters",
+  "ObjectAttachmentIdDeletePathParameters",
+  "ObjectAttachmentIdDeleteQueryParameters",
+  "ObjectUsernameIdGetPathParameters",
+  "ObjectPasswordIdGetPathParameters",
+  "ObjectUriIdGetPathParameters",
+  "ObjectTotpIdGetPathParameters",
+  "ObjectNotesIdGetPathParameters",
+  "ObjectExposedIdGetPathParameters",
+  "ObjectFolderIdPutPathParameters",
+  "ObjectFolderIdGetPathParameters",
+  "ObjectFolderIdDeletePathParameters",
+  "ListObjectFoldersGetQueryParameters",
+  "ObjectSendIdPutPathParameters",
+  "ObjectSendIdGetPathParameters",
+  "ObjectSendIdDeletePathParameters",
+  "ListObjectSendGetQueryParameters",
+  "SendListGetQueryParameters",
+  "SendIdRemovePasswordPostPathParameters",
+  "MoveItemidOrganizationIdPostPathParameters",
+  "ObjectOrgCollectionPostQueryParameters",
+  "ObjectOrgCollectionIdPutPathParameters",
+  "ObjectOrgCollectionIdPutQueryParameters",
+  "ObjectOrgCollectionIdGetPathParameters",
+  "ObjectOrgCollectionIdGetQueryParameters",
+  "ObjectOrgCollectionIdDeletePathParameters",
+  "ObjectOrgCollectionIdDeleteQueryParameters",
+  "ListObjectOrgCollectionsGetQueryParameters",
+  "ListObjectCollectionsGetQueryParameters",
+  "ListObjectOrganizationsGetQueryParameters",
+  "ListObjectOrgMembersGetQueryParameters",
+  "ObjectCollectionIdGetPathParameters",
+  "ObjectOrganizationIdGetPathParameters",
+  "ConfirmOrgMemberIdPostPathParameters",
+  "ConfirmOrgMemberIdPostQueryParameters",
+  "DeviceApprovalOrganizationIdGetPathParameters",
+  "DeviceApprovalOrganizationIdApproveRequestIdPostPathParameters",
+  "DeviceApprovalOrganizationIdApproveAllPostPathParameters",
+  "DeviceApprovalOrganizationIdDenyRequestIdPostPathParameters",
+  "DeviceApprovalOrganizationIdDenyAllPostPathParameters",
+  "SyncPostQueryParameters",
+  "GenerateGetQueryParameters",
+  "TypeSchema",
+  "ObjectTemplateTypeGetPathParameters",
+  "UnlockPostRequestSchema",
+  "ObjectItemCollectionsIdPutRequest",
+  "AttachmentRequestSchema",
+  "MoveItemRequestSchema",
+  "ItemLoginSchema",
+  "SendTemplateSchema",
+  "CollectionSchema",
+  "DeviceApprovalRequestListSchema",
+  "DeviceApprovalRequestListSuccessSchema",
+  "ItemTemplateSchema",
 ]

@@ -52,8 +52,7 @@ ROUTES: Tuple[Route, ...] = (
     path='/lock',
     parameters=(),
     summary='Lock your vault.',
-    description=('Lock your vault. This action will destroy the session key required to authorize requests to '
-                 'most endpoints.'),
+    description=('Lock your vault. This action will destroy the session key required to authorize requests to most endpoints.'),
     tags=('Lock & Unlock',),
   ),
   Route(
@@ -61,8 +60,7 @@ ROUTES: Tuple[Route, ...] = (
     path='/unlock',
     parameters=(),
     summary='Unlock your vault.',
-    description=('Unlock your vault. This action will create the session key required to authorize requests to '
-                 'most endpoints.'),
+    description=('Unlock your vault. This action will create the session key required to authorize requests to most endpoints.'),
     tags=('Lock & Unlock',),
   ),
   Route(
@@ -552,8 +550,7 @@ ROUTES: Tuple[Route, ...] = (
     path='/list/object/org-members',
     parameters=(Parameter(name='organizationId', location='query', required=True),),
     summary='List members of a specified Organization.',
-    description=('List members of a specified Organization by specifying an Organization identifier as a query '
-                 'parameter.'),
+    description=('List members of a specified Organization by specifying an Organization identifier as a query parameter.'),
     tags=('Collections & Organizations',),
   ),
   Route(
@@ -600,8 +597,7 @@ ROUTES: Tuple[Route, ...] = (
     path='/device-approval/{organizationId}',
     parameters=(Parameter(name='organizationId', location='path', required=True),),
     summary='Retrieve a list of pending device approval requests.',
-    description=('Retrieve a list of pending device approval requests by specifying an `organizationId` in the '
-                 'path.'),
+    description=('Retrieve a list of pending device approval requests by specifying an `organizationId` in the path.'),
     tags=('Trusted Device Approval',),
   ),
   Route(
@@ -673,8 +669,7 @@ ROUTES: Tuple[Route, ...] = (
     path='/status',
     parameters=(),
     summary='Get the status of the Bitwarden CLI.',
-    description=('Get the current `serverURL`, `lastSync`, `userEmail`, `userId`, and `status` of your '
-                 'Bitwarden CLI client.'),
+    description=('Get the current `serverURL`, `lastSync`, `userEmail`, `userId`, and `status` of your Bitwarden CLI client.'),
     tags=('Miscellaneous',),
   ),
   Route(

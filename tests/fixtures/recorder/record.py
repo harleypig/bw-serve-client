@@ -169,10 +169,7 @@ EDITED_LOGIN = {
     "username": "someone@example.com",
     "password": FIELD_PASSWORD,
     "totp": TOTP_SEED,
-    "uris": [{
-      "match": None,
-      "uri": "https://example.com/"
-    }],
+    "uris": [{"match": None, "uri": "https://example.com/"}],
   },
 }
 
@@ -185,10 +182,7 @@ SECURE_NOTE = {"type": 2, "notes": "Made-up note for fixture recording.", "secur
 SEND = {
   "name": "Recorded send",
   "type": 0,
-  "text": {
-    "text": "Made-up send text.",
-    "hidden": False
-  },
+  "text": {"text": "Made-up send text.", "hidden": False},
   "deletionDate": "{deletion_date}",
   "password": SEND_PASSWORD,
   "disabled": False,
@@ -205,8 +199,9 @@ CASES = (
     "unlock",
     "Unlock with the master password; the session key is redacted.",
     "POST",
-    "/unlock", {"password": PASSWORD},
-    secret=_data_fields("raw")
+    "/unlock",
+    {"password": PASSWORD},
+    secret=_data_fields("raw"),
   ),
   Case("status-unlocked", "Status once unlocked.", "GET", "/status"),
   Case("folder-create", "Create a folder.", "POST", "/object/folder", {"name": "Recorded folder"}, keep=_data_id("folder_id")),
@@ -226,10 +221,7 @@ CASES = (
       "login": {
         "username": "someone@example.com",
         "password": "made-up-item-password",
-        "uris": [{
-          "match": None,
-          "uri": "https://example.com/"
-        }],
+        "uris": [{"match": None, "uri": "https://example.com/"}],
       },
     },
     keep=_data_id("item_id"),
@@ -259,10 +251,9 @@ CASES = (
     "item-create-note",
     "Create a secure note.",
     "POST",
-    "/object/item", {
-      **SECURE_NOTE, "name": "Recorded note"
-    },
-    keep=_data_id("note_id")
+    "/object/item",
+    {**SECURE_NOTE, "name": "Recorded note"},
+    keep=_data_id("note_id"),
   ),
   Case("item-get-by-search-ambiguous", "Get an item by a search term that matches two.", "GET", "/object/item/Recorded"),
   # Archive and restore.
@@ -298,11 +289,11 @@ CASES = (
   # Send. The key and access URL are a Send's secret, so every payload
   # holding them is redacted.
   Case(
-    "send-create-no-disabled", "Create a Send without the disabled member Vaultwarden requires.", "POST", "/object/send", {
-      key: value
-      for key, value in SEND.items()
-      if key != "disabled"
-    }
+    "send-create-no-disabled",
+    "Create a Send without the disabled member Vaultwarden requires.",
+    "POST",
+    "/object/send",
+    {key: value for key, value in SEND.items() if key != "disabled"},
   ),
   Case(
     "send-create",
@@ -322,13 +313,7 @@ CASES = (
     "Rename the Send and hide its text.",
     "PUT",
     "/object/send/{send_id}",
-    {
-      **SEND, "name": "Renamed send",
-      "text": {
-        "text": "Made-up send text.",
-        "hidden": True
-      }
-    },
+    {**SEND, "name": "Renamed send", "text": {"text": "Made-up send text.", "hidden": True}},
     # The edit hands back a new key, which send-create's secret never saw.
     secret=_data_fields("key", "accessUrl"),
   ),
@@ -367,8 +352,10 @@ CASES = (
   ),
   Case("org-collections-list-no-org", "List organization collections without naming one.", "GET", "/list/object/org-collections"),
   Case(
-    "org-collection-get", "Get the collection through the organization route.", "GET",
-    "/object/org-collection/{collection_id}?organizationId={org_id}"
+    "org-collection-get",
+    "Get the collection through the organization route.",
+    "GET",
+    "/object/org-collection/{collection_id}?organizationId={org_id}",
   ),
   Case(
     "org-collection-create",
@@ -379,28 +366,32 @@ CASES = (
     keep=_data_id("new_collection_id"),
   ),
   Case(
-    "org-collection-edit", "Rename the second collection.", "PUT",
-    "/object/org-collection/{new_collection_id}?organizationId={org_id}", {
-      **ORG_COLLECTION, "name": "Renamed collection"
-    }
+    "org-collection-edit",
+    "Rename the second collection.",
+    "PUT",
+    "/object/org-collection/{new_collection_id}?organizationId={org_id}",
+    {**ORG_COLLECTION, "name": "Renamed collection"},
   ),
   Case("org-members-list", "List the organization's members.", "GET", "/list/object/org-members?organizationId={org_id}"),
   Case(
-    "org-members-list-unknown-org", "List the members of an organization the account is not in.", "GET",
-    f"/list/object/org-members?organizationId={NEVER_EXISTED}"
+    "org-members-list-unknown-org",
+    "List the members of an organization the account is not in.",
+    "GET",
+    f"/list/object/org-members?organizationId={NEVER_EXISTED}",
   ),
   Case(
-    "org-member-confirm-unknown", "Confirm a member the organization does not have.", "POST",
-    f"/confirm/org-member/{NEVER_EXISTED}?organizationId={{org_id}}"
+    "org-member-confirm-unknown",
+    "Confirm a member the organization does not have.",
+    "POST",
+    f"/confirm/org-member/{NEVER_EXISTED}?organizationId={{org_id}}",
   ),
   Case(
     "item-create-shared",
     "Create a note to move into the organization.",
     "POST",
-    "/object/item", {
-      **SECURE_NOTE, "name": "Shared note"
-    },
-    keep=_data_id("shared_id")
+    "/object/item",
+    {**SECURE_NOTE, "name": "Shared note"},
+    keep=_data_id("shared_id"),
   ),
   Case("item-move", "Move the note into the organization's collection.", "POST", "/move/{shared_id}/{org_id}", ["{collection_id}"]),
   # bw serve's local vault can lag the move: once its response came back
@@ -408,16 +399,24 @@ CASES = (
   # outside any organization. The sync makes the edit deterministic.
   Case("sync-after-move", "Sync, so the local vault holds the moved note.", "POST", "/sync"),
   Case(
-    "item-collections-edit", "Put the moved note in both collections.", "PUT", "/object/item-collections/{shared_id}",
-    ["{collection_id}", "{new_collection_id}"]
+    "item-collections-edit",
+    "Put the moved note in both collections.",
+    "PUT",
+    "/object/item-collections/{shared_id}",
+    ["{collection_id}", "{new_collection_id}"],
   ),
   Case(
-    "item-collections-not-in-org", "Set collections on an item outside any organization.", "PUT",
-    "/object/item-collections/{item_id}", ["{collection_id}"]
+    "item-collections-not-in-org",
+    "Set collections on an item outside any organization.",
+    "PUT",
+    "/object/item-collections/{item_id}",
+    ["{collection_id}"],
   ),
   Case(
-    "org-collection-delete", "Delete the second collection.", "DELETE",
-    "/object/org-collection/{new_collection_id}?organizationId={org_id}"
+    "org-collection-delete",
+    "Delete the second collection.",
+    "DELETE",
+    "/object/org-collection/{new_collection_id}?organizationId={org_id}",
   ),
   # An attempt at a 5xx, kept as recorded whatever comes back. Not a case:
   # POST /object/item with "type": 99, which kills bw serve 2026.10.1
@@ -780,8 +779,17 @@ def record(port: int, keep_image: bool) -> list[str]:
     volume_made = True
 
     docker(
-      "run", "--rm", "--user", "root", "--volume", f"{certs}:/certs", "--entrypoint", "/bin/sh", image, "/recorder/certs.sh",
-      vaultwarden
+      "run",
+      "--rm",
+      "--user",
+      "root",
+      "--volume",
+      f"{certs}:/certs",
+      "--entrypoint",
+      "/bin/sh",
+      image,
+      "/recorder/certs.sh",
+      vaultwarden,
     )
 
     shared = ["run", "--detach", "--network", network, "--volume", f"{certs}:/certs:ro"]
@@ -840,16 +848,15 @@ def record(port: int, keep_image: bool) -> list[str]:
         request["content_type"] = "multipart/form-data"
         request["body"] = {"file": {"filename": case.file[0], "content": case.file[1]}}
 
-      records.append({
-        "case": case.name,
-        "description": case.description,
-        "recorded": recorded,
-        "request": request,
-        "response": {
-          "status": status,
-          "body": body
-        },
-      })
+      records.append(
+        {
+          "case": case.name,
+          "description": case.description,
+          "recorded": recorded,
+          "request": request,
+          "response": {"status": status, "body": body},
+        }
+      )
 
     # Redact everything before writing anything, so a failure leaves no
     # partial set behind.

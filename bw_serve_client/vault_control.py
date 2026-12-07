@@ -70,9 +70,7 @@ class VaultControl(Resource):
     password = _masked(password)
 
     result = self._request(
-      "POST", "/unlock", body=(UnlockPostRequestSchema, {
-        "password": password
-      }), response_type=LockUnlockDataSchema
+      "POST", "/unlock", body=(UnlockPostRequestSchema, {"password": password}), response_type=LockUnlockDataSchema
     )
 
     if not isinstance(result, LockUnlockDataSchema):

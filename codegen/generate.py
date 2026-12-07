@@ -145,10 +145,10 @@ def parameters(spec: Dict[str, Any], path: str, operation: Dict[str, Any]) -> Li
   for parameter in [*spec["paths"][path].get("parameters", []), *operation.get("parameters", [])]:
     ref = parameter.get("$ref")
     if isinstance(ref, str):
-      if not ref.startswith(PARAMETER_REF) or ref[len(PARAMETER_REF):] not in shared:
+      if not ref.startswith(PARAMETER_REF) or ref[len(PARAMETER_REF) :] not in shared:
         raise GenerateError(f"{path}: parameter reference {ref} does not resolve")
 
-      parameter = shared[ref[len(PARAMETER_REF):]]
+      parameter = shared[ref[len(PARAMETER_REF) :]]
 
     if not isinstance(parameter.get("name"), str) or not isinstance(parameter.get("in"), str):
       raise GenerateError(f"{path}: a parameter has no name or location")
@@ -207,9 +207,16 @@ def check_model_names(spec: Dict[str, Any]) -> None:
     output = Path(scratch) / "probe.py"
     result = subprocess.run(  # noqa: S603 - fixed arguments. # nosec B603
       [
-        sys.executable, "-m", "datamodel_code_generator", "--input",
-        str(source_spec), "--output",
-        str(output), "--openapi-scopes", "paths", "parameters"
+        sys.executable,
+        "-m",
+        "datamodel_code_generator",
+        "--input",
+        str(source_spec),
+        "--output",
+        str(output),
+        "--openapi-scopes",
+        "paths",
+        "parameters",
       ],
       cwd=ROOT,
       capture_output=True,
@@ -266,10 +273,7 @@ def parameter_schemas(spec: Dict[str, Any]) -> Dict[str, Dict[str, Any]]:
       built[name] = {
         "type": "object",
         "title": name,
-        "properties": {
-          parameter["name"]: parameter["schema"]
-          for parameter in found
-        },
+        "properties": {parameter["name"]: parameter["schema"] for parameter in found},
         "required": [parameter["name"] for parameter in found if parameter.get("required")],
       }
 
@@ -289,8 +293,10 @@ def skipped_parameters(spec: Dict[str, Any]) -> List[str]:
       in a modelled location.
   """
   return [
-    f"{method.upper()} {path}: {parameter['in']} parameter {parameter['name']}" for method, path, operation in operations(spec)
-    for parameter in parameters(spec, path, operation) if parameter["in"] not in LOCATION_SUFFIXES
+    f"{method.upper()} {path}: {parameter['in']} parameter {parameter['name']}"
+    for method, path, operation in operations(spec)
+    for parameter in parameters(spec, path, operation)
+    if parameter["in"] not in LOCATION_SUFFIXES
   ]
 
 
@@ -319,7 +325,7 @@ def _object_titles(node: Any, schemas: Dict[str, Any], seen: Set[str], untitled:
   elif isinstance(node, dict):
     ref = node.get("$ref")
     if isinstance(ref, str) and ref.startswith(SCHEMA_REF):
-      name = ref[len(SCHEMA_REF):]
+      name = ref[len(SCHEMA_REF) :]
       if name not in seen:
         seen.add(name)
         titles |= _object_titles(schemas[name], schemas, seen, untitled)
@@ -478,8 +484,13 @@ def render_routes(spec: Dict[str, Any]) -> str:
     )
 
   return (
-    header("Every route in the Bitwarden Vault Management API spec.") + "\n\n" + snippet("route-types.txt").strip("\n")
-    + "\n\n\nROUTES: Tuple[Route, ...] = (\n" + "".join(entries) + ")\n\n" + all_line(ROUTE_EXPORTS)
+    header("Every route in the Bitwarden Vault Management API spec.")
+    + "\n\n"
+    + snippet("route-types.txt").strip("\n")
+    + "\n\n\nROUTES: Tuple[Route, ...] = (\n"
+    + "".join(entries)
+    + ")\n\n"
+    + all_line(ROUTE_EXPORTS)
   )
 
 
@@ -501,9 +512,12 @@ def render_init(models: List[str]) -> str:
     raise GenerateError(f"model name(s) clash with the route list: {', '.join(clash)}")
 
   return (
-    header("Generated models and route list for the Bitwarden Vault Management API.") + "\n"
+    header("Generated models and route list for the Bitwarden Vault Management API.")
+    + "\n"
     + "".join(f"from .models import {name}\n" for name in models)
-    + "".join(f"from .routes import {name}\n" for name in ROUTE_EXPORTS) + "\n" + all_line(models + ROUTE_EXPORTS)
+    + "".join(f"from .routes import {name}\n" for name in ROUTE_EXPORTS)
+    + "\n"
+    + all_line(models + ROUTE_EXPORTS)
   )
 
 

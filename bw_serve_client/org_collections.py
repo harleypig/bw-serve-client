@@ -98,13 +98,14 @@ class OrgCollections(Resource):
         The body's model and fields, for ``Resource._request``.
     """
     return (
-      CollectionSchema, {
+      CollectionSchema,
+      {
         "organizationId": organization_id,
         "name": name,
         "externalId": external_id,
         "groups": groups,
         "users": users,
-      }
+      },
     )
 
   # ---------------------------------------------------------------------------
@@ -133,9 +134,7 @@ class OrgCollections(Resource):
     return self._request(
       "POST",
       "/object/org-collection",
-      query=(ObjectOrgCollectionPostQueryParameters, {
-        "organizationId": organization_id
-      }),
+      query=(ObjectOrgCollectionPostQueryParameters, {"organizationId": organization_id}),
       body=self._collection_body(organization_id, name, external_id, groups, users),
       response_type=OrgCollectionSchema,
     )
@@ -168,12 +167,8 @@ class OrgCollections(Resource):
     return self._request(
       "PUT",
       "/object/org-collection/{id}",
-      path_params=(ObjectOrgCollectionIdPutPathParameters, {
-        "id": collection_id
-      }),
-      query=(ObjectOrgCollectionIdPutQueryParameters, {
-        "organizationId": organization_id
-      }),
+      path_params=(ObjectOrgCollectionIdPutPathParameters, {"id": collection_id}),
+      query=(ObjectOrgCollectionIdPutQueryParameters, {"organizationId": organization_id}),
       body=self._collection_body(organization_id, name, external_id, groups, users),
       response_type=OrgCollectionSchema,
     )
@@ -193,12 +188,8 @@ class OrgCollections(Resource):
     return self._request(
       "GET",
       "/object/org-collection/{id}",
-      path_params=(ObjectOrgCollectionIdGetPathParameters, {
-        "id": collection_id
-      }),
-      query=(ObjectOrgCollectionIdGetQueryParameters, {
-        "organizationId": organization_id
-      }),
+      path_params=(ObjectOrgCollectionIdGetPathParameters, {"id": collection_id}),
+      query=(ObjectOrgCollectionIdGetQueryParameters, {"organizationId": organization_id}),
       response_type=OrgCollectionSchema,
     )
 
@@ -219,12 +210,8 @@ class OrgCollections(Resource):
     return self._request(
       "DELETE",
       "/object/org-collection/{id}",
-      path_params=(ObjectOrgCollectionIdDeletePathParameters, {
-        "id": collection_id
-      }),
-      query=(ObjectOrgCollectionIdDeleteQueryParameters, {
-        "organizationId": organization_id
-      }),
+      path_params=(ObjectOrgCollectionIdDeletePathParameters, {"id": collection_id}),
+      query=(ObjectOrgCollectionIdDeleteQueryParameters, {"organizationId": organization_id}),
     )
 
   # ---------------------------------------------------------------------------
@@ -245,16 +232,15 @@ class OrgCollections(Resource):
     return self._request(
       "GET",
       "/object/collection/{id}",
-      path_params=(ObjectCollectionIdGetPathParameters, {
-        "id": collection_id
-      }),
+      path_params=(ObjectCollectionIdGetPathParameters, {"id": collection_id}),
       response_type=CollectionResponseSchema,
     )
 
   # ---------------------------------------------------------------------------
   @route("POST", "/move/{itemid}/{organizationId}")
-  def move(self: OrgCollections, item_id: ItemId, organization_id: OrganizationId,
-           collection_ids: Sequence[CollectionId]) -> Union[ItemSchema, Any]:
+  def move(
+    self: OrgCollections, item_id: ItemId, organization_id: OrganizationId, collection_ids: Sequence[CollectionId]
+  ) -> Union[ItemSchema, Any]:
     """Move an item to a Collection.
 
     This endpoint only works for items that do not yet belong to an
@@ -279,18 +265,16 @@ class OrgCollections(Resource):
     return self._request(
       "POST",
       "/move/{itemid}/{organizationId}",
-      path_params=(MoveItemidOrganizationIdPostPathParameters, {
-        "itemid": item_id,
-        "organizationId": organization_id
-      }),
+      path_params=(MoveItemidOrganizationIdPostPathParameters, {"itemid": item_id, "organizationId": organization_id}),
       body=(MoveItemRequestSchema, collection_ids),
       response_type=ItemSchema,
     )
 
   # ---------------------------------------------------------------------------
   @route("PUT", "/object/item-collections/{id}")
-  def modify_item_collections(self: OrgCollections, item_id: ItemId,
-                              collection_ids: Sequence[CollectionId]) -> Union[ItemSchema, Any]:
+  def modify_item_collections(
+    self: OrgCollections, item_id: ItemId, collection_ids: Sequence[CollectionId]
+  ) -> Union[ItemSchema, Any]:
     """Replace the Collections an item belongs to.
 
     A full replace: the item ends up in exactly the collections given, so
@@ -312,9 +296,7 @@ class OrgCollections(Resource):
     return self._request(
       "PUT",
       "/object/item-collections/{id}",
-      path_params=(ObjectItemCollectionsIdPutPathParameters, {
-        "id": item_id
-      }),
+      path_params=(ObjectItemCollectionsIdPutPathParameters, {"id": item_id}),
       body=(ObjectItemCollectionsIdPutRequest, collection_ids),
       response_type=ItemSchema,
     )
@@ -343,9 +325,9 @@ class OrgCollections(Resource):
 
   # ---------------------------------------------------------------------------
   @route("GET", "/list/object/org-collections")
-  def list(self: OrgCollections,
-           organization_id: OrganizationId,
-           search: Optional[str] = None) -> Union[list[CollectionResponseSchema], Any]:
+  def list(
+    self: OrgCollections, organization_id: OrganizationId, search: Optional[str] = None
+  ) -> Union[list[CollectionResponseSchema], Any]:
     """List Collections from a specified Organization.
 
     Collections you do not have access to will not be listed.
@@ -365,9 +347,6 @@ class OrgCollections(Resource):
     return self._request(
       "GET",
       "/list/object/org-collections",
-      query=(ListObjectOrgCollectionsGetQueryParameters, {
-        "organizationId": organization_id,
-        "search": search or None
-      }),
+      query=(ListObjectOrgCollectionsGetQueryParameters, {"organizationId": organization_id, "search": search or None}),
       response_type=list[CollectionResponseSchema],
     )

@@ -22,10 +22,11 @@ class TestCommandLineInterface:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'), '--help'
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        '--help',
       ],
       capture_output=True,
-      text=True
+      text=True,
     )
 
     assert result.returncode == 0
@@ -36,10 +37,12 @@ class TestCommandLineInterface:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'), 'analyze', '--help'
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'analyze',
+        '--help',
       ],
       capture_output=True,
-      text=True
+      text=True,
     )
 
     assert result.returncode == 0
@@ -50,10 +53,12 @@ class TestCommandLineInterface:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'), 'extract', '--help'
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'extract',
+        '--help',
       ],
       capture_output=True,
-      text=True
+      text=True,
     )
 
     assert result.returncode == 0

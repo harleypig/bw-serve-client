@@ -235,11 +235,9 @@ def next_patch(repo: Path) -> List[str]:
   Returns:
       List[str]: ``[current, next]``.
   """
-  listed = subprocess.run([sys.executable, "-m", "bumpversion", "--dry-run", "--list", "patch"],
-                          cwd=repo,
-                          capture_output=True,
-                          text=True,
-                          check=True).stdout
+  listed = subprocess.run(
+    [sys.executable, "-m", "bumpversion", "--dry-run", "--list", "patch"], cwd=repo, capture_output=True, text=True, check=True
+  ).stdout
   values = dict(line.split("=", 1) for line in listed.splitlines() if "=" in line)
   return [values["current_version"], values["new_version"]]
 
@@ -255,7 +253,10 @@ class TestPrepare:
 
     assert git(repo, "status", "--porcelain") == ""
     assert sorted(git(repo, "show", "--name-only", "--format=", "HEAD").splitlines()) == [
-      ".bumpversion.cfg", "CHANGELOG.md", "bw_serve_client/__init__.py", "pyproject.toml"
+      ".bumpversion.cfg",
+      "CHANGELOG.md",
+      "bw_serve_client/__init__.py",
+      "pyproject.toml",
     ]
     assert git(repo, "tag", "--points-at", "HEAD") == f"v{new}"
     assert f"## [{new}] - 2026-11-03" in (repo / "CHANGELOG.md").read_text(encoding="utf-8")

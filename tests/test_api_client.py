@@ -105,8 +105,13 @@ class TestApiClient:
 
   @pytest.mark.parametrize(
     ("domain", "base_url"),
-    [("::1", "http://[::1]:8087"), ("fe80::1%eth0", "http://[fe80::1%eth0]:8087"), ("[::1]", "http://[::1]:8087"),
-     ("127.0.0.1", "http://127.0.0.1:8087"), ("vault.example", "http://vault.example:8087")],
+    [
+      ("::1", "http://[::1]:8087"),
+      ("fe80::1%eth0", "http://[fe80::1%eth0]:8087"),
+      ("[::1]", "http://[::1]:8087"),
+      ("127.0.0.1", "http://127.0.0.1:8087"),
+      ("vault.example", "http://vault.example:8087"),
+    ],
   )
   def test_init_brackets_bare_ipv6_domain(self: "TestApiClient", domain: str, base_url: str) -> None:
     """A bare IPv6 domain is bracketed.
@@ -573,8 +578,14 @@ class TestApiClient:
 
   @pytest.mark.parametrize(
     ("status", "error"),
-    [(400, ValidationError), (401, UserError), (403, ValidationError), (404, ValidationError), (500, ExternalServiceError),
-     (418, ValidationError)],
+    [
+      (400, ValidationError),
+      (401, UserError),
+      (403, ValidationError),
+      (404, ValidationError),
+      (500, ExternalServiceError),
+      (418, ValidationError),
+    ],
   )
   def test_make_request_error_status(self: "TestApiClient", status: int, error: type, make_client: MakeClient) -> None:
     """A server error status raises its domain error, keeping the status."""
@@ -655,14 +666,14 @@ class TestApiClient:
         "name": "Test User",
         "settings": {
           "theme": "dark",
-          "notifications": True
+          "notifications": True,
         },
-        "tags": ["admin", "user"]
+        "tags": ["admin", "user"],
       },
       "metadata": {
         "created_at": "2023-01-01T00:00:00Z",
-        "version": 1
-      }
+        "version": 1,
+      },
     }
 
     result = client.post("/users", data=complex_data)  # act
@@ -678,25 +689,15 @@ class TestApiClient:
         {
           "id": 1,
           "name": "Item 1",
-          "attributes": {
-            "color": "red",
-            "size": "large"
-          },
+          "attributes": {"color": "red", "size": "large"},
         },
         {
           "id": 2,
           "name": "Item 2",
-          "attributes": {
-            "color": "blue",
-            "size": "small"
-          },
+          "attributes": {"color": "blue", "size": "small"},
         },
       ],
-      "pagination": {
-        "page": 1,
-        "total": 2,
-        "per_page": 10
-      }
+      "pagination": {"page": 1, "total": 2, "per_page": 10},
     }
     client = make_client(json_body=complex_response)
 
@@ -957,9 +958,15 @@ class TestApiClientConnection:
     assert request.headers["Host"] == "vault:9000"
     assert result == {"ok": True}
 
-  @pytest.mark.parametrize(("key", "value"), [("domain", "localhost"), ("base_url", "unix:///run/bw.sock"),
-                                              ("transport", httpx.MockTransport(lambda request: httpx.Response(200)))],
-                           ids=["default", "socket", "caller"])
+  @pytest.mark.parametrize(
+    ("key", "value"),
+    [
+      ("domain", "localhost"),
+      ("base_url", "unix:///run/bw.sock"),
+      ("transport", httpx.MockTransport(lambda request: httpx.Response(200))),  # noqa: ARG005 - MockTransport passes it.
+    ],
+    ids=["default", "socket", "caller"],
+  )
   def test_session_ignores_environment_and_redirects(self: "TestApiClientConnection", key: str, value: Any) -> None:
     """The session trusts no environment settings and follows no redirect.
 
@@ -1002,9 +1009,16 @@ class TestApiClientConnection:
     assert proxy.received == []
     assert target.received == ["/status"]
 
-  @pytest.mark.parametrize(("key", "value"), [("domain", "vault.example"), ("domain", "192.168.1.5"), ("domain", "fe80::1%eth0"),
-                                              ("base_url", "http://vault.example:9000/api")],
-                           ids=["hostname", "ipv4", "link-local", "base_url"])
+  @pytest.mark.parametrize(
+    ("key", "value"),
+    [
+      ("domain", "vault.example"),
+      ("domain", "192.168.1.5"),
+      ("domain", "fe80::1%eth0"),
+      ("base_url", "http://vault.example:9000/api"),
+    ],
+    ids=["hostname", "ipv4", "link-local", "base_url"],
+  )
   def test_plain_http_to_other_host_warns(
     self: "TestApiClientConnection", key: str, value: Any, caplog: pytest.LogCaptureFixture
   ) -> None:
@@ -1020,14 +1034,20 @@ class TestApiClientConnection:
     assert record.levelno == logging.WARNING
     assert record.getMessage().startswith(f"{client.base_url} is plain HTTP to another machine")
 
-  @pytest.mark.parametrize(("key", "value"), [("domain", "localhost"), ("domain", "LocalHost"), ("domain", "127.0.0.2"),
-                                              ("domain", "::1"), ("base_url", "http://[::1]:8087"),
-                                              ("base_url", "https://vault.example:8087"), ("base_url", "unix:///run/bw.sock"),
-                                              ("base_url", "http://vault\x00.example")],
-                           ids=[
-                             "default", "localhost-any-case", "ipv4-loopback", "ipv6-loopback", "base_url-loopback", "https",
-                             "socket", "unparseable"
-                           ])
+  @pytest.mark.parametrize(
+    ("key", "value"),
+    [
+      ("domain", "localhost"),
+      ("domain", "LocalHost"),
+      ("domain", "127.0.0.2"),
+      ("domain", "::1"),
+      ("base_url", "http://[::1]:8087"),
+      ("base_url", "https://vault.example:8087"),
+      ("base_url", "unix:///run/bw.sock"),
+      ("base_url", "http://vault\x00.example"),
+    ],
+    ids=["default", "localhost-any-case", "ipv4-loopback", "ipv6-loopback", "base_url-loopback", "https", "socket", "unparseable"],
+  )
   def test_local_or_encrypted_target_does_not_warn(
     self: "TestApiClientConnection", key: str, value: Any, caplog: pytest.LogCaptureFixture
   ) -> None:
@@ -1178,7 +1198,7 @@ class TestApiClientErrorHandling:
 # Helpers
 
 
-def _ok(request: httpx.Request) -> httpx.Response:  # noqa: U100 - MockTransport passes it; no use for it here.
+def _ok(request: httpx.Request) -> httpx.Response:  # noqa: ARG001 - MockTransport passes it; no use for it here.
   """Answer any request with an empty JSON object.
 
   Returns:
@@ -1187,7 +1207,7 @@ def _ok(request: httpx.Request) -> httpx.Response:  # noqa: U100 - MockTransport
   return httpx.Response(200, json={})
 
 
-def _undecodable(request: httpx.Request) -> httpx.Response:  # noqa: U100 - MockTransport passes it; no use for it here.
+def _undecodable(request: httpx.Request) -> httpx.Response:  # noqa: ARG001 - MockTransport passes it; no use for it here.
   """Answer any request with a 500 whose JSON body is not valid UTF-8.
 
   Returns:
@@ -1208,7 +1228,7 @@ def _refuse(request: httpx.Request) -> httpx.Response:
   raise httpx.ConnectError("Connection failed", request=request)
 
 
-def _redirect(request: httpx.Request) -> httpx.Response:  # noqa: U100 - MockTransport passes it; no use for it here.
+def _redirect(request: httpx.Request) -> httpx.Response:  # noqa: ARG001 - MockTransport passes it; no use for it here.
   """Answer any request with a redirect to another host.
 
   Returns:
@@ -1248,7 +1268,6 @@ def _http_server() -> Iterator[_Server]:
   served = _Server("")
 
   class Handler(_EchoHostHandler):
-
     def do_GET(self: "Handler") -> None:  # noqa: N802 - BaseHTTPRequestHandler's dispatch name.
       """Record the request target, then echo."""
       served.received.append(self.path)

@@ -226,32 +226,15 @@ PRIVATE_KEY = "made-up-ssh-private-key-9Tq4"
 #: reads for it (clients libs/common/src/models/export/cipher.export.ts).
 NEWER_TYPES = [
   pytest.param(
-    5, "sshKey", {
-      "privateKey": PRIVATE_KEY,
-      "publicKey": "ssh-ed25519 AAAA",
-      "keyFingerprint": "SHA256:x"
-    }, id="ssh-key"
+    5, "sshKey", {"privateKey": PRIVATE_KEY, "publicKey": "ssh-ed25519 AAAA", "keyFingerprint": "SHA256:x"}, id="ssh-key"
   ),
   pytest.param(
-    6, "bankAccount", {
-      "bankName": "Bank",
-      "accountNumber": "12345678",
-      "pin": "1234",
-      "iban": "GB00"
-    }, id="bank-account"
+    6, "bankAccount", {"bankName": "Bank", "accountNumber": "12345678", "pin": "1234", "iban": "GB00"}, id="bank-account"
   ),
   pytest.param(
-    7, "driversLicense", {
-      "firstName": "Jo",
-      "licenseNumber": "D123",
-      "expirationDate": "2030-01-01"
-    }, id="drivers-license"
+    7, "driversLicense", {"firstName": "Jo", "licenseNumber": "D123", "expirationDate": "2030-01-01"}, id="drivers-license"
   ),
-  pytest.param(8, "passport", {
-    "surname": "Doe",
-    "passportNumber": "X123",
-    "issueDate": "2020-01-01"
-  }, id="passport"),
+  pytest.param(8, "passport", {"surname": "Doe", "passportNumber": "X123", "issueDate": "2020-01-01"}, id="passport"),
 ]
 
 

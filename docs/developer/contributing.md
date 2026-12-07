@@ -52,7 +52,7 @@ What a change owes depends on what it touches:
   pull request, and adds a line to [`CHANGELOG.md`][changelog] under
   `## [Unreleased]`.
 
-Code style is yapf with 2-space indents, 132-column code lines and comments
+Code style is ruff with 2-space indents, 132-column code lines and comments
 wrapped at 78; the details are in [`.claude/CONVENTIONS.md`][conventions].
 Markdown is GitHub-flavoured, wrapped at 78 columns, with reference-style
 links.

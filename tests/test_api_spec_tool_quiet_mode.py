@@ -23,15 +23,8 @@ class TestQuietModeFunctionality:
     self.tool = APISpecTool()
     self.sample_swagger_data: Dict[str, Any] = {
       "openapi": "3.0.0",
-      "info": {
-        "title": "Test API",
-        "description": "A test API",
-        "version": "1.0.0"
-      },
-      "servers": [{
-        "url": "https://api.example.com",
-        "description": "Test server"
-      }],
+      "info": {"title": "Test API", "description": "A test API", "version": "1.0.0"},
+      "servers": [{"url": "https://api.example.com", "description": "Test server"}],
       "paths": {
         "/users": {
           "get": {
@@ -43,15 +36,15 @@ class TestQuietModeFunctionality:
                 "content": {
                   "application/json": {
                     "schema": {
-                      "type": "array"
-                    }
-                  }
-                }
-              }
-            }
+                      "type": "array",
+                    },
+                  },
+                },
+              },
+            },
           }
         }
-      }
+      },
     }
 
   def test_analyze_command_quiet_mode(self: "TestQuietModeFunctionality") -> None:
@@ -61,13 +54,17 @@ class TestQuietModeFunctionality:
       temp_file = f.name
 
     try:
-      result = subprocess.run([  # act
-        sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
-        'analyze', '-q', temp_file
-      ],
-                              capture_output=True,
-                              text=True)
+      result = subprocess.run(
+        [  # act
+          sys.executable,
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'analyze',
+          '-q',
+          temp_file,
+        ],
+        capture_output=True,
+        text=True,
+      )
 
       # Should exit with success code
       assert result.returncode == 0
@@ -91,13 +88,16 @@ class TestQuietModeFunctionality:
       temp_file = f.name
 
     try:
-      result = subprocess.run([  # act
-        sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
-        'analyze', temp_file
-      ],
-                              capture_output=True,
-                              text=True)
+      result = subprocess.run(
+        [  # act
+          sys.executable,
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'analyze',
+          temp_file,
+        ],
+        capture_output=True,
+        text=True,
+      )
 
       # Should exit with success code
       assert result.returncode == 0
@@ -120,13 +120,19 @@ class TestQuietModeFunctionality:
       output_path = output_file.name
 
     try:
-      result = subprocess.run([  # act
-        sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
-        'extract', '-q', temp_file, '-o', output_path
-      ],
-                              capture_output=True,
-                              text=True)
+      result = subprocess.run(
+        [  # act
+          sys.executable,
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'extract',
+          '-q',
+          temp_file,
+          '-o',
+          output_path,
+        ],
+        capture_output=True,
+        text=True,
+      )
 
       # Should exit with success code
       assert result.returncode == 0
@@ -152,13 +158,18 @@ class TestQuietModeFunctionality:
       output_path = output_file.name
 
     try:
-      result = subprocess.run([  # act
-        sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
-        'extract', temp_file, '-o', output_path
-      ],
-                              capture_output=True,
-                              text=True)
+      result = subprocess.run(
+        [  # act
+          sys.executable,
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'extract',
+          temp_file,
+          '-o',
+          output_path,
+        ],
+        capture_output=True,
+        text=True,
+      )
 
       # Should exit with success code
       assert result.returncode == 0
@@ -184,13 +195,16 @@ class TestExitCodes:
       temp_file = f.name
 
     try:
-      result = subprocess.run([  # act
-        sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
-        'analyze', temp_file
-      ],
-                              capture_output=True,
-                              text=True)
+      result = subprocess.run(
+        [  # act
+          sys.executable,
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'analyze',
+          temp_file,
+        ],
+        capture_output=True,
+        text=True,
+      )
 
       assert result.returncode == 0
 
@@ -199,25 +213,32 @@ class TestExitCodes:
 
   def test_general_error_exit_code_file_not_found(self: "TestExitCodes") -> None:
     """Test that file not found errors return exit code 1."""
-    result = subprocess.run([  # act
-      sys.executable,
-      os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
-      'analyze', 'nonexistent.json'
-    ],
-                            capture_output=True,
-                            text=True)
+    result = subprocess.run(
+      [  # act
+        sys.executable,
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'analyze',
+        'nonexistent.json',
+      ],
+      capture_output=True,
+      text=True,
+    )
 
     assert result.returncode == 1
 
   def test_general_error_exit_code_quiet_mode(self: "TestExitCodes") -> None:
     """Test that file not found errors return exit code 1 in quiet mode."""
-    result = subprocess.run([  # act
-      sys.executable,
-      os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
-      'analyze', '-q', 'nonexistent.json'
-    ],
-                            capture_output=True,
-                            text=True)
+    result = subprocess.run(
+      [  # act
+        sys.executable,
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'analyze',
+        '-q',
+        'nonexistent.json',
+      ],
+      capture_output=True,
+      text=True,
+    )
 
     assert result.returncode == 1
     # In quiet mode, should not print error message
@@ -231,13 +252,16 @@ class TestExitCodes:
       temp_file = f.name
 
     try:
-      result = subprocess.run([  # act
-        sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
-        'analyze', temp_file
-      ],
-                              capture_output=True,
-                              text=True)
+      result = subprocess.run(
+        [  # act
+          sys.executable,
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'analyze',
+          temp_file,
+        ],
+        capture_output=True,
+        text=True,
+      )
 
       assert result.returncode == 2
 
@@ -251,13 +275,17 @@ class TestExitCodes:
       temp_file = f.name
 
     try:
-      result = subprocess.run([  # act
-        sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
-        'analyze', '-q', temp_file
-      ],
-                              capture_output=True,
-                              text=True)
+      result = subprocess.run(
+        [  # act
+          sys.executable,
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'analyze',
+          '-q',
+          temp_file,
+        ],
+        capture_output=True,
+        text=True,
+      )
 
       assert result.returncode == 2
       # In quiet mode, should not print error message
@@ -274,13 +302,16 @@ class TestExitCodes:
       temp_file = f.name
 
     try:
-      result = subprocess.run([  # act
-        sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
-        'analyze', temp_file
-      ],
-                              capture_output=True,
-                              text=True)
+      result = subprocess.run(
+        [  # act
+          sys.executable,
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'analyze',
+          temp_file,
+        ],
+        capture_output=True,
+        text=True,
+      )
 
       assert result.returncode == 3
 
@@ -291,10 +322,11 @@ class TestExitCodes:
     """Test that no command provided returns exit code 1."""
     result = subprocess.run(
       [  # act
-        sys.executable, os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py')
+        sys.executable,
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
       ],
       capture_output=True,
-      text=True
+      text=True,
     )
 
     assert result.returncode == 1
@@ -304,10 +336,11 @@ class TestExitCodes:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'), 'invalid_command'
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'invalid_command',
       ],
       capture_output=True,
-      text=True
+      text=True,
     )
 
     assert result.returncode == 2
@@ -317,10 +350,11 @@ class TestExitCodes:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'), '--help'
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        '--help',
       ],
       capture_output=True,
-      text=True
+      text=True,
     )
 
     assert result.returncode == 0
@@ -330,10 +364,12 @@ class TestExitCodes:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'), 'analyze', '--help'
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'analyze',
+        '--help',
       ],
       capture_output=True,
-      text=True
+      text=True,
     )
 
     assert result.returncode == 0
@@ -344,13 +380,17 @@ class TestQuietModeErrorHandling:
 
   def test_quiet_mode_suppresses_all_error_messages(self: "TestQuietModeErrorHandling") -> None:
     """Test that quiet mode suppresses all error messages."""
-    result = subprocess.run([  # act
-      sys.executable,
-      os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
-      'analyze', '-q', 'nonexistent.json'
-    ],
-                            capture_output=True,
-                            text=True)
+    result = subprocess.run(
+      [  # act
+        sys.executable,
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'analyze',
+        '-q',
+        'nonexistent.json',
+      ],
+      capture_output=True,
+      text=True,
+    )
 
     assert result.returncode == 1
     assert result.stdout == ""
@@ -363,13 +403,17 @@ class TestQuietModeErrorHandling:
       temp_file = f.name
 
     try:
-      result = subprocess.run([  # act
-        sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
-        'analyze', '-q', temp_file
-      ],
-                              capture_output=True,
-                              text=True)
+      result = subprocess.run(
+        [  # act
+          sys.executable,
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'analyze',
+          '-q',
+          temp_file,
+        ],
+        capture_output=True,
+        text=True,
+      )
 
       assert result.returncode == 2
       assert result.stdout == ""
@@ -380,13 +424,16 @@ class TestQuietModeErrorHandling:
 
   def test_verbose_mode_shows_error_messages(self: "TestQuietModeErrorHandling") -> None:
     """Test that verbose mode shows error messages."""
-    result = subprocess.run([  # act
-      sys.executable,
-      os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
-      'analyze', 'nonexistent.json'
-    ],
-                            capture_output=True,
-                            text=True)
+    result = subprocess.run(
+      [  # act
+        sys.executable,
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'analyze',
+        'nonexistent.json',
+      ],
+      capture_output=True,
+      text=True,
+    )
 
     assert result.returncode == 1
     assert "Error: File not found:" in result.stderr
@@ -395,21 +442,8 @@ class TestQuietModeErrorHandling:
     """Test that quiet mode still creates output files when successful."""
     sample_data = {
       "openapi": "3.0.0",
-      "info": {
-        "title": "Test API",
-        "version": "1.0.0"
-      },
-      "paths": {
-        "/test": {
-          "get": {
-            "responses": {
-              "200": {
-                "description": "Success"
-              }
-            }
-          }
-        }
-      }
+      "info": {"title": "Test API", "version": "1.0.0"},
+      "paths": {"/test": {"get": {"responses": {"200": {"description": "Success"}}}}},
     }
 
     with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
@@ -420,13 +454,19 @@ class TestQuietModeErrorHandling:
       output_path = output_file.name
 
     try:
-      result = subprocess.run([  # act
-        sys.executable,
-        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
-        'extract', '-q', temp_file, '-o', output_path
-      ],
-                              capture_output=True,
-                              text=True)
+      result = subprocess.run(
+        [  # act
+          sys.executable,
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'extract',
+          '-q',
+          temp_file,
+          '-o',
+          output_path,
+        ],
+        capture_output=True,
+        text=True,
+      )
 
       assert result.returncode == 0
       assert os.path.exists(output_path)

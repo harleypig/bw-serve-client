@@ -81,12 +81,14 @@ poetry run pre-commit run --config .pre-commit-config-fix.yaml --files <files>
 poetry run pre-commit run --files <files>
 ```
 
-pyright is the only type checker. Run it, and flake8 and bandit, through
-pre-commit: the hooks pin their versions and run pyright on Python 3.12,
-while a bare `poetry run pyright` on Python 3.14 cannot parse that
-version's standard library. The formatter is yapf (2-space indent,
-132-column code lines), not black; the settings are in `pyproject.toml` and
-the reasons in [`.claude/CONVENTIONS.md`][conventions].
+pyright is the only type checker. Run it, and ruff, flake8 and bandit,
+through pre-commit: the hooks pin their versions and run pyright on Python
+3.12, while a bare `poetry run pyright` on Python 3.14 cannot parse that
+version's standard library. ruff formats (2-space indent, 132-column code
+lines) and is the main linter; flake8 runs only the few plugins ruff has
+no equivalent for. `poetry run ruff check` and `poetry run ruff format` use
+the same pinned version as the hooks. The settings are in `pyproject.toml`
+and the reasons in [`.claude/CONVENTIONS.md`][conventions].
 
 ## Regenerate the generated code
 

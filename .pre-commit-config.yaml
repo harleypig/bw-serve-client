@@ -75,20 +75,17 @@ repos:
         pass_filenames: false
         always_run: true
 
-  # 4. Python import organization checks
-  - repo: https://github.com/pycqa/isort
-    rev: 7.0.0
+  # 4-5. Python import sorting, linting and formatting checks: ruff reports
+  # unsorted imports and lint findings, and the formatter's diff.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
     hooks:
-      - id: isort
-        description: Check Python import sorting with isort
-        args: ['--check-only', '--diff']
-
-  # 5. Python code formatting checks
-  - repo: https://github.com/google/yapf
-    rev: v0.43.0
-    hooks:
-      - id: yapf
-        description: Check Python code formatting with yapf
+      - id: ruff-check
+        description: Check imports and lint Python code with ruff
+        types_or: [python, pyi]
+      - id: ruff-format
+        description: Check Python code formatting with ruff
+        types_or: [python, pyi]
         args: ['--diff']
 
   # 6. Python docstring formatting checks
@@ -104,44 +101,18 @@ repos:
           - tomli
 
   # 7. Python linting (after formatting checks)
-  # flake8-return uses ast.NameConstant, which Python 3.14 removed, so the
-  # hook runs on 3.12 until the plugin set is re-evaluated.
   - repo: https://github.com/pycqa/flake8
     rev: 7.3.0
     hooks:
       - id: flake8
         description: Lint Python code with flake8
-        language_version: python3.12
         additional_dependencies:
-          - dlint
           - flake8-aaa
-          - flake8-annotations
-          - flake8-annotations-complexity
-          - flake8-assertive
-          - flake8-bugbear
           - flake8-clean-block
-          - flake8-comprehensions
-          - flake8-docstrings
           - flake8-docstrings-complete
-          - flake8-isort
-          - flake8-logging
-          - flake8-picky-parentheses
-          - flake8-pydocstyle
           - flake8-pyprojecttoml
-          - flake8-pytest-style
-          - flake8-raise
-          - flake8-return
           - flake8-rst-docstrings
-          - flake8-secure-coding-standard
-          - flake8-simplify
-          - flake8-type-checking
-          - flake8-typing_imports
-          - flake8-unused-arguments
-          - mccabe
-          - pycodestyle
           - pydoclint
-          - pyflakes
-          - tryceratops
 
   # # 8. Type checking (after code structure is checked)
   # #    flake8-type-checking is more up to date
@@ -165,13 +136,6 @@ repos:
           - pydantic>=2.0.0
           - pytest>=7.2.1
           - pytest-mock>=3.12.0
-
-  # 9. Documentation checks (after docstring formatting checks)
-  - repo: https://github.com/pycqa/pydocstyle
-    rev: 6.3.0
-    hooks:
-      - id: pydocstyle
-        description: Check Python docstring conventions
 
   # Comments and docstrings wrap at 78 columns (CONVENTIONS.md); the hook
   # has no fix mode, so both configs run it as a check. The generated

@@ -52,9 +52,7 @@ class Organizations(Resource):
     return self._request(
       "GET",
       "/object/organization/{id}",
-      path_params=(ObjectOrganizationIdGetPathParameters, {
-        "id": organization_id
-      }),
+      path_params=(ObjectOrganizationIdGetPathParameters, {"id": organization_id}),
       response_type=OrganizationSchema,
     )
 
@@ -72,9 +70,7 @@ class Organizations(Resource):
     return self._request(
       "GET",
       "/list/object/org-members",
-      query=(ListObjectOrgMembersGetQueryParameters, {
-        "organizationId": organization_id
-      }),
+      query=(ListObjectOrgMembersGetQueryParameters, {"organizationId": organization_id}),
       response_type=list[OrgMemberSchema],
     )
 
@@ -94,12 +90,8 @@ class Organizations(Resource):
     return self._request(
       "POST",
       "/confirm/org-member/{id}",
-      path_params=(ConfirmOrgMemberIdPostPathParameters, {
-        "id": member_id
-      }),
-      query=(ConfirmOrgMemberIdPostQueryParameters, {
-        "organizationId": organization_id
-      }),
+      path_params=(ConfirmOrgMemberIdPostPathParameters, {"id": member_id}),
+      query=(ConfirmOrgMemberIdPostQueryParameters, {"organizationId": organization_id}),
     )
 
   # ---------------------------------------------------------------------------

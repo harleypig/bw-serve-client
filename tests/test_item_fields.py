@@ -246,10 +246,7 @@ class TestStatusHandling:
   ) -> None:
     """A handler that returns instead of raising supplies the result."""
     fields = ItemFields(
-      make_client(status=400, json_body={
-        "success": False,
-        "message": "Not found."
-      }),
+      make_client(status=400, json_body={"success": False, "message": "Not found."}),
       error_handler=returning_handler,
     )
 

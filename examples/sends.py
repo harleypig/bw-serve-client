@@ -68,12 +68,7 @@ def main() -> int:
     # A modify replaces the whole Send, so every value to keep is passed
     # again -- the password included.
     sends.modify(
-      send_id,
-      "Example send, renamed",
-      "Shared through bw serve.",
-      hidden=True,
-      password=send_password,
-      deletion_date=deletion_date
+      send_id, "Example send, renamed", "Shared through bw serve.", hidden=True, password=send_password, deletion_date=deletion_date
     )
     vault.sync()
     print(f"Renamed it to {sends.get(send_id).name!r}")

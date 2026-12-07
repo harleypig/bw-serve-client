@@ -160,7 +160,7 @@ class APISpecTool:
       'tags': tags,
       'endpoint_categories': {},
       'examples': {},
-      'validation_rules': {}
+      'validation_rules': {},
     }
 
     self._extract_api_info(data, analysis)
@@ -185,7 +185,7 @@ class APISpecTool:
         'title': info_data.get('title', ''),
         'description': info_data.get('description', ''),
         'version': info_data.get('version', ''),
-        'openapi_version': data.get('openapi', '')
+        'openapi_version': data.get('openapi', ''),
       }
 
       self._debug(f"Extracted API info: {analysis['api_info']}")
@@ -237,7 +237,7 @@ class APISpecTool:
       analysis['server_info'] = {
         'host': data.get('host', ''),
         'basePath': data.get('basePath', ''),
-        'schemes': data.get('schemes', [])
+        'schemes': data.get('schemes', []),
       }
 
     else:
@@ -245,8 +245,12 @@ class APISpecTool:
 
   # ---------------------------------------------------------------------------
   def _analyze_paths(
-    self: "APISpecTool", data: Dict[str, Any], analysis: Dict[str, Any], error_codes: Set[str], tags: Set[str],
-    response_patterns: Dict[str, Set[str]]
+    self: "APISpecTool",
+    data: Dict[str, Any],
+    analysis: Dict[str, Any],
+    error_codes: Set[str],
+    tags: Set[str],
+    response_patterns: Dict[str, Set[str]],
   ) -> None:
     """Analyze API paths and extract patterns."""
     self._debug("Analyzing API paths")
@@ -272,8 +276,14 @@ class APISpecTool:
 
   # ---------------------------------------------------------------------------
   def _process_endpoint(
-    self: "APISpecTool", path: str, method: str, details: Dict[str, Any], analysis: Dict[str, Any], error_codes: Set[str],
-    tags: Set[str], response_patterns: Dict[str, Set[str]]
+    self: "APISpecTool",
+    path: str,
+    method: str,
+    details: Dict[str, Any],
+    analysis: Dict[str, Any],
+    error_codes: Set[str],
+    tags: Set[str],
+    response_patterns: Dict[str, Set[str]],
   ) -> None:
     """Process a single endpoint and extract its information."""
     self._debug(f"    Processing endpoint: {method.upper()} {path}")
@@ -304,7 +314,7 @@ class APISpecTool:
         'required': param.get('required', False),
         'type': param.get('schema', {}).get('type', ''),
         'format': param.get('schema', {}).get('format', ''),
-        'description': param.get('description', '')
+        'description': param.get('description', ''),
       }
 
       if param_info['in'] not in analysis['parameter_patterns']:
@@ -326,13 +336,18 @@ class APISpecTool:
     analysis['request_body_patterns'][f"{method.upper()} {path}"] = {
       'content_types': content_types,
       'required': req_body.get('required', False),
-      'description': req_body.get('description', '')
+      'description': req_body.get('description', ''),
     }
 
   # ---------------------------------------------------------------------------
   def _extract_response_patterns(
-    self: "APISpecTool", path: str, method: str, details: Dict[str, Any], analysis: Dict[str, Any], error_codes: Set[str],
-    response_patterns: Dict[str, Set[str]]
+    self: "APISpecTool",
+    path: str,
+    method: str,
+    details: Dict[str, Any],
+    analysis: Dict[str, Any],
+    error_codes: Set[str],
+    response_patterns: Dict[str, Set[str]],
   ) -> None:
     """Extract response patterns from endpoint details."""
     if 'responses' not in details:
@@ -371,7 +386,7 @@ class APISpecTool:
           'type': schema_def.get('type', 'object'),
           'properties': schema_def.get('properties', {}),
           'required': schema_def.get('required', []),
-          'description': schema_def.get('description', '')
+          'description': schema_def.get('description', ''),
         }
 
     else:
@@ -496,8 +511,7 @@ class APISpecTool:
       print(f"  {param_type.upper()} parameters:")
 
       for param in params[:5]:  # Show first 5 examples
-        print(f"    - {param['name']} ({param['type']}) - "
-              f"{param['description'][:50]}...")
+        print(f"    - {param['name']} ({param['type']}) - {param['description'][:50]}...")
 
       if len(params) > 5:
         print(f"    ... and {len(params) - 5} more")
@@ -594,7 +608,7 @@ class APISpecTool:
             'description': details.get('description', ''),
             'tags': details.get('tags', []),
             'parameters': details.get('parameters', []),
-            'responses': list(details.get('responses', {}).keys())
+            'responses': list(details.get('responses', {}).keys()),
           }
 
           routes.append(route_info)
@@ -859,7 +873,7 @@ def create_argument_parser() -> argparse.ArgumentParser:
   parser = argparse.ArgumentParser(
     description="Unified API Specification Tool for Bitwarden Vault Management API",
     formatter_class=argparse.RawDescriptionHelpFormatter,
-    epilog=__doc__
+    epilog=__doc__,
   )
 
   # Global options

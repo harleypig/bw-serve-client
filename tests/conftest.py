@@ -93,7 +93,7 @@ class ReturningHandler:
     category: type[BitwardenError],
     message: str,
     *,
-    level: Optional[int] = None,  # noqa: U100 - part of the ErrorHandler protocol; not recorded.
+    level: Optional[int] = None,  # noqa: ARG002 - part of the ErrorHandler protocol; not recorded.
     status_code: Optional[int] = None,
     cause: Optional[BaseException] = None,
   ) -> object:

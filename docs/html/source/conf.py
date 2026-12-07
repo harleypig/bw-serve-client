@@ -57,7 +57,7 @@ html_theme_options = {
   'sticky_navigation': True,
   'navigation_depth': 4,
   'includehidden': True,
-  'titles_only': False
+  'titles_only': False,
 }
 
 # -- Extension configuration -------------------------------------------------
@@ -97,7 +97,7 @@ intersphinx_mapping = {
 # -- Every public name is documented -----------------------------------------
 
 
-def _check_public_names(app: object, env: object) -> None:  # noqa: U100 - the event passes app; only env is read.
+def _check_public_names(app: object, env: object) -> None:  # noqa: ARG001 - the event passes app; only env is read.
   """Warn for each name in ``bw_serve_client.__all__`` the build left out.
 
   Each name is looked up in the module that defines it, which is where
@@ -122,11 +122,11 @@ def _check_public_names(app: object, env: object) -> None:  # noqa: U100 - the e
 
 
 def _drop_generated_module_docstring(
-  app: object,  # noqa: U100 - the event's signature.
+  app: object,  # noqa: ARG001 - the event's signature.
   what: str,
   name: str,
-  obj: object,  # noqa: U100
-  options: object,  # noqa: U100
+  obj: object,  # noqa: ARG001
+  options: object,  # noqa: ARG001
   lines: list[str],
 ) -> None:
   """Drop the generated models module's docstring, a note to maintainers.

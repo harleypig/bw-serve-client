@@ -149,7 +149,8 @@ class TestResourceDocstrings:
   def test_every_docstring_carries_its_spec_text(self: TestResourceDocstrings) -> None:
     """Each declared method's docstring has its summary and caveats."""
     problems = [
-      problem for cls, name, _ in resource_methods()
+      problem
+      for cls, name, _ in resource_methods()
       for problem in docstring_problems(f"{cls.__name__}.{name}", getattr(cls, name), routes_module.ROUTES)
     ]  # act
 
@@ -171,7 +172,9 @@ class TestResourceDocstrings:
   def test_every_module_docstring_names_its_tags(self: TestResourceDocstrings) -> None:
     """Each resource class's module names its routes' tags."""
     problems = [
-      problem for cls in resource_classes() for problem in tag_problems(
+      problem
+      for cls in resource_classes()
+      for problem in tag_problems(
         cls.__name__,
         sys.modules[cls.__module__].__doc__ or "",
         (key for keys in routed_methods(cls).values() for key in keys),

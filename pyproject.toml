@@ -128,6 +128,7 @@ select = [
   "F",    # pyflakes
   "I",    # isort
   "LOG",  # flake8-logging
+  "PLE0604", "PLE0605", # invalid objects in __all__ (flake8-all-not-strings)
   "PT",   # flake8-pytest-style
   "RET",  # flake8-return
   "RSE",  # flake8-raise

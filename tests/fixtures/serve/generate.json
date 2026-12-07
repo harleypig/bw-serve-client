@@ -2,8 +2,8 @@
   "case": "generate",
   "description": "Generate a password with the default options.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {

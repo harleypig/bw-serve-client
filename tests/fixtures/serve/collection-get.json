@@ -2,23 +2,23 @@
   "case": "collection-get",
   "description": "Get the collection.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
     "body": null,
     "method": "GET",
-    "path": "/object/collection/b88b7b2c-a25d-40f7-a56f-afb8c03ccb5b"
+    "path": "/object/collection/2f90e25a-42b6-4ba3-a4b9-a0e884f15c62"
   },
   "response": {
     "body": {
       "data": {
         "externalId": null,
-        "id": "b88b7b2c-a25d-40f7-a56f-afb8c03ccb5b",
+        "id": "2f90e25a-42b6-4ba3-a4b9-a0e884f15c62",
         "name": "Recorded collection",
         "object": "collection",
-        "organizationId": "f64481e2-dc5d-48cf-8db1-e6d5331fe910"
+        "organizationId": "e11b1ad9-1c06-44d1-980f-0c68fd66b36e"
       },
       "success": true
     },

@@ -2,8 +2,8 @@
   "case": "folder-edit",
   "description": "Rename the folder.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
@@ -11,12 +11,12 @@
       "name": "Renamed folder"
     },
     "method": "PUT",
-    "path": "/object/folder/9725df6a-c6b5-43c8-af66-875309714845"
+    "path": "/object/folder/ef5c5c5e-9a8d-4a9d-8440-e9333cee4bfc"
   },
   "response": {
     "body": {
       "data": {
-        "id": "9725df6a-c6b5-43c8-af66-875309714845",
+        "id": "ef5c5c5e-9a8d-4a9d-8440-e9333cee4bfc",
         "name": "Renamed folder",
         "object": "folder"
       },

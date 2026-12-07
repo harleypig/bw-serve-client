@@ -1553,9 +1553,13 @@ class TypeSchema(Enum):
   ITEM_DRIVERSLICENSE = 'item.driverslicense'
   ITEM_PASSPORT = 'item.passport'
   FOLDER = 'folder'
+  MY_FOLDER = 'my-folder'
   COLLECTION = 'collection'
+  SHARED_FOLDER = 'shared-folder'
   ITEM_COLLECTIONS = 'item-collections'
+  ITEM_SHARED_FOLDERS = 'item-shared-folders'
   ORG_COLLECTION = 'org-collection'
+  ORG_SHARED_FOLDER = 'org-shared-folder'
 
 
 class ObjectTemplateTypeGetPathParameters(BaseModel):

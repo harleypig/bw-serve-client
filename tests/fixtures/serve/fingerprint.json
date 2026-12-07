@@ -2,8 +2,8 @@
   "case": "fingerprint",
   "description": "The account's fingerprint phrase.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
@@ -14,7 +14,7 @@
   "response": {
     "body": {
       "data": {
-        "data": "perjury-manor-both-deputy-shaking",
+        "data": "earflap-diffuser-cardstock-hamster-affected",
         "object": "string"
       },
       "success": true

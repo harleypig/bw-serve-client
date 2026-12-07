@@ -23,7 +23,7 @@ if TYPE_CHECKING:
   from conftest import ReturningHandler
   import httpx
 
-SEND_ID = UUID("e3ddf71c-165d-4175-9d34-39fc88bfe073")
+SEND_ID = UUID("6b155655-94d2-483d-859f-6162d0df439e")
 DELETION = datetime(2026, 11, 8, tzinfo=timezone.utc)
 
 # Stand-ins for the values that must never surface; distinctive, so a
@@ -223,7 +223,7 @@ class TestSendsGet:
     assert request.url.path == f"/object/send/{SEND_ID}"
     assert isinstance(result, SendSchema)
     assert result.id == SEND_ID
-    assert result.access_id == "4933HBZdQXWdNDn8iL_gcw"
+    assert result.access_id == "axVWVZTSSD2Fn2Fi0N9Dng"
     assert result.emails == []
 
   def test_recorded_not_found_raises_validation_error(self: TestSendsGet, make_client: MakeClient) -> None:

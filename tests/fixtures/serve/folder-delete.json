@@ -2,14 +2,14 @@
   "case": "folder-delete",
   "description": "Delete the folder.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
     "body": null,
     "method": "DELETE",
-    "path": "/object/folder/9725df6a-c6b5-43c8-af66-875309714845"
+    "path": "/object/folder/ef5c5c5e-9a8d-4a9d-8440-e9333cee4bfc"
   },
   "response": {
     "body": {

@@ -2,8 +2,8 @@
   "case": "folder-create-malformed-json",
   "description": "Create a folder with a body that is not JSON.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {

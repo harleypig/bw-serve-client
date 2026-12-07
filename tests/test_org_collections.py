@@ -25,10 +25,10 @@ if TYPE_CHECKING:
   import httpx
 
 # The recorder's organization, its two collections, and the moved note.
-ORG_ID = "f64481e2-dc5d-48cf-8db1-e6d5331fe910"
-COLLECTION_ID = "b88b7b2c-a25d-40f7-a56f-afb8c03ccb5b"
-SECOND_ID = "3f9b4010-4013-4119-b139-5ccb280339dd"
-ITEM_ID = "8d798b38-2862-4b02-9071-f717ac34a7a7"
+ORG_ID = "e11b1ad9-1c06-44d1-980f-0c68fd66b36e"
+COLLECTION_ID = "2f90e25a-42b6-4ba3-a4b9-a0e884f15c62"
+SECOND_ID = "e99ebffd-da02-431a-b7b4-9361a5be2674"
+ITEM_ID = "3907ad7b-fcf9-44f9-bc7a-2a0e3c19f686"
 GROUP_ID = "c4e31257-f3e1-4b13-895a-ae2700f9884e"
 
 EMPTY_LIST = {"success": True, "data": {"object": "list", "data": []}}

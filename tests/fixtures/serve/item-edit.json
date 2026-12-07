@@ -2,13 +2,13 @@
   "case": "item-edit",
   "description": "Edit the login to carry a password and a TOTP seed.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
     "body": {
-      "folderId": "d5acd5f0-f674-4efa-95fe-133bea4de8a8",
+      "folderId": "ef5c5c5e-9a8d-4a9d-8440-e9333cee4bfc",
       "login": {
         "password": "<redacted>",
         "totp": "<redacted>",
@@ -25,22 +25,22 @@
       "type": 1
     },
     "method": "PUT",
-    "path": "/object/item/de36398f-6368-411b-979c-32c0a6f911a6"
+    "path": "/object/item/85193635-1ada-45ec-b7af-4c50465388fb"
   },
   "response": {
     "body": {
       "data": {
         "attachments": [],
         "collectionIds": [],
-        "creationDate": "2026-11-01T21:29:12.305Z",
+        "creationDate": "2026-12-07T01:06:38.838Z",
         "favorite": false,
         "fields": [],
-        "folderId": "d5acd5f0-f674-4efa-95fe-133bea4de8a8",
-        "id": "de36398f-6368-411b-979c-32c0a6f911a6",
+        "folderId": "ef5c5c5e-9a8d-4a9d-8440-e9333cee4bfc",
+        "id": "85193635-1ada-45ec-b7af-4c50465388fb",
         "login": {
           "fido2Credentials": [],
           "password": "<redacted>",
-          "passwordRevisionDate": "2026-11-01T21:29:14.233Z",
+          "passwordRevisionDate": "2026-12-07T01:06:38.926Z",
           "totp": "<redacted>",
           "uris": [
             {
@@ -54,12 +54,12 @@
         "object": "item",
         "passwordHistory": [
           {
-            "lastUsedDate": "2026-11-01T21:29:14.233Z",
+            "lastUsedDate": "2026-12-07T01:06:38.926Z",
             "password": "made-up-item-password"
           }
         ],
         "reprompt": 0,
-        "revisionDate": "2026-11-01T21:29:14.236Z",
+        "revisionDate": "2026-12-07T01:06:38.928Z",
         "type": 1
       },
       "success": true

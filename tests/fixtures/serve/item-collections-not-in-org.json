@@ -2,16 +2,16 @@
   "case": "item-collections-not-in-org",
   "description": "Set collections on an item outside any organization.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
     "body": [
-      "b88b7b2c-a25d-40f7-a56f-afb8c03ccb5b"
+      "2f90e25a-42b6-4ba3-a4b9-a0e884f15c62"
     ],
     "method": "PUT",
-    "path": "/object/item-collections/de36398f-6368-411b-979c-32c0a6f911a6"
+    "path": "/object/item-collections/85193635-1ada-45ec-b7af-4c50465388fb"
   },
   "response": {
     "body": {

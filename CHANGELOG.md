@@ -31,6 +31,14 @@ the `0.0.4a0` tag; this section covers that rebuild.
   `ValidationError` before sending, and `ItemFields.exposed()` reports a
   count that is not an integer as an `ExternalServiceError` carrying the
   status code.
+- `Utilities.template()` accepts `my-folder`, `shared-folder`,
+  `item-shared-folders` and `org-shared-folder`, the names bw CLI 2026.11.1
+  added as aliases of `folder`, `collection`, `item-collections` and
+  `org-collection`.
+- The 33 Secrets Manager routes under `/sm/` that the commercial build of
+  bw CLI 2026.11.1 registers are not offered: they are undocumented, need
+  the licensed build, and fall outside this library's scope. The API
+  architecture page lists them and says what would reopen the decision.
 - Pydantic v2 request and response models for every route, generated from
   Bitwarden's Vault Management API spec and exported from the package.
   Request models reject unknown fields; response models ignore them, so a
@@ -75,6 +83,9 @@ the `0.0.4a0` tag; this section covers that rebuild.
   payloads came from a CLI other than the pinned one, and it hands the
   changelog draft its data directly rather than through the rendered
   report. The text code generation writes lives in `codegen/snippets/`.
+- For maintainers: the pinned bw CLI is 2026.11.1. The enumerated request
+  fields were re-read at that release, and every recorded payload was
+  recorded again against it.
 - For maintainers: releases. `make release-patch`, `release-minor` and
   `release-major` move the Unreleased entries under a dated version, bump
   the version and tag it in one commit. Pushing the `v*` tag runs the

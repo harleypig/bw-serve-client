@@ -21,7 +21,7 @@ if TYPE_CHECKING:
   from conftest import ReturningHandler
   import httpx
 
-ITEM_ID = "8bac0a16-5b09-4339-a78f-283b721fa073"
+ITEM_ID = "85193635-1ada-45ec-b7af-4c50465388fb"
 
 #: The item-get recording's login password; the recorder keeps made-up
 #: values in the clear.
@@ -185,7 +185,7 @@ class TestModify:
       "collectionIds": [],
       "favorite": False,
       "fields": [],
-      "folderId": "9725df6a-c6b5-43c8-af66-875309714845",
+      "folderId": "ef5c5c5e-9a8d-4a9d-8440-e9333cee4bfc",
       "login": {
         "fido2Credentials": [],
         "password": PASSWORD,
@@ -229,7 +229,7 @@ class TestModify:
     items.modify(ITEM_ID, fetched)  # act
 
     [request] = sent
-    assert _body(request)["passwordHistory"] == [{"lastUsedDate": "2026-11-01T21:29:14.233000Z", "password": PASSWORD}]
+    assert _body(request)["passwordHistory"] == [{"lastUsedDate": "2026-12-07T01:06:38.926000Z", "password": PASSWORD}]
 
   def test_rejects_non_uuid_item_id(self: TestModify, make_client: MakeClient, sent: list[httpx.Request]) -> None:
     """An id that is not a UUID raises ValidationError before sending."""

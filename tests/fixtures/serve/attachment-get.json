@@ -2,14 +2,14 @@
   "case": "attachment-get",
   "description": "Download the attachment; the body is the file.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
     "body": null,
     "method": "GET",
-    "path": "/object/attachment/6e30f37acb730272aa86?itemid=de36398f-6368-411b-979c-32c0a6f911a6"
+    "path": "/object/attachment/6adbf46f3ee2302f36fb?itemid=85193635-1ada-45ec-b7af-4c50465388fb"
   },
   "response": {
     "body": "Made-up attachment for fixture recording.\n",

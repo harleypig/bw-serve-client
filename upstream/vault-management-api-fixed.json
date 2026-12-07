@@ -3472,9 +3472,13 @@
                 "item.driverslicense",
                 "item.passport",
                 "folder",
+                "my-folder",
                 "collection",
+                "shared-folder",
                 "item-collections",
-                "org-collection"
+                "item-shared-folders",
+                "org-collection",
+                "org-shared-folder"
               ],
               "title": "TypeSchema"
             }

@@ -2,37 +2,37 @@
   "case": "item-collections-edit",
   "description": "Put the moved note in both collections.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
     "body": [
-      "b88b7b2c-a25d-40f7-a56f-afb8c03ccb5b",
-      "3f9b4010-4013-4119-b139-5ccb280339dd"
+      "2f90e25a-42b6-4ba3-a4b9-a0e884f15c62",
+      "e99ebffd-da02-431a-b7b4-9361a5be2674"
     ],
     "method": "PUT",
-    "path": "/object/item-collections/8d798b38-2862-4b02-9071-f717ac34a7a7"
+    "path": "/object/item-collections/3907ad7b-fcf9-44f9-bc7a-2a0e3c19f686"
   },
   "response": {
     "body": {
       "data": {
         "attachments": [],
         "collectionIds": [
-          "3f9b4010-4013-4119-b139-5ccb280339dd",
-          "b88b7b2c-a25d-40f7-a56f-afb8c03ccb5b"
+          "2f90e25a-42b6-4ba3-a4b9-a0e884f15c62",
+          "e99ebffd-da02-431a-b7b4-9361a5be2674"
         ],
-        "creationDate": "2026-11-01T21:29:16.161Z",
+        "creationDate": "2026-12-07T01:06:39.519Z",
         "favorite": false,
         "fields": [],
-        "id": "8d798b38-2862-4b02-9071-f717ac34a7a7",
+        "id": "3907ad7b-fcf9-44f9-bc7a-2a0e3c19f686",
         "name": "Shared note",
         "notes": "Made-up note for fixture recording.",
         "object": "item",
-        "organizationId": "f64481e2-dc5d-48cf-8db1-e6d5331fe910",
+        "organizationId": "e11b1ad9-1c06-44d1-980f-0c68fd66b36e",
         "passwordHistory": [],
         "reprompt": 0,
-        "revisionDate": "2026-11-01T21:29:16.290Z",
+        "revisionDate": "2026-12-07T01:06:39.531Z",
         "secureNote": {
           "type": 0
         },

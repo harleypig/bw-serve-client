@@ -185,6 +185,44 @@ other undeclared route.
   empty and an `accessUrl` ending in `/undefined`, so its Sends cannot be
   opened.
 
+### Secrets Manager
+
+From `cli-v2026.11.1`, the commercial CLI build's `bw serve` registers 33
+Secrets Manager routes under `/sm/` that the library does not offer
+(#178 - Secrets Manager routes). They are recorded as decided in
+[`upstream/route-decisions.json`][decisions], so detection stops asking
+about them. The published spec does not document them, so the route
+coverage test never sees them and they need no exclusion.
+
+| Group | Routes |
+|-------|--------|
+| Projects | `GET`, `POST /sm/{organizationId}/projects`; `GET`, `PUT`, `DELETE /sm/{organizationId}/projects/{projectId}` |
+| Secrets | `GET`, `POST /sm/{organizationId}/secrets`; `GET`, `PUT`, `DELETE /sm/{organizationId}/secrets/{secretId}` |
+| Secret versions | `GET /sm/{organizationId}/secrets/{secretId}/versions`; `POST .../versions/{versionId}/restore` |
+| Machine accounts | `GET`, `POST /sm/{organizationId}/machine-accounts`; `GET`, `PUT`, `DELETE /sm/{organizationId}/machine-accounts/{machineAccountId}`; `GET .../{machineAccountId}/events` |
+| Access tokens | `GET`, `POST /sm/{organizationId}/machine-accounts/{machineAccountId}/access-tokens`; `DELETE .../access-tokens/{accessTokenId}` |
+| Access grants | `GET`, `PUT /sm/{organizationId}/access/{target}/{id}`; `POST .../{id}/grant`; `POST .../{id}/revoke`; `GET /sm/{organizationId}/grantees/{type}` |
+| Trash | `GET /sm/{organizationId}/trash`; `POST .../trash/empty`; `POST .../trash/restore` |
+| Import and export | `POST /sm/{organizationId}/import`; `POST /sm/{organizationId}/export` |
+| Other | `GET /sm/{organizationId}/counts`; `GET /sm/template/{object}` |
+
+They are left out for three reasons:
+
+- **Licensed build only.** The open-source `bw serve` registers none of
+  them, so most users of the library could not call them.
+- **Undocumented.** Bitwarden's published Vault Management API spec has
+  none of them, so there are no request or response schemas to generate
+  models from, and every one would rest on reading the CLI source.
+- **Outside this library's scope.** Secrets Manager is a separate product
+  from the password-manager vault this library covers, with its own
+  official SDK.
+
+The decision is reopened if Bitwarden documents the routes in the
+published spec, if the open-source build starts registering them, or if
+the library's scope is widened to Secrets Manager. Each of these routes
+would then need a decision of its own, as the `/device-approval` routes
+had, which the library does offer.
+
 ## Retry, Caching and Rate Limiting
 
 The client retries a failed connection and nothing else, keeps no cache,
@@ -371,6 +409,7 @@ All API classes MUST implement:
 
 [asyncio-threads]: https://docs.python.org/3/library/asyncio-task.html#running-in-threads
 [examples]: ../examples/
+[decisions]: ../upstream/route-decisions.json
 [exclusions]: ../tests/route_exclusions.json
 [httpx-transports]: https://www.python-httpx.org/advanced/transports/
 [readme-retry]: ../README.md#retries-caching-and-rate-limits

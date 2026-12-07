@@ -2,14 +2,14 @@
   "case": "org-members-list",
   "description": "List the organization's members.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
     "body": null,
     "method": "GET",
-    "path": "/list/object/org-members?organizationId=f64481e2-dc5d-48cf-8db1-e6d5331fe910"
+    "path": "/list/object/org-members?organizationId=e11b1ad9-1c06-44d1-980f-0c68fd66b36e"
   },
   "response": {
     "body": {
@@ -17,7 +17,7 @@
         "data": [
           {
             "email": "fixture-recorder@example.com",
-            "id": "23f4b06b-5074-4694-b240-3d94952ff6b8",
+            "id": "d71caf47-b2d0-43ac-ac54-966adb23ddc7",
             "name": "Fixture Recorder",
             "object": "org-member",
             "status": 2,

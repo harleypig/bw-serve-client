@@ -2738,11 +2738,15 @@
         "item.driverslicense",
         "item.passport",
         "folder",
+        "my-folder",
         "collection",
+        "shared-folder",
         "item-collections",
-        "org-collection"
+        "item-shared-folders",
+        "org-collection",
+        "org-shared-folder"
       ],
-      "why": "GetCommand.getTemplate also answers item.bankaccount, item.driverslicense and item.passport (bitwarden/clients cli-v2026.10.1, apps/cli/src/commands/get.command.ts), with a 400 while the new item types' feature flag is off. Upstream omits them (#108)."
+      "why": "GetCommand.getTemplate also answers item.bankaccount, item.driverslicense and item.passport (bitwarden/clients cli-v2026.10.1, apps/cli/src/commands/get.command.ts), with a 400 while the new item types' feature flag is off, and from cli-v2026.11.1 my-folder, shared-folder, item-shared-folders and org-shared-folder, aliases of folder, collection, item-collections and org-collection. Upstream omits them (#108, #178)."
     },
     {
       "op": "add",

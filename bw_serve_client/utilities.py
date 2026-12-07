@@ -47,12 +47,16 @@ class Utilities(Resource):
             ``item.login.uri``, ``item.card``, ``item.identity``,
             ``item.securenote``, ``item.bankaccount``,
             ``item.driverslicense``, ``item.passport``, ``folder``,
-            ``collection``, ``item-collections`` or ``org-collection``;
+            ``collection``, ``item-collections`` or ``org-collection``,
+            or the aliases ``my-folder`` (for ``folder``),
+            ``shared-folder``, ``item-shared-folders`` and
+            ``org-shared-folder`` (for the three collection types);
             anything else is refused before sending.
 
     Returns:
-        The template: a dict for every type but ``item-collections``,
-        whose template is a list of collection ids.
+        The template: a dict for every type but ``item-collections`` and
+        ``item-shared-folders``, whose template is a list of collection
+        ids.
     """
     result = self._request(
       "GET",

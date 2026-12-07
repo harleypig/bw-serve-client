@@ -7,7 +7,7 @@ FROM node:22.23.4-bookworm-slim
 
 # The CLI release the payloads are recorded against. record.py passes the
 # version from upstream/lock.json; this default only covers a bare build.
-ARG BW_CLI_VERSION=2026.10.1
+ARG BW_CLI_VERSION=2026.11.1
 
 # openssl mints the one-run certificate (certs.sh); the CLI needs https.
 RUN apt-get update \

@@ -2,8 +2,8 @@
 
 Each expected set below was read from the Bitwarden source at the CLI
 release in ``upstream/lock.json`` (#108): ``clients`` is bitwarden/clients
-at that tag, ``sdk`` is bitwarden/sdk-internal at 4a9eb239, the
-0.2.0-main.1126 build the release pins in its ``package.json``.
+at that tag, ``sdk`` is bitwarden/sdk-internal at 5b7fbb41, the
+0.2.0-main.1214 build the release pins in its ``package.json``.
 
 A CLI bump changes the lock file, which fails ``test_values_were_read_at_
 the_locked_release`` until the cited files have been re-read at the new tag;
@@ -36,7 +36,7 @@ if TYPE_CHECKING:
 LOCK = Path(__file__).resolve().parent.parent / "upstream" / "lock.json"
 
 #: The CLI release the table below was read at.
-READ_AT = "cli-v2026.10.1"
+READ_AT = "cli-v2026.11.1"
 
 # model, field, allowed values, where they come from.
 REQUEST_ENUMS = [
@@ -105,12 +105,18 @@ REQUEST_ENUMS = [
       "item.driverslicense",
       "item.passport",
       "folder",
+      "my-folder",
       "collection",
+      "shared-folder",
       "item-collections",
+      "item-shared-folders",
       "org-collection",
+      "org-shared-folder",
     },
     id="template.type",
-    # clients apps/cli/src/commands/get.command.ts (getTemplate).
+    # clients apps/cli/src/commands/get.command.ts (getTemplate); my-folder
+    # aliases folder, and the other *-shared-folder(s) names alias the
+    # collection names.
   ),
   pytest.param(
     models.ArchiveObjectIdPostPathParameters,

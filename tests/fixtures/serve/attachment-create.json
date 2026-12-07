@@ -2,8 +2,8 @@
   "case": "attachment-create",
   "description": "Attach a small text file to the login, as multipart form data.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
@@ -15,7 +15,7 @@
     },
     "content_type": "multipart/form-data",
     "method": "POST",
-    "path": "/attachment?itemid=de36398f-6368-411b-979c-32c0a6f911a6"
+    "path": "/attachment?itemid=85193635-1ada-45ec-b7af-4c50465388fb"
   },
   "response": {
     "body": {
@@ -23,22 +23,22 @@
         "attachments": [
           {
             "fileName": "recorded-attachment.txt",
-            "id": "6e30f37acb730272aa86",
+            "id": "6adbf46f3ee2302f36fb",
             "size": "97",
             "sizeName": "97.00 bytes",
             "url": "<redacted>"
           }
         ],
         "collectionIds": [],
-        "creationDate": "2026-11-01T21:29:12.305Z",
+        "creationDate": "2026-12-07T01:06:38.838Z",
         "favorite": false,
         "fields": [],
-        "folderId": "d5acd5f0-f674-4efa-95fe-133bea4de8a8",
-        "id": "de36398f-6368-411b-979c-32c0a6f911a6",
+        "folderId": "ef5c5c5e-9a8d-4a9d-8440-e9333cee4bfc",
+        "id": "85193635-1ada-45ec-b7af-4c50465388fb",
         "login": {
           "fido2Credentials": [],
           "password": "<redacted>",
-          "passwordRevisionDate": "2026-11-01T21:29:14.233Z",
+          "passwordRevisionDate": "2026-12-07T01:06:38.926Z",
           "totp": "<redacted>",
           "uris": [
             {
@@ -52,12 +52,12 @@
         "object": "item",
         "passwordHistory": [
           {
-            "lastUsedDate": "2026-11-01T21:29:14.233Z",
+            "lastUsedDate": "2026-12-07T01:06:38.926Z",
             "password": "made-up-item-password"
           }
         ],
         "reprompt": 0,
-        "revisionDate": "2026-11-01T21:29:14.236Z",
+        "revisionDate": "2026-12-07T01:06:38.928Z",
         "type": 1
       },
       "success": true

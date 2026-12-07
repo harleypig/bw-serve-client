@@ -2,8 +2,8 @@
   "case": "item-create-note",
   "description": "Create a secure note.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
@@ -23,16 +23,16 @@
       "data": {
         "attachments": [],
         "collectionIds": [],
-        "creationDate": "2026-11-01T21:29:14.490Z",
+        "creationDate": "2026-12-07T01:06:39.118Z",
         "favorite": false,
         "fields": [],
-        "id": "e8655327-d1a3-465e-8af5-0f8a7a861564",
+        "id": "8d185f17-b4d2-4b54-8745-52b62ff56a4d",
         "name": "Recorded note",
         "notes": "Made-up note for fixture recording.",
         "object": "item",
         "passwordHistory": [],
         "reprompt": 0,
-        "revisionDate": "2026-11-01T21:29:14.490Z",
+        "revisionDate": "2026-12-07T01:06:39.118Z",
         "secureNote": {
           "type": 0
         },

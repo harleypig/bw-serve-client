@@ -2,13 +2,13 @@
   "case": "item-create",
   "description": "Create a login item in the folder.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
     "body": {
-      "folderId": "9725df6a-c6b5-43c8-af66-875309714845",
+      "folderId": "ef5c5c5e-9a8d-4a9d-8440-e9333cee4bfc",
       "login": {
         "password": "made-up-item-password",
         "uris": [
@@ -31,11 +31,11 @@
       "data": {
         "attachments": [],
         "collectionIds": [],
-        "creationDate": "2026-11-01T00:22:45.512Z",
+        "creationDate": "2026-12-07T01:06:38.838Z",
         "favorite": false,
         "fields": [],
-        "folderId": "9725df6a-c6b5-43c8-af66-875309714845",
-        "id": "8bac0a16-5b09-4339-a78f-283b721fa073",
+        "folderId": "ef5c5c5e-9a8d-4a9d-8440-e9333cee4bfc",
+        "id": "85193635-1ada-45ec-b7af-4c50465388fb",
         "login": {
           "fido2Credentials": [],
           "password": "made-up-item-password",
@@ -52,7 +52,7 @@
         "object": "item",
         "passwordHistory": [],
         "reprompt": 0,
-        "revisionDate": "2026-11-01T00:22:45.513Z",
+        "revisionDate": "2026-12-07T01:06:38.838Z",
         "type": 1
       },
       "success": true

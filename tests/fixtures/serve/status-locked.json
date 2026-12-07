@@ -2,8 +2,8 @@
   "case": "status-locked",
   "description": "Status while the vault is locked.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
@@ -16,11 +16,11 @@
       "data": {
         "object": "template",
         "template": {
-          "lastSync": "2026-11-01T00:22:40.765Z",
-          "serverUrl": "https://bw-recorder-vw-0e353757",
+          "lastSync": "2026-12-07T01:06:36.316Z",
+          "serverUrl": "https://bw-recorder-vw-369ceaa5",
           "status": "locked",
           "userEmail": "fixture-recorder@example.com",
-          "userId": "577b1fab-a56e-43b1-830b-7812dce126fe"
+          "userId": "afe9aa3d-7081-4827-a787-c6356d31f138"
         }
       },
       "success": true

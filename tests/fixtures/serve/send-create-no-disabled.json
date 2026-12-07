@@ -2,13 +2,13 @@
   "case": "send-create-no-disabled",
   "description": "Create a Send without the disabled member Vaultwarden requires.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
     "body": {
-      "deletionDate": "2026-11-08T00:00:00.000Z",
+      "deletionDate": "2026-12-13T00:00:00.000Z",
       "name": "Recorded send",
       "password": "<redacted>",
       "text": {

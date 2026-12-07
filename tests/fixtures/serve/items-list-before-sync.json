@@ -2,8 +2,8 @@
   "case": "items-list-before-sync",
   "description": "List items straight after creating one.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
@@ -14,7 +14,35 @@
   "response": {
     "body": {
       "data": {
-        "data": [],
+        "data": [
+          {
+            "attachments": [],
+            "collectionIds": [],
+            "creationDate": "2026-12-07T01:06:38.838Z",
+            "favorite": false,
+            "fields": [],
+            "folderId": "ef5c5c5e-9a8d-4a9d-8440-e9333cee4bfc",
+            "id": "85193635-1ada-45ec-b7af-4c50465388fb",
+            "login": {
+              "fido2Credentials": [],
+              "password": "made-up-item-password",
+              "passwordRevisionDate": null,
+              "uris": [
+                {
+                  "uri": "https://example.com/"
+                }
+              ],
+              "username": "someone@example.com"
+            },
+            "name": "Recorded login",
+            "notes": "Made-up item for fixture recording.",
+            "object": "item",
+            "passwordHistory": [],
+            "reprompt": 0,
+            "revisionDate": "2026-12-07T01:06:38.838Z",
+            "type": 1
+          }
+        ],
         "object": "list"
       },
       "success": true

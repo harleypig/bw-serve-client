@@ -2,8 +2,8 @@
   "case": "item-create-shared",
   "description": "Create a note to move into the organization.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
@@ -23,16 +23,16 @@
       "data": {
         "attachments": [],
         "collectionIds": [],
-        "creationDate": "2026-11-01T21:29:16.161Z",
+        "creationDate": "2026-12-07T01:06:39.519Z",
         "favorite": false,
         "fields": [],
-        "id": "8d798b38-2862-4b02-9071-f717ac34a7a7",
+        "id": "3907ad7b-fcf9-44f9-bc7a-2a0e3c19f686",
         "name": "Shared note",
         "notes": "Made-up note for fixture recording.",
         "object": "item",
         "passwordHistory": [],
         "reprompt": 0,
-        "revisionDate": "2026-11-01T21:29:16.162Z",
+        "revisionDate": "2026-12-07T01:06:39.520Z",
         "secureNote": {
           "type": 0
         },

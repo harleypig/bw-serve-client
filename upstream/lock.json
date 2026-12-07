@@ -5,22 +5,22 @@
     "fetched": "2026-10-31"
   },
   "cli": {
-    "release": "cli-v2026.10.1",
-    "fetched": "2026-10-31"
+    "release": "cli-v2026.11.1",
+    "fetched": "2026-12-07"
   },
   "configurators": {
     "apps/cli/src/oss-serve-configurator.ts": {
-      "commit": "fe06639c7a84d2fbbc43f2ed9ba958585bb9af73",
-      "fetched": "2026-10-31"
+      "commit": "c6ade9ab214fd97151a380c832f936b7f5da8639",
+      "fetched": "2026-12-07"
     },
     "bitwarden_license/bit-cli/src/bit-serve-configurator.ts": {
-      "commit": "afc46cc50a432961a56e051df6afd0510ee3735d",
-      "fetched": "2026-10-31"
+      "commit": "3d8d6d2d621522bf60b5e31a5bda2cb51422896a",
+      "fetched": "2026-12-07"
     }
   },
   "serve_routes": {
-    "sha256": "c45436ed64f2dc5f5e5376b77336b4eb6b58afbc88cba47bf4b109f407e2c0fa",
-    "fetched": "2026-10-31"
+    "sha256": "7a9eea284bd5eef8d9c350b21a255615d3451dca5b206d2cef5baae8fc842b61",
+    "fetched": "2026-12-07"
   },
   "watched": {
     "bitwarden/clients#22699": {

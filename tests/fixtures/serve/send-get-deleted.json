@@ -2,14 +2,14 @@
   "case": "send-get-deleted",
   "description": "Get the Send just deleted.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
     "body": null,
     "method": "GET",
-    "path": "/object/send/e3ddf71c-165d-4175-9d34-39fc88bfe073"
+    "path": "/object/send/6b155655-94d2-483d-859f-6162d0df439e"
   },
   "response": {
     "body": {

@@ -131,7 +131,7 @@ class TestFingerprint:
 
     [request] = sent
     assert (request.method, request.url.path) == ("GET", "/object/fingerprint/me")
-    assert result == "perjury-manor-both-deputy-shaking"
+    assert result == "earflap-diffuser-cardstock-hamster-affected"
 
 
 # -----------------------------------------------------------------------------

@@ -2,14 +2,14 @@
   "case": "item-delete-permanent",
   "description": "Delete the note permanently.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
     "body": null,
     "method": "DELETE",
-    "path": "/object/item/e8655327-d1a3-465e-8af5-0f8a7a861564?permanent=true"
+    "path": "/object/item/8d185f17-b4d2-4b54-8745-52b62ff56a4d?permanent=true"
   },
   "response": {
     "body": {

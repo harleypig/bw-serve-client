@@ -2,8 +2,8 @@
   "case": "folder-create-empty-name",
   "description": "Create a folder with an empty name.",
   "recorded": {
-    "cli": "2026.10.1",
-    "date": "2026-11-01",
+    "cli": "2026.11.1",
+    "date": "2026-12-06",
     "server": "vaultwarden/server:1.37.4"
   },
   "request": {
@@ -16,7 +16,7 @@
   "response": {
     "body": {
       "data": {
-        "id": "cc45985c-d1bf-40da-a375-7f0a11033285",
+        "id": "76227a3d-43f3-445a-89ff-03a38e1812c6",
         "name": "",
         "object": "folder"
       },

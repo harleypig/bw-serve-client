@@ -2,7 +2,7 @@
 
 """Check that Python comments and docstrings wrap at 78 columns.
 
-Code lines may run to yapf's 132 columns, but comments and docstrings wrap
+Code lines may run to 132 columns, but comments and docstrings wrap
 at 78 (CONVENTIONS.md). This reports every full-line comment and every
 docstring line longer than that, counting characters rather than bytes,
 and exits 1 if it found any.

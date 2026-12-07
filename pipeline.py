@@ -57,7 +57,7 @@ REPORT = ROOT / "upstream" / "change-report.md"
 CHANGELOG = ROOT / "CHANGELOG.md"
 PATCHED_SPEC = ROOT / "upstream" / "vault-management-api-fixed.json"
 GENERATED = ROOT / "bw_serve_client" / "_generated"
-FORMAT_HOOKS = ("trailing-whitespace", "end-of-file-fixer", "isort", "yapf", "pydocstringformatter")
+FORMAT_HOOKS = ("trailing-whitespace", "end-of-file-fixer", "ruff-check", "ruff-format", "pydocstringformatter")
 
 NO_CHANGE, ERROR, CHANGE = 0, 1, 2
 

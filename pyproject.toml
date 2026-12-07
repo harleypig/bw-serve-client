@@ -45,8 +45,7 @@ exclude = ["upstream/**", "codegen/**"]
 
 [tool.poetry.group.dev.dependencies]
 bandit = ">=1.7.5,<2.0.0"
-datamodel-code-generator = { version = ">=0.87.0,<0.88.0", extras = ["isort"] }
-dlint = "^0.16.0"
+datamodel-code-generator = { version = ">=0.87.0,<0.88.0", extras = ["ruff"] }
 # Security floors on transitive deps, not direct ones. Their fixed releases
 # need Python 3.11, and without this split Poetry locks the release 3.10
 # can install for 3.11-3.13 as well. The audit in security.yml ignores the
@@ -61,43 +60,22 @@ filelock = [
 ]
 flake8 = ">=4.0.0"
 flake8-aaa = "^0.17.0"
-flake8-annotations = "^3.2.0"
-flake8-annotations-complexity = "^0.1.0"
-flake8-assertive = "^2.2.0"
-flake8-bugbear = ">=24.12.12,<25.0.0"
 flake8-clean-block = "^0.1.2"
-flake8-comprehensions = "^3.17.0"
-flake8-docstrings = "^1.7.0"
 flake8-docstrings-complete = "^1.4.1"
-flake8-isort = "^6.1.2"
-flake8-logging = "^1.8.0"
 flake8-markdown = "^0.6.0"
-flake8-picky-parentheses = "^0.6.0"
-flake8-pydocstyle = "^0.2.5"
 flake8-pyprojecttoml = ">=0.0.2,<0.0.3"
-flake8-pytest-style = "^2.2.0"
-flake8-raise = "^0.0.5"
-flake8-return = "^1.2.0"
 flake8-rst-docstrings = "^0.4.0"
-flake8-secure-coding-standard = "^1.4.1"
-flake8-simplify = ">=0.22.0,<0.23.0"
-flake8-type-checking = "^3.0.0"
-flake8-typing-imports = "^1.17.0"
-flake8-unused-arguments = "^0.0.13"
-isort = ">=5.12.0,<6.0.0"
 pbr = ">=5.11.0,<6.0.0"
 pre-commit = "^4.6.2"
 pydoclint = "^0.7.3"
 pydocstringformatter = ">=0.7.0"
-pydocstyle = {extras = ["toml"], version = "^6.3.0"}
 pyright = ">=1.1.406,<2.0.0"
 requests = ">=2.25.0,<3.0.0"
+ruff = "0.17.6"
 setuptools = ">=65.0.0"
 setuptools-scm = ">=9.2.1,<10.0.0"
 tox = ">=3.9.0"
-tryceratops = "^2.4.1"
 yamllint = ">=1.37.1"
-yapf = ">=0.40.2,<1.0.0"
 
 [tool.poetry.group.test.dependencies]
 bump2version = ">=1.0.1,<2.0.0"
@@ -133,139 +111,101 @@ exclude = ["**/__pycache__"]
 pythonVersion = "3.10"
 typeCheckingMode = "basic"
 
+[tool.ruff]
+line-length = 132
+indent-width = 2
+target-version = "py310"
+
+[tool.ruff.lint]
+select = [
+  "ANN",  # flake8-annotations
+  "ARG",  # flake8-unused-arguments
+  "B",    # flake8-bugbear, the B9 opinions included
+  "C4",   # flake8-comprehensions
+  "C90",  # mccabe
+  "D",    # pydocstyle
+  "E",    # pycodestyle errors
+  "F",    # pyflakes
+  "I",    # isort
+  "LOG",  # flake8-logging
+  "PT",   # flake8-pytest-style
+  "RET",  # flake8-return
+  "RSE",  # flake8-raise
+  "S",    # flake8-bandit
+  "SIM",  # flake8-simplify
+  "TC",   # flake8-type-checking
+  "TRY",  # tryceratops
+  "W",    # pycodestyle warnings
+]
+ignore = [
+  "ANN401", # typing.Any is allowed; flake8-annotations had this rule off
+  "D107",   # __init__ methods carry no docstring; the class docstring does
+  "E501",   # the formatter wraps code lines at 132 on a best-effort basis
+  "RET505", # elif after return is often the clearer branch
+  "RET506", # elif after raise, likewise
+  "S101",   # assert is allowed; bandit skips B101 too
+  "S601",   # matches bandit's B601 skip
+  "TRY003", # long messages in raise statements often read better
+  "TRY300", # a return moved into else often reads worse
+  "TRY301", # a raise moved into an inner function adds indirection
+]
+# Codes flake8 still checks, so their noqa comments are not unknown codes.
+external = ["AAA", "CLB", "DCO", "DOC", "RST"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests run fixed commands and fixtures; bandit excludes tests too.
+"tests/*" = ["S"]
+# datamodel-code-generator gives parameter classes no docstrings.
+"bw_serve_client/_generated/models.py" = ["D101", "D204"]
+# Field and signature annotations pydantic or callers read at run time;
+# flake8-type-checking's pydantic mode exempted them.
+"bw_serve_client/folders.py" = ["TC003"]
+"bw_serve_client/resource.py" = ["TC003"]
+# bw is run from PATH on purpose; bandit's nosec comments mark both calls,
+# and ruff does not read them.
+"examples/serve_socket.py" = ["S603", "S607"]
+# The two branches build different routes' parameters; as one ternary the
+# line runs to 130 columns.
+"bw_serve_client/vault_items.py" = ["SIM108"]
+
+[tool.ruff.lint.isort]
+# isort's google profile, which the repo used before ruff.
+force-single-line = true
+single-line-exclusions = ["collections.abc", "six.moves", "typing"]
+force-sort-within-sections = true
+order-by-type = false
+case-sensitive = false
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = ["pathlib.Path", "Path"]
+
+[tool.ruff.lint.flake8-type-checking]
+runtime-evaluated-base-classes = ["pydantic.BaseModel"]
+
+# flake8 checks only the plugins ruff does not reimplement.
 [tool.flake8]
-# Match yapf configuration
 max-line-length = 132
-
-# Enable bugbear rules (B-series)
-# Enable docstrings (DOC-series)
-# Enable tryceratops rules (TRY-series)
-extend-select = ["B9","DOC","TRY"]
-
+select = ["AAA", "CLB", "DCO", "DOC", "RST"]
 extend-ignore = [
-  # indentation not multiple of 4 since we use 2-space indentation
-  "E111", "E114", "E122", "E131",
-
-  "D107",   # Conflicts with DOC301 - __init__ methods should not have docstrings
-  "D203",   # Blank line before class docstring (conflicts with pydocstringformatter)
-  "D213",   # Multi-line docstring summary on first line (conflicts with pydocstringformatter)
-  "D406",   # Section name should end with newline (conflicts with Google-style docstrings)
-  "D407",   # Missing dashed underline after section (conflicts with Google-style docstrings)
-  "D413",   # Missing blank line after last section (conflicts with pydocstringformatter)
-  "DCO010", # Conflicts with DOC301 - __init__ methods should not have docstrings
-  "E251",   # unexpected spaces around keyword/parameter equals to match yapf style
-  "PAR103", # Nope
-  "R505",   # elif after return/raise is often semantically correct
-  "R506",   # elif after raise statement is often semantically correct
+  "DCO010", # __init__ methods carry no docstring; the class docstring does
   "RST203", # Definition list formatting is often overly strict
-  "TRY003", # Long error messages in raise statements are often more readable
-  "TRY101", # Too many try blocks is often overly restrictive
-  "TRY300", # Moving returns to else blocks often reduces readability
-  "TRY301", # Abstracting raise to inner function often adds unnecessary complexity
-
-  # Basic formatting rules - disabled due to conflict with yapf formatting
-  "B950", # line too long (over 132
-  "E116", # unexpected indentation (comment)
-  "E117", # over-indented (comment)
-
-  # Work on fixing these if possible
-  "D211", # No blank lines before class docstring (conflicts with D203)
-  "E501", # line too long in favor of bugbear's B950
-
 ]
-
-
-# Per-file ignores
 per-file-ignores = [
-  # Ignore CLB100 in tests (conflicts with AAA patterns)
-  # Ignore SCS108 in tests (tests need asserts)
+  # CLB100 conflicts with the AAA pattern in tests.
   # XXX: Fix AAA violations
-  "tests/*:CLB100,SCS108,AAA01",
-  # Ignore TYP001 in generated models (type checking imports not properly guarded)
-  # Ignore D101 in generated models (parameter classes don't get docstrings from datamodel-codegen)
-  # Ignore D204 and DCO060 in generated models (docstring formatting issues from datamodel-codegen)
-  "bw_serve_client/_generated/models.py:D101,TYP001,D101,D204,DCO060,PAR101,PAR104",
+  "tests/*:CLB100,AAA01",
+  # Docstring formatting from datamodel-codegen.
+  "bw_serve_client/_generated/models.py:DCO060",
 ]
-
-# dlint
-print-dlint-linters = true
-
-# assertive
-assertive-test-pattern = "tests/**"
-
-# bugbear
-extend-immutable-calls = ["pathlib.Path","Path"]
-
-# docstrings
-docstring-convention = "pep257"
 
 # rst-docstrings: Sphinx roles used in docstrings
 rst-roles = ["class"]
-
-# logging format
-enable-extra-whitelist = true
-
-# type-checking
-type-checking-pydantic-enabled = true
-
-# unused-arguments
-unused-arguments-ignore-dunder = true
-
-# typing-imports
-min-python-version = "3.10"
-
-# mccabe
-max-complexity = 10
-
-# pyflakes
-doctests = true
-
-[tool.tryceratops]
-experimental = false
-
-[tool.isort]
-profile = "google"
-line_length = 132
-indent = "  "
-
-[tool.pydocstyle]
-convention = "google"
-# Conflicts with DOC301 - __init__ methods should not have docstrings
-add_ignore = ["D101","D107"]
-
-[tool.yapf]
-# Use PEP8 style as the base
-based_on_style = "google"
-
-# Basic formatting
-indent_width = 2
-column_limit = 132
-continuation_indent_width = 2
-
-# Whitespace and docstring settings
-allow_multiline_dictionary_keys = true
-allow_multiline_lambdas = true
-blank_line_before_class_docstring = false
-blank_line_before_module_docstring = true
-indent_dictionary_value = true
-spaces_before_comment = 2
-
-# Bracket handling
-coalesce_brackets = true
-dedent_closing_brackets = true
-align_closing_bracket_with_visual_indent = false
-split_before_closing_bracket = true
-
-# Line splitting behavior
-split_before_arithmetic_operator = true
-split_before_dict_set_generator = true
-split_before_first_argument = true
-split_before_named_assigns = true
-split_before_expression_after_opening_paren = false
-split_penalty_after_opening_bracket = 0
-split_penalty_after_unary_operator = 10000
-split_penalty_for_added_line_split = 30
-split_penalty_excess_character = 7000
 
 [tool.tox]
 requires = ["tox>=4.21"]
@@ -281,7 +221,7 @@ commands_pre = [["poetry", "install", "--only", "main,test"]]
 commands = [["pytest", { replace = "posargs", extend = true }]]
 
 [tool.tox.env.lint]
-description = "Run the pre-commit check config (flake8, pyright and the rest)"
+description = "Run the pre-commit check config (ruff, flake8, pyright and the rest)"
 base_python = ["python3.12"]
 # pre-commit comes from the lock with the rest of the dev group, so the
 # version CI runs cannot drift from the locked one.
@@ -335,8 +275,8 @@ skips = [
 ]
 
 [tool.datamodel-codegen]
-# XXX: custom-formatters to mimic pre-commit fix config
-formatters = ["isort"]
+# The pre-commit fix hooks run over the output again (pipeline.py build).
+formatters = ["ruff-check", "ruff-format"]
 input = "upstream/vault-management-api-fixed.json"
 input-file-type = "openapi"
 output = "bw_serve_client/_generated/models.py"

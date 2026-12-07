@@ -29,8 +29,8 @@ ALLOWED: dict[str, frozenset[str]] = {
   "end-of-file-fixer": frozenset({"repo", "rev", "name", "language", "entry", "args", "types"}),
   # ``poetry check --lock`` against ``poetry lock``.
   "poetry-lock": frozenset({"name", "entry"}),
-  "isort": frozenset({"args"}),
-  "yapf": frozenset({"args"}),
+  "ruff-check": frozenset({"args"}),
+  "ruff-format": frozenset({"args"}),
   "pydocstringformatter": frozenset({"args", "entry"}),
   "markdownlint": frozenset({"args"}),
 }

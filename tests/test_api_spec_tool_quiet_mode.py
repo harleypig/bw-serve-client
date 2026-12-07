@@ -30,7 +30,18 @@ class TestQuietModeFunctionality:
           "get": {
             "tags": ["users"],
             "summary": "Get users",
-            "responses": {"200": {"description": "Success", "content": {"application/json": {"schema": {"type": "array"}}}}},
+            "responses": {
+              "200": {
+                "description": "Success",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "array",
+                    },
+                  },
+                },
+              },
+            },
           }
         }
       },
@@ -38,7 +49,7 @@ class TestQuietModeFunctionality:
 
   def test_analyze_command_quiet_mode(self: "TestQuietModeFunctionality") -> None:
     """Test analyze command in quiet mode."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
       json.dump(self.sample_swagger_data, f)
       temp_file = f.name
 
@@ -46,9 +57,9 @@ class TestQuietModeFunctionality:
       result = subprocess.run(
         [  # act
           sys.executable,
-          os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-          "analyze",
-          "-q",
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'analyze',
+          '-q',
           temp_file,
         ],
         capture_output=True,
@@ -72,7 +83,7 @@ class TestQuietModeFunctionality:
 
   def test_analyze_command_verbose_mode(self: "TestQuietModeFunctionality") -> None:
     """Test analyze command in verbose mode (default)."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
       json.dump(self.sample_swagger_data, f)
       temp_file = f.name
 
@@ -80,8 +91,8 @@ class TestQuietModeFunctionality:
       result = subprocess.run(
         [  # act
           sys.executable,
-          os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-          "analyze",
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'analyze',
           temp_file,
         ],
         capture_output=True,
@@ -101,22 +112,22 @@ class TestQuietModeFunctionality:
 
   def test_extract_command_quiet_mode(self: "TestQuietModeFunctionality") -> None:
     """Test extract command in quiet mode."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
       json.dump(self.sample_swagger_data, f)
       temp_file = f.name
 
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as output_file:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False) as output_file:
       output_path = output_file.name
 
     try:
       result = subprocess.run(
         [  # act
           sys.executable,
-          os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-          "extract",
-          "-q",
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'extract',
+          '-q',
           temp_file,
-          "-o",
+          '-o',
           output_path,
         ],
         capture_output=True,
@@ -139,21 +150,21 @@ class TestQuietModeFunctionality:
 
   def test_extract_command_verbose_mode(self: "TestQuietModeFunctionality") -> None:
     """Test extract command in verbose mode (default)."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
       json.dump(self.sample_swagger_data, f)
       temp_file = f.name
 
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as output_file:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False) as output_file:
       output_path = output_file.name
 
     try:
       result = subprocess.run(
         [  # act
           sys.executable,
-          os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-          "extract",
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'extract',
           temp_file,
-          "-o",
+          '-o',
           output_path,
         ],
         capture_output=True,
@@ -179,7 +190,7 @@ class TestExitCodes:
     """Test that successful operations return exit code 0."""
     sample_data = {"openapi": "3.0.0", "info": {"title": "Test API", "version": "1.0.0"}, "paths": {}}
 
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
       json.dump(sample_data, f)
       temp_file = f.name
 
@@ -187,8 +198,8 @@ class TestExitCodes:
       result = subprocess.run(
         [  # act
           sys.executable,
-          os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-          "analyze",
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'analyze',
           temp_file,
         ],
         capture_output=True,
@@ -205,9 +216,9 @@ class TestExitCodes:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-        "analyze",
-        "nonexistent.json",
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'analyze',
+        'nonexistent.json',
       ],
       capture_output=True,
       text=True,
@@ -220,10 +231,10 @@ class TestExitCodes:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-        "analyze",
-        "-q",
-        "nonexistent.json",
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'analyze',
+        '-q',
+        'nonexistent.json',
       ],
       capture_output=True,
       text=True,
@@ -236,7 +247,7 @@ class TestExitCodes:
 
   def test_analysis_error_exit_code_invalid_json(self: "TestExitCodes") -> None:
     """Test that invalid JSON errors return exit code 2."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
       f.write("invalid json content")
       temp_file = f.name
 
@@ -244,8 +255,8 @@ class TestExitCodes:
       result = subprocess.run(
         [  # act
           sys.executable,
-          os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-          "analyze",
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'analyze',
           temp_file,
         ],
         capture_output=True,
@@ -259,7 +270,7 @@ class TestExitCodes:
 
   def test_analysis_error_exit_code_quiet_mode(self: "TestExitCodes") -> None:
     """Test that invalid JSON errors return exit code 2 in quiet mode."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
       f.write("invalid json content")
       temp_file = f.name
 
@@ -267,9 +278,9 @@ class TestExitCodes:
       result = subprocess.run(
         [  # act
           sys.executable,
-          os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-          "analyze",
-          "-q",
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'analyze',
+          '-q',
           temp_file,
         ],
         capture_output=True,
@@ -286,7 +297,7 @@ class TestExitCodes:
 
   def test_analysis_error_exit_code_non_dict_json(self: "TestExitCodes") -> None:
     """Test that non-dictionary JSON errors return exit code 3."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
       json.dump(["not", "a", "dict"], f)
       temp_file = f.name
 
@@ -294,8 +305,8 @@ class TestExitCodes:
       result = subprocess.run(
         [  # act
           sys.executable,
-          os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-          "analyze",
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'analyze',
           temp_file,
         ],
         capture_output=True,
@@ -312,7 +323,7 @@ class TestExitCodes:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
       ],
       capture_output=True,
       text=True,
@@ -325,8 +336,8 @@ class TestExitCodes:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-        "invalid_command",
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'invalid_command',
       ],
       capture_output=True,
       text=True,
@@ -339,8 +350,8 @@ class TestExitCodes:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-        "--help",
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        '--help',
       ],
       capture_output=True,
       text=True,
@@ -353,9 +364,9 @@ class TestExitCodes:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-        "analyze",
-        "--help",
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'analyze',
+        '--help',
       ],
       capture_output=True,
       text=True,
@@ -372,10 +383,10 @@ class TestQuietModeErrorHandling:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-        "analyze",
-        "-q",
-        "nonexistent.json",
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'analyze',
+        '-q',
+        'nonexistent.json',
       ],
       capture_output=True,
       text=True,
@@ -387,7 +398,7 @@ class TestQuietModeErrorHandling:
 
   def test_quiet_mode_suppresses_json_error_messages(self: "TestQuietModeErrorHandling") -> None:
     """Test that quiet mode suppresses JSON error messages."""
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
       f.write("invalid json")
       temp_file = f.name
 
@@ -395,9 +406,9 @@ class TestQuietModeErrorHandling:
       result = subprocess.run(
         [  # act
           sys.executable,
-          os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-          "analyze",
-          "-q",
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'analyze',
+          '-q',
           temp_file,
         ],
         capture_output=True,
@@ -416,9 +427,9 @@ class TestQuietModeErrorHandling:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-        "analyze",
-        "nonexistent.json",
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'analyze',
+        'nonexistent.json',
       ],
       capture_output=True,
       text=True,
@@ -435,22 +446,22 @@ class TestQuietModeErrorHandling:
       "paths": {"/test": {"get": {"responses": {"200": {"description": "Success"}}}}},
     }
 
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
       json.dump(sample_data, f)
       temp_file = f.name
 
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".txt", delete=False) as output_file:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.txt', delete=False) as output_file:
       output_path = output_file.name
 
     try:
       result = subprocess.run(
         [  # act
           sys.executable,
-          os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-          "extract",
-          "-q",
+          os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+          'extract',
+          '-q',
           temp_file,
-          "-o",
+          '-o',
           output_path,
         ],
         capture_output=True,
@@ -461,7 +472,7 @@ class TestQuietModeErrorHandling:
       assert os.path.exists(output_path)
 
       # Verify the file was created and has content
-      with open(output_path, "r") as f:
+      with open(output_path, 'r') as f:
         content = f.read()
         assert len(content) > 0
 
@@ -471,5 +482,5 @@ class TestQuietModeErrorHandling:
         os.unlink(output_path)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
   pytest.main([__file__])

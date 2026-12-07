@@ -63,7 +63,7 @@ class TestApiClient:
     client = ApiClient(user_agent="MyApp/2.0.0")  # act
 
     # Assert
-    assert client.session.headers["User-Agent"] == "MyApp/2.0.0"
+    assert client.session.headers['User-Agent'] == "MyApp/2.0.0"
 
   def test_init_default_user_agent(self: "TestApiClient") -> None:
     """Test ApiClient initialization with default user agent."""
@@ -72,7 +72,7 @@ class TestApiClient:
     client = ApiClient()  # act
 
     # Assert
-    assert client.session.headers["User-Agent"] == "bw-serve-client/0.1.1"
+    assert client.session.headers['User-Agent'] == "bw-serve-client/0.1.1"
 
   def test_init_with_individual_parameters(self: "TestApiClient") -> None:
     """Test ApiClient initialization with individual parameters."""
@@ -662,8 +662,18 @@ class TestApiClient:
     """Test serialization integration with POST request."""
     client = make_client(json_body={"created": True})
     complex_data = {
-      "user": {"name": "Test User", "settings": {"theme": "dark", "notifications": True}, "tags": ["admin", "user"]},
-      "metadata": {"created_at": "2023-01-01T00:00:00Z", "version": 1},
+      "user": {
+        "name": "Test User",
+        "settings": {
+          "theme": "dark",
+          "notifications": True,
+        },
+        "tags": ["admin", "user"],
+      },
+      "metadata": {
+        "created_at": "2023-01-01T00:00:00Z",
+        "version": 1,
+      },
     }
 
     result = client.post("/users", data=complex_data)  # act
@@ -729,7 +739,7 @@ class TestApiClient:
     assert "Query parameters: ['folderid', 'search']" in caplog.messages
     assert "first-national-bank" not in caplog.text
 
-  @patch("bw_serve_client.api_client.ApiClient._serialize_data")
+  @patch('bw_serve_client.api_client.ApiClient._serialize_data')
   def test_serialize_data_called_in_post(self: "TestApiClient", mock_serialize: Mock, make_client: MakeClient) -> None:
     """Test that _serialize_data is called during POST requests."""
     mock_serialize.return_value = {"name": "test"}
@@ -740,7 +750,7 @@ class TestApiClient:
 
     mock_serialize.assert_called_once_with(data, "application/json")
 
-  @patch("bw_serve_client.api_client.ApiClient._serialize_data")
+  @patch('bw_serve_client.api_client.ApiClient._serialize_data')
   def test_serialize_data_called_in_put(self: "TestApiClient", mock_serialize: Mock, make_client: MakeClient) -> None:
     """Test that _serialize_data is called during PUT requests."""
     mock_serialize.return_value = {"name": "updated"}
@@ -839,7 +849,7 @@ class TestApiClientConnection:
 
   def test_default_transport_retries_connections(self: "TestApiClientConnection", mocker: MockerFixture) -> None:
     """The default transport retries failed connections max_retries times."""
-    transport = mocker.patch("bw_serve_client.api_client.httpx.HTTPTransport", return_value=httpx.MockTransport(_ok))
+    transport = mocker.patch('bw_serve_client.api_client.httpx.HTTPTransport', return_value=httpx.MockTransport(_ok))
 
     ApiClient(max_retries=5)  # act
 
@@ -847,7 +857,7 @@ class TestApiClientConnection:
 
   def test_socket_transport(self: "TestApiClientConnection", mocker: MockerFixture) -> None:
     """A unix:// base_url builds a socket transport with the retry count."""
-    transport = mocker.patch("bw_serve_client.api_client.httpx.HTTPTransport", return_value=httpx.MockTransport(_ok))
+    transport = mocker.patch('bw_serve_client.api_client.httpx.HTTPTransport', return_value=httpx.MockTransport(_ok))
 
     client = ApiClient(base_url="unix:///run/bw.sock", port=8123, max_retries=2)  # act
 
@@ -904,7 +914,7 @@ class TestApiClientConnection:
     The error names the cause, and nothing is sent.
     """
     handler = mocker.Mock(side_effect=_ok)
-    mocker.patch("bw_serve_client.api_client.httpx.HTTPTransport", return_value=httpx.MockTransport(handler))
+    mocker.patch('bw_serve_client.api_client.httpx.HTTPTransport', return_value=httpx.MockTransport(handler))
     client = ApiClient(base_url=f"unix://{socket_path}")
     expected = rf"is {len(socket_path.encode())} bytes, longer than the {_SUN_PATH_SIZE - 1} bytes an AF_UNIX"
 
@@ -931,7 +941,7 @@ class TestApiClientConnection:
   def test_longest_socket_path_is_used(self: "TestApiClientConnection", mocker: MockerFixture) -> None:
     """A socket path one byte under sun_path's size is sent (#172)."""
     socket_path = "/" + "x" * (_SUN_PATH_SIZE - 2)
-    transport = mocker.patch("bw_serve_client.api_client.httpx.HTTPTransport", return_value=httpx.MockTransport(_ok))
+    transport = mocker.patch('bw_serve_client.api_client.httpx.HTTPTransport', return_value=httpx.MockTransport(_ok))
 
     result = ApiClient(base_url=f"unix://{socket_path}").get("/status")  # act
 

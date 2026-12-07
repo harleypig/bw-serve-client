@@ -40,8 +40,26 @@ def spec() -> Dict[str, Any]:
         "post": {
           "summary": "Add a folder.",
           "description": LONG,
-          "requestBody": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/folder"}}}},
-          "responses": {"200": {"content": {"application/json": {"schema": {"$ref": "#/components/schemas/status"}}}}},
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/folder",
+                },
+              },
+            },
+          },
+          "responses": {
+            "200": {
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/status",
+                  },
+                },
+              },
+            },
+          },
         },
         "x-ignored": {},
       },
@@ -53,7 +71,18 @@ def spec() -> Dict[str, Any]:
           ],
           "responses": {
             "200": {
-              "content": {"application/json": {"schema": {"title": "DeletedSchema", "properties": {"ok": {"type": "boolean"}}}}}
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "title": "DeletedSchema",
+                    "properties": {
+                      "ok": {
+                        "type": "boolean",
+                      },
+                    },
+                  },
+                },
+              },
             }
           },
         }
@@ -65,7 +94,14 @@ def spec() -> Dict[str, Any]:
         "status": {
           "title": "StatusSchema",
           "properties": {
-            "data": {"title": "StatusDataSchema", "properties": {"template": {"$ref": "#/components/schemas/status"}}}
+            "data": {
+              "title": "StatusDataSchema",
+              "properties": {
+                "template": {
+                  "$ref": "#/components/schemas/status",
+                },
+              },
+            },
           },
         },
       }
@@ -156,7 +192,7 @@ class TestRoutes:
     assert max(len(line) for line in source.splitlines()) <= 132
 
   @pytest.mark.parametrize(
-    "text", ["", "short", LONG, "a" * 300, "line one\nline two " * 20, "a\tb " * 40, "\n" * 100, 'it\'s \\ "q" ' * 30]
+    "text", ["", "short", LONG, "a" * 300, "line one\nline two " * 20, "a\tb " * 40, "\n" * 100, "it's \\ \"q\" " * 30]
   )
   def test_literal_is_exact_and_fits(self: TestRoutes, text: str) -> None:
     """Any string, tabs and escapes too, evaluates back to itself.
@@ -170,7 +206,7 @@ class TestRoutes:
 
   def test_splits_between_words(self: TestRoutes) -> None:
     """Text of short words, escapes included, splits only at whitespace."""
-    chunks = generate._chunks('it\'s \\ "q" ' * 30)  # noqa: SF01 - the splitting rule is what is under test.
+    chunks = generate._chunks("it's \\ \"q\" " * 30)  # noqa: SF01 - the splitting rule is what is under test.
 
     assert len(chunks) > 1
     assert all(chunk.endswith(" ") for chunk in chunks[:-1])

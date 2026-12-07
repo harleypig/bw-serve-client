@@ -116,6 +116,11 @@ line-length = 132
 indent-width = 2
 target-version = "py310"
 
+[tool.ruff.format]
+# The code base mixes quote styles; yapf never changed them, and neither
+# double nor single would without churning hundreds of lines.
+quote-style = "preserve"
+
 [tool.ruff.lint]
 select = [
   "ANN",  # flake8-annotations

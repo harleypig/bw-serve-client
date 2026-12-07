@@ -149,7 +149,7 @@ class TestDocstrings:
   def test_allowed_line(self: TestDocstrings) -> None:
     """A line in ``ALLOWED`` passes wherever it sits."""
     allowed = next(iter(check_wrap.ALLOWED))
-    source = f'class C:\n  def f(self):\n    {allowed}\n    """\n'
+    source = f"class C:\n  def f(self):\n    {allowed}\n    \"\"\"\n"
 
     assert len(source.splitlines()[2]) > check_wrap.LIMIT
     assert findings(source) == []

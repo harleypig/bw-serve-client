@@ -22,8 +22,8 @@ class TestCommandLineInterface:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-        "--help",
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        '--help',
       ],
       capture_output=True,
       text=True,
@@ -37,9 +37,9 @@ class TestCommandLineInterface:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-        "analyze",
-        "--help",
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'analyze',
+        '--help',
       ],
       capture_output=True,
       text=True,
@@ -53,9 +53,9 @@ class TestCommandLineInterface:
     result = subprocess.run(
       [  # act
         sys.executable,
-        os.path.join(os.path.dirname(__file__), "..", "upstream", "api-spec-tool.py"),
-        "extract",
-        "--help",
+        os.path.join(os.path.dirname(__file__), '..', 'upstream', 'api-spec-tool.py'),
+        'extract',
+        '--help',
       ],
       capture_output=True,
       text=True,
@@ -79,7 +79,7 @@ class TestLoadAndAnalyzeErrors:
       self.tool.load_json_file("nonexistent.json", "test file")
 
     # Test with invalid JSON
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
       f.write("invalid json")
       temp_file = f.name
     try:
@@ -89,7 +89,7 @@ class TestLoadAndAnalyzeErrors:
       os.unlink(temp_file)
 
     # Test with non-dictionary JSON
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
       json.dump(["not", "a", "dict"], f)
       temp_file = f.name
     try:
@@ -102,27 +102,27 @@ class TestLoadAndAnalyzeErrors:
     """Test edge cases and boundary conditions."""
     # Test with empty spec
     empty_spec = {"openapi": "3.0.0", "info": {"title": "Empty", "version": "1.0.0"}}
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:  # act
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:  # act
       json.dump(empty_spec, f)
       temp_file = f.name
     try:
       analysis = self.tool.analyze_api_structure(temp_file)
-      assert analysis["tags"] == []
-      assert analysis["error_codes"] == []
+      assert analysis['tags'] == []
+      assert analysis['error_codes'] == []
     finally:
       os.unlink(temp_file)
 
     # Test with minimal valid spec
     minimal_spec = {"openapi": "3.0.0", "info": {"title": "Minimal", "version": "1.0.0"}, "paths": {}}
-    with tempfile.NamedTemporaryFile(mode="w", suffix=".json", delete=False) as f:
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.json', delete=False) as f:
       json.dump(minimal_spec, f)
       temp_file = f.name
     try:
       analysis = self.tool.analyze_api_structure(temp_file)
-      assert analysis["api_info"]["title"] == "Minimal"
+      assert analysis['api_info']['title'] == "Minimal"
     finally:
       os.unlink(temp_file)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
   pytest.main([__file__])

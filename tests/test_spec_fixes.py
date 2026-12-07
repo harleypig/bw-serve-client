@@ -113,7 +113,20 @@ class TestOperations:
     """
     patched, problems = apply({"op": "append", "path": PARAMS, "value": {"name": "search"}})
     _, taken = apply(
-      {"op": "append", "path": PARAMS, "value": {"name": "search"}}, {"op": "append", "path": PARAMS, "value": {"name": "search"}}
+      {
+        "op": "append",
+        "path": PARAMS,
+        "value": {
+          "name": "search",
+        },
+      },
+      {
+        "op": "append",
+        "path": PARAMS,
+        "value": {
+          "name": "search",
+        },
+      },
     )
 
     assert problems == []

@@ -104,7 +104,7 @@ class APISpecTool:
     """
     self._debug(f"Loading {description}: {file_path}")
     try:
-      with open(file_path, "r", encoding="utf-8") as f:
+      with open(file_path, 'r', encoding='utf-8') as f:
         data = json.load(f)
 
     except FileNotFoundError as e:
@@ -149,18 +149,18 @@ class APISpecTool:
     response_patterns: Dict[str, Set[str]] = {}
 
     analysis: Dict[str, Any] = {
-      "api_info": {},
-      "authentication": {},
-      "server_info": {},
-      "response_patterns": response_patterns,
-      "error_codes": error_codes,
-      "data_models": {},
-      "parameter_patterns": {},
-      "request_body_patterns": {},
-      "tags": tags,
-      "endpoint_categories": {},
-      "examples": {},
-      "validation_rules": {},
+      'api_info': {},
+      'authentication': {},
+      'server_info': {},
+      'response_patterns': response_patterns,
+      'error_codes': error_codes,
+      'data_models': {},
+      'parameter_patterns': {},
+      'request_body_patterns': {},
+      'tags': tags,
+      'endpoint_categories': {},
+      'examples': {},
+      'validation_rules': {},
     }
 
     self._extract_api_info(data, analysis)
@@ -177,15 +177,15 @@ class APISpecTool:
     """Extract API information from the spec."""
     self._debug("Extracting API info from spec")
 
-    if "info" in data:
-      info_data = data["info"]
+    if 'info' in data:
+      info_data = data['info']
       self._debug(f"Found info section with keys: {list(info_data.keys())}")
 
-      analysis["api_info"] = {
-        "title": info_data.get("title", ""),
-        "description": info_data.get("description", ""),
-        "version": info_data.get("version", ""),
-        "openapi_version": data.get("openapi", ""),
+      analysis['api_info'] = {
+        'title': info_data.get('title', ''),
+        'description': info_data.get('description', ''),
+        'version': info_data.get('version', ''),
+        'openapi_version': data.get('openapi', ''),
       }
 
       self._debug(f"Extracted API info: {analysis['api_info']}")
@@ -198,17 +198,17 @@ class APISpecTool:
     """Extract authentication information from the spec."""
     self._debug("Extracting authentication info from spec")
 
-    if "security" in data:
+    if 'security' in data:
       self._debug(f"Found security section: {data['security']}")
-      analysis["authentication"] = data["security"]
+      analysis['authentication'] = data['security']
 
     else:
       self._debug("No 'security' section found in spec")
 
-    if "components" in data and "securitySchemes" in data["components"]:
-      schemes = data["components"]["securitySchemes"]
+    if 'components' in data and 'securitySchemes' in data['components']:
+      schemes = data['components']['securitySchemes']
       self._debug(f"Found security schemes: {list(schemes.keys())}")
-      analysis["authentication"]["schemes"] = schemes
+      analysis['authentication']['schemes'] = schemes
 
     else:
       self._debug("No security schemes found in components")
@@ -218,26 +218,26 @@ class APISpecTool:
     """Extract server information from the spec."""
     self._debug("Extracting server info from spec")
 
-    if "servers" in data:
+    if 'servers' in data:
       # Convert servers list to a more readable format
-      servers = data["servers"]
+      servers = data['servers']
       self._debug(f"Found servers section with {len(servers) if isinstance(servers, list) else 'non-list'} entries")
 
       if isinstance(servers, list) and len(servers) > 0:
-        primary_url = servers[0].get("url", "") if isinstance(servers[0], dict) else str(servers[0])
+        primary_url = servers[0].get('url', '') if isinstance(servers[0], dict) else str(servers[0])
         self._debug(f"Primary server URL: {primary_url}")
-        analysis["server_info"] = {"servers": servers, "primary_url": primary_url, "count": len(servers)}
+        analysis['server_info'] = {'servers': servers, 'primary_url': primary_url, 'count': len(servers)}
 
       else:
         self._debug("Servers list is empty or not a list")
-        analysis["server_info"] = {"servers": servers}
+        analysis['server_info'] = {'servers': servers}
 
-    elif "host" in data:
+    elif 'host' in data:
       self._debug("Using legacy host/basePath format")
-      analysis["server_info"] = {
-        "host": data.get("host", ""),
-        "basePath": data.get("basePath", ""),
-        "schemes": data.get("schemes", []),
+      analysis['server_info'] = {
+        'host': data.get('host', ''),
+        'basePath': data.get('basePath', ''),
+        'schemes': data.get('schemes', []),
       }
 
     else:
@@ -255,11 +255,11 @@ class APISpecTool:
     """Analyze API paths and extract patterns."""
     self._debug("Analyzing API paths")
 
-    if "paths" not in data:
+    if 'paths' not in data:
       self._debug("No 'paths' section found in spec")
       return
 
-    paths = data["paths"]
+    paths = data['paths']
     self._debug(f"Found {len(paths)} paths to analyze")
     endpoint_count = 0
 
@@ -267,7 +267,7 @@ class APISpecTool:
       self._debug(f"Processing path: {path}")
 
       for method, details in methods.items():
-        if method.upper() in ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"]:
+        if method.upper() in ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS']:
           self._debug(f"  Processing {method.upper()} method")
           self._process_endpoint(path, method, details, analysis, error_codes, tags, response_patterns)
           endpoint_count += 1
@@ -289,8 +289,8 @@ class APISpecTool:
     self._debug(f"    Processing endpoint: {method.upper()} {path}")
 
     # Extract tags
-    if "tags" in details:
-      tags.update(details["tags"])
+    if 'tags' in details:
+      tags.update(details['tags'])
 
     # Extract parameters
     self._extract_parameters(details, analysis)
@@ -304,39 +304,39 @@ class APISpecTool:
   # ---------------------------------------------------------------------------
   def _extract_parameters(self: "APISpecTool", details: Dict[str, Any], analysis: Dict[str, Any]) -> None:
     """Extract parameter information from endpoint details."""
-    if "parameters" not in details:
+    if 'parameters' not in details:
       return
 
-    for param in details["parameters"]:
+    for param in details['parameters']:
       param_info = {
-        "name": param.get("name", ""),
-        "in": param.get("in", ""),
-        "required": param.get("required", False),
-        "type": param.get("schema", {}).get("type", ""),
-        "format": param.get("schema", {}).get("format", ""),
-        "description": param.get("description", ""),
+        'name': param.get('name', ''),
+        'in': param.get('in', ''),
+        'required': param.get('required', False),
+        'type': param.get('schema', {}).get('type', ''),
+        'format': param.get('schema', {}).get('format', ''),
+        'description': param.get('description', ''),
       }
 
-      if param_info["in"] not in analysis["parameter_patterns"]:
-        analysis["parameter_patterns"][param_info["in"]] = []
+      if param_info['in'] not in analysis['parameter_patterns']:
+        analysis['parameter_patterns'][param_info['in']] = []
 
-      analysis["parameter_patterns"][param_info["in"]].append(param_info)
+      analysis['parameter_patterns'][param_info['in']].append(param_info)
 
   # ---------------------------------------------------------------------------
   def _extract_request_body_patterns(
     self: "APISpecTool", path: str, method: str, details: Dict[str, Any], analysis: Dict[str, Any]
   ) -> None:
     """Extract request body patterns from endpoint details."""
-    if "requestBody" not in details:
+    if 'requestBody' not in details:
       return
 
-    req_body = details["requestBody"]
-    content_types = list(req_body.get("content", {}).keys())
+    req_body = details['requestBody']
+    content_types = list(req_body.get('content', {}).keys())
 
-    analysis["request_body_patterns"][f"{method.upper()} {path}"] = {
-      "content_types": content_types,
-      "required": req_body.get("required", False),
-      "description": req_body.get("description", ""),
+    analysis['request_body_patterns'][f"{method.upper()} {path}"] = {
+      'content_types': content_types,
+      'required': req_body.get('required', False),
+      'description': req_body.get('description', ''),
     }
 
   # ---------------------------------------------------------------------------
@@ -350,14 +350,14 @@ class APISpecTool:
     response_patterns: Dict[str, Set[str]],
   ) -> None:
     """Extract response patterns from endpoint details."""
-    if "responses" not in details:
+    if 'responses' not in details:
       return
 
-    for status_code, response in details["responses"].items():
+    for status_code, response in details['responses'].items():
       error_codes.add(status_code)
 
-      if "content" in response:
-        content_types = list(response["content"].keys())
+      if 'content' in response:
+        content_types = list(response['content'].keys())
 
         if status_code not in response_patterns:
           response_patterns[status_code] = set()
@@ -365,28 +365,28 @@ class APISpecTool:
         response_patterns[status_code].update(content_types)
 
         # Extract examples
-        for content_type, content_info in response["content"].items():
-          if "example" in content_info:
+        for content_type, content_info in response['content'].items():
+          if 'example' in content_info:
             example_key = f"{method.upper()} {path} {status_code}"
-            analysis["examples"][example_key] = {"content_type": content_type, "example": content_info["example"]}
+            analysis['examples'][example_key] = {'content_type': content_type, 'example': content_info['example']}
 
   # ---------------------------------------------------------------------------
   def _analyze_schemas(self: "APISpecTool", data: Dict[str, Any], analysis: Dict[str, Any]) -> None:
     """Analyze data schemas from the spec."""
     self._debug("Analyzing data schemas")
 
-    if "components" in data and "schemas" in data["components"]:
-      schemas = data["components"]["schemas"]
+    if 'components' in data and 'schemas' in data['components']:
+      schemas = data['components']['schemas']
       self._debug(f"Found {len(schemas)} schemas to analyze")
 
       for schema_name, schema_def in schemas.items():
         self._debug(f"  Analyzing schema: {schema_name}")
 
-        analysis["data_models"][schema_name] = {
-          "type": schema_def.get("type", "object"),
-          "properties": schema_def.get("properties", {}),
-          "required": schema_def.get("required", []),
-          "description": schema_def.get("description", ""),
+        analysis['data_models'][schema_name] = {
+          'type': schema_def.get('type', 'object'),
+          'properties': schema_def.get('properties', {}),
+          'required': schema_def.get('required', []),
+          'description': schema_def.get('description', ''),
         }
 
     else:
@@ -404,11 +404,11 @@ class APISpecTool:
         tags: Set of tags found in the API.
         response_patterns: Status codes mapped to sets of response patterns.
     """
-    analysis["error_codes"] = sorted(error_codes)
-    analysis["tags"] = sorted(tags)
+    analysis['error_codes'] = sorted(error_codes)
+    analysis['tags'] = sorted(tags)
 
     for status_code in response_patterns:
-      analysis["response_patterns"][status_code] = sorted(response_patterns[status_code])
+      analysis['response_patterns'][status_code] = sorted(response_patterns[status_code])
 
   # ---------------------------------------------------------------------------
   def print_analysis(self: "APISpecTool", analysis: Dict[str, Any]) -> None:
@@ -443,7 +443,7 @@ class APISpecTool:
     print("\n📋 API INFORMATION:")
     print("-" * 40)
 
-    for key, value in analysis["api_info"].items():
+    for key, value in analysis['api_info'].items():
       print(f"  {key}: {value}")
 
   # ---------------------------------------------------------------------------
@@ -452,8 +452,8 @@ class APISpecTool:
     print("\n🔐 AUTHENTICATION:")
     print("-" * 40)
 
-    if analysis["authentication"]:
-      for key, value in analysis["authentication"].items():
+    if analysis['authentication']:
+      for key, value in analysis['authentication'].items():
         print(f"  {key}: {value}")
 
     else:
@@ -466,8 +466,8 @@ class APISpecTool:
     print("\n🌐 SERVER CONFIGURATION:")
     print("-" * 40)
 
-    if analysis["server_info"]:
-      for key, value in analysis["server_info"].items():
+    if analysis['server_info']:
+      for key, value in analysis['server_info'].items():
         print(f"  {key}: {value}")
 
     else:
@@ -480,7 +480,7 @@ class APISpecTool:
     print("\n📤 RESPONSE PATTERNS:")
     print("-" * 40)
 
-    for status_code, content_types in analysis["response_patterns"].items():
+    for status_code, content_types in analysis['response_patterns'].items():
       print(f"  {status_code}: {', '.join(content_types)}")
 
   # ---------------------------------------------------------------------------
@@ -489,7 +489,7 @@ class APISpecTool:
     print("\n❌ ERROR CODES:")
     print("-" * 40)
 
-    for code in analysis["error_codes"]:
+    for code in analysis['error_codes']:
       print(f"  {code}")
 
   # ---------------------------------------------------------------------------
@@ -498,7 +498,7 @@ class APISpecTool:
     print("\n🏷️  API CATEGORIES (TAGS):")
     print("-" * 40)
 
-    for tag in analysis["tags"]:
+    for tag in analysis['tags']:
       print(f"  - {tag}")
 
   # ---------------------------------------------------------------------------
@@ -507,7 +507,7 @@ class APISpecTool:
     print("\n📝 PARAMETER PATTERNS:")
     print("-" * 40)
 
-    for param_type, params in analysis["parameter_patterns"].items():
+    for param_type, params in analysis['parameter_patterns'].items():
       print(f"  {param_type.upper()} parameters:")
 
       for param in params[:5]:  # Show first 5 examples
@@ -522,7 +522,7 @@ class APISpecTool:
     print("\n📦 REQUEST BODY PATTERNS:")
     print("-" * 40)
 
-    for endpoint, body_info in list(analysis["request_body_patterns"].items())[:5]:
+    for endpoint, body_info in list(analysis['request_body_patterns'].items())[:5]:
       print(f"  {endpoint}:")
       print(f"    Content-Types: {', '.join(body_info['content_types'])}")
       print(f"    Required: {body_info['required']}")
@@ -533,17 +533,17 @@ class APISpecTool:
     print("\n🏗️  DATA MODELS (SCHEMAS):")
     print("-" * 40)
 
-    for model_name, model_info in list(analysis["data_models"].items())[:10]:
+    for model_name, model_info in list(analysis['data_models'].items())[:10]:
       print(f"  {model_name}:")
       print(f"    Type: {model_info['type']}")
 
-      if model_info["properties"]:
-        prop_count = len(model_info["properties"])
+      if model_info['properties']:
+        prop_count = len(model_info['properties'])
         print(f"    Properties: {prop_count} fields")
 
         # Show a few key properties
-        for prop_name, prop_info in list(model_info["properties"].items())[:3]:
-          prop_type = prop_info.get("type", "unknown")
+        for prop_name, prop_info in list(model_info['properties'].items())[:3]:
+          prop_type = prop_info.get('type', 'unknown')
           print(f"      - {prop_name}: {prop_type}")
 
         if prop_count > 3:
@@ -559,7 +559,7 @@ class APISpecTool:
     print("\n💡 KEY EXAMPLES:")
     print("-" * 40)
 
-    for example_key, example_info in list(analysis["examples"].items())[:3]:
+    for example_key, example_info in list(analysis['examples'].items())[:3]:
       print(f"  {example_key}:")
       print(f"    Content-Type: {example_info['content_type']}")
       print(f"    Example: {str(example_info['example'])[:100]}...")
@@ -586,29 +586,29 @@ class APISpecTool:
     data = self.load_json_file(swagger_file, "swagger file")
     routes: List[Dict[str, Any]] = []
 
-    if "paths" not in data:
+    if 'paths' not in data:
       self._debug("No 'paths' section found in swagger file")
       print("Error: No 'paths' section found in swagger file.", file=sys.stderr)
       return routes
 
-    paths = data["paths"]
+    paths = data['paths']
     self._debug(f"Found {len(paths)} paths to extract routes from")
 
     for path, methods in paths.items():
       self._debug(f"Processing path: {path}")
 
       for method, details in methods.items():
-        if method.upper() in ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"]:
+        if method.upper() in ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS']:
           self._debug(f"  Extracting {method.upper()} method")
 
           route_info = {
-            "path": path,
-            "method": method.upper(),
-            "summary": details.get("summary", ""),
-            "description": details.get("description", ""),
-            "tags": details.get("tags", []),
-            "parameters": details.get("parameters", []),
-            "responses": list(details.get("responses", {}).keys()),
+            'path': path,
+            'method': method.upper(),
+            'summary': details.get('summary', ''),
+            'description': details.get('description', ''),
+            'tags': details.get('tags', []),
+            'parameters': details.get('parameters', []),
+            'responses': list(details.get('responses', {}).keys()),
           }
 
           routes.append(route_info)
@@ -633,7 +633,7 @@ class APISpecTool:
     grouped_routes: GroupedRoutes = {}
 
     for route in routes:
-      tags = route["tags"] if route["tags"] else ["Misc"]
+      tags = route['tags'] if route['tags'] else ['Misc']
 
       for tag in tags:
         if tag not in grouped_routes:
@@ -649,8 +649,8 @@ class APISpecTool:
       path_methods: Dict[str, List[str]] = {}
 
       for route in grouped_routes[tag]:
-        path = route["path"]
-        method = route["method"]
+        path = route['path']
+        method = route['method']
 
         if path not in path_methods:
           path_methods[path] = []
@@ -660,7 +660,7 @@ class APISpecTool:
       # Sort methods alphabetically for each path
       for path in sorted(path_methods.keys()):
         methods = sorted(path_methods[path])
-        methods_str = ",".join(methods)
+        methods_str = ','.join(methods)
         output.append(f"  {path} ({methods_str})")
 
       output.append("")  # Add blank line between sections
@@ -683,7 +683,7 @@ class APISpecTool:
     # Group routes by tags
     grouped_routes: GroupedRoutes = {}
     for route in routes:
-      tags = route["tags"] if route["tags"] else ["Misc"]
+      tags = route['tags'] if route['tags'] else ['Misc']
 
       for tag in tags:
         if tag not in grouped_routes:
@@ -700,8 +700,8 @@ class APISpecTool:
       path_methods: Dict[str, List[str]] = {}
 
       for route in grouped_routes[tag]:
-        path = route["path"]
-        method = route["method"]
+        path = route['path']
+        method = route['method']
 
         if path not in path_methods:
           path_methods[path] = []
@@ -711,7 +711,7 @@ class APISpecTool:
       # Sort methods alphabetically for each path
       for path in sorted(path_methods.keys()):
         methods = sorted(path_methods[path])
-        methods_str = ",".join(methods)
+        methods_str = ','.join(methods)
         output.append(f"  {path} ({methods_str})")
 
       output.append("")  # Add blank line between sections
@@ -732,7 +732,7 @@ class APISpecTool:
     grouped_routes: GroupedRoutes = {}
 
     for route in routes:
-      tags = route["tags"] if route["tags"] else ["Misc"]
+      tags = route['tags'] if route['tags'] else ['Misc']
 
       for tag in tags:
         if tag not in grouped_routes:
@@ -748,8 +748,8 @@ class APISpecTool:
       path_methods: Dict[str, List[str]] = {}
 
       for route in grouped_routes[tag]:
-        path = route["path"]
-        method = route["method"]
+        path = route['path']
+        method = route['method']
 
         if path not in path_methods:
           path_methods[path] = []
@@ -786,7 +786,7 @@ def main() -> None:
     sys.exit(1)
 
   # Initialize tool with debug and quiet flags
-  tool = APISpecTool(quiet=getattr(args, "quiet", False), debug=getattr(args, "debug", False))
+  tool = APISpecTool(quiet=getattr(args, 'quiet', False), debug=getattr(args, 'debug', False))
 
   if tool.debug:
     tool._debug(f"Starting api-spec-tool with command: {args.command}")
@@ -811,10 +811,10 @@ def main() -> None:
 # -----------------------------------------------------------------------------
 def _execute_command(tool: APISpecTool, args: argparse.Namespace) -> None:
   """Execute the specified command."""
-  if args.command == "analyze":
+  if args.command == 'analyze':
     handle_analyze_command(tool, args)
 
-  elif args.command == "extract":
+  elif args.command == 'extract':
     handle_extract_command(tool, args)
 
 
@@ -823,7 +823,7 @@ def _handle_file_not_found_error(tool: APISpecTool, args: argparse.Namespace, e:
   """Handle FileNotFoundError."""
   tool._debug(f"FileNotFoundError caught: {e}")
 
-  if not getattr(args, "quiet", False):
+  if not getattr(args, 'quiet', False):
     print(f"Error: File not found: {e}", file=sys.stderr)
 
   sys.exit(1)
@@ -834,7 +834,7 @@ def _handle_json_decode_error(tool: APISpecTool, args: argparse.Namespace, e: js
   """Handle JSONDecodeError."""
   tool._debug(f"JSONDecodeError caught: {e}")
 
-  if not getattr(args, "quiet", False):
+  if not getattr(args, 'quiet', False):
     print(f"Error: Invalid JSON: {e}", file=sys.stderr)
 
   sys.exit(2)
@@ -845,7 +845,7 @@ def _handle_key_error(tool: APISpecTool, args: argparse.Namespace, e: KeyError) 
   """Handle KeyError."""
   tool._debug(f"KeyError caught: {e}")
 
-  if not getattr(args, "quiet", False):
+  if not getattr(args, 'quiet', False):
     print(f"Error: Missing required field in API spec: {e}", file=sys.stderr)
 
   sys.exit(2)
@@ -856,7 +856,7 @@ def _handle_general_error(tool: APISpecTool, args: argparse.Namespace, e: Except
   """Handle general exceptions."""
   tool._debug(f"Exception caught: {type(e).__name__}: {e}")
 
-  if not getattr(args, "quiet", False):
+  if not getattr(args, 'quiet', False):
     print(f"Error: {e}", file=sys.stderr)
 
   sys.exit(3)
@@ -877,26 +877,26 @@ def create_argument_parser() -> argparse.ArgumentParser:
   )
 
   # Global options
-  parser.add_argument("-q", "--quiet", action="store_true", help="Suppress verbose output, only show errors and exit codes")
-  parser.add_argument("-d", "--debug", action="store_true", help="Enable debug output with detailed logging")
+  parser.add_argument('-q', '--quiet', action='store_true', help='Suppress verbose output, only show errors and exit codes')
+  parser.add_argument('-d', '--debug', action='store_true', help='Enable debug output with detailed logging')
 
-  subparsers = parser.add_subparsers(dest="command", help="Available subcommands")
+  subparsers = parser.add_subparsers(dest='command', help='Available subcommands')
 
   # Analyze subcommand
-  analyze_parser = subparsers.add_parser("analyze", help="Analyze API structure")
-  analyze_parser.add_argument("swagger_file", help="Path to the swagger JSON file")
-  analyze_parser.add_argument("-q", "--quiet", action="store_true", help="Suppress verbose output, only show errors and exit codes")
-  analyze_parser.add_argument("-d", "--debug", action="store_true", help="Enable debug output with detailed logging")
+  analyze_parser = subparsers.add_parser('analyze', help='Analyze API structure')
+  analyze_parser.add_argument('swagger_file', help='Path to the swagger JSON file')
+  analyze_parser.add_argument('-q', '--quiet', action='store_true', help='Suppress verbose output, only show errors and exit codes')
+  analyze_parser.add_argument('-d', '--debug', action='store_true', help='Enable debug output with detailed logging')
 
   # Extract subcommand
-  extract_parser = subparsers.add_parser("extract", help="Extract and format API routes")
-  extract_parser.add_argument("swagger_file", help="Path to the swagger JSON file")
+  extract_parser = subparsers.add_parser('extract', help='Extract and format API routes')
+  extract_parser.add_argument('swagger_file', help='Path to the swagger JSON file')
   extract_parser.add_argument(
-    "--format", "-f", choices=["markdown", "text", "json"], default="text", help="Output format (default: text)"
+    '--format', '-f', choices=['markdown', 'text', 'json'], default='text', help='Output format (default: text)'
   )
-  extract_parser.add_argument("--output", "-o", help="Output file (default: stdout)")
-  extract_parser.add_argument("-q", "--quiet", action="store_true", help="Suppress verbose output, only show errors and exit codes")
-  extract_parser.add_argument("-d", "--debug", action="store_true", help="Enable debug output with detailed logging")
+  extract_parser.add_argument('--output', '-o', help='Output file (default: stdout)')
+  extract_parser.add_argument('-q', '--quiet', action='store_true', help='Suppress verbose output, only show errors and exit codes')
+  extract_parser.add_argument('-d', '--debug', action='store_true', help='Enable debug output with detailed logging')
 
   return parser
 
@@ -945,15 +945,15 @@ def handle_extract_command(tool: APISpecTool, args: argparse.Namespace) -> None:
   routes = tool.extract_routes(args.swagger_file)
   tool._debug(f"Extracted {len(routes)} routes")
 
-  if args.format == "markdown":
+  if args.format == 'markdown':
     tool._debug("Formatting as markdown")
     output = tool.format_markdown(routes)
 
-  elif args.format == "text":
+  elif args.format == 'text':
     tool._debug("Formatting as text")
     output = tool.format_text(routes)
 
-  elif args.format == "json":
+  elif args.format == 'json':
     tool._debug("Formatting as JSON")
     output = tool.format_json(routes)
 
@@ -963,7 +963,7 @@ def handle_extract_command(tool: APISpecTool, args: argparse.Namespace) -> None:
     sys.exit(1)
 
   if args.output:
-    with os.fdopen(os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644), "w", encoding="utf-8") as f:
+    with os.fdopen(os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o644), 'w', encoding='utf-8') as f:
       f.write(output)
 
     if not args.quiet:
@@ -974,5 +974,5 @@ def handle_extract_command(tool: APISpecTool, args: argparse.Namespace) -> None:
 
 
 # -----------------------------------------------------------------------------
-if __name__ == "__main__":
+if __name__ == '__main__':
   main()

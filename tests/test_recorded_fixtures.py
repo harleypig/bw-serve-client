@@ -470,8 +470,21 @@ def _item_with_field(field_type: int, value: str) -> Payload:
 
   return {
     "case": "item-get",
-    "request": {"method": "GET", "path": "/object/item/x", "body": None},
-    "response": {"status": 200, "body": {"success": True, "data": {"object": "item", "fields": [field]}}},
+    "request": {
+      "method": "GET",
+      "path": "/object/item/x",
+      "body": None,
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "success": True,
+        "data": {
+          "object": "item",
+          "fields": [field],
+        },
+      },
+    },
   }
 
 

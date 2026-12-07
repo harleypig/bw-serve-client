@@ -50,7 +50,7 @@ def _media_type(content_type: str) -> str:
   Returns:
       The media type, lower case, without parameters.
   """
-  return content_type.split(";", 1)[0].strip().lower()
+  return content_type.split(';', 1)[0].strip().lower()
 
 
 # -----------------------------------------------------------------------------
@@ -92,7 +92,7 @@ def _is_local(url: str) -> bool:
   except httpx.InvalidURL:
     return True
 
-  if host == "localhost":
+  if host == 'localhost':
     return True
 
   try:
@@ -191,7 +191,7 @@ class ApiClient:
   ) -> None:
     from . import __version__
 
-    headers = {"Accept": "application/json", "User-Agent": user_agent or f"bw-serve-client/{__version__}"}
+    headers = {'Accept': 'application/json', 'User-Agent': user_agent or f'bw-serve-client/{__version__}'}
     self._socket_problem: Optional[str] = None
 
     if base_url is not None and base_url.startswith(UNIX_SCHEME):
@@ -217,7 +217,7 @@ class ApiClient:
       base_url = f"http://localhost:{port}{path}"
 
       # bw CLI 2026.6.0+ 403s any other Host (bitwarden/clients#22867).
-      headers["Host"] = f"localhost:{port}"
+      headers['Host'] = f"localhost:{port}"
 
     elif base_url is None:
       host = domain
@@ -231,12 +231,12 @@ class ApiClient:
     if transport is None:
       transport = httpx.HTTPTransport(retries=max_retries)
 
-    self.base_url = base_url.rstrip("/")
+    self.base_url = base_url.rstrip('/')
     self.timeout = timeout
     self.logger = logger if logger is not None else logging.getLogger(__name__)
     self.error_handler = error_handler if error_handler is not None else DefaultErrorHandler(logger=self.logger)
 
-    if self.base_url.startswith("http://") and not _is_local(self.base_url):
+    if self.base_url.startswith('http://') and not _is_local(self.base_url):
       self.logger.warning(
         f"{self.base_url} is plain HTTP to another machine: bw serve has no TLS, so the master password and vault"
         " secrets would cross the network unencrypted; reach it through an SSH tunnel instead"
@@ -285,7 +285,7 @@ class ApiClient:
     """
     handler = error_handler if error_handler is not None else self.error_handler
 
-    supported_methods = {"GET", "POST", "PUT", "DELETE"}
+    supported_methods = {'GET', 'POST', 'PUT', 'DELETE'}
     method_upper = method.upper()
 
     if method_upper not in supported_methods:
@@ -314,8 +314,8 @@ class ApiClient:
     if isinstance(data, dict) and not files:
       self.logger.debug(f"Request fields: {sorted(data)}")
 
-    content_type = httpx.Headers(headers).get("Content-Type", "application/json")
-    use_json = not files and _media_type(content_type) == "application/json"
+    content_type = httpx.Headers(headers).get('Content-Type', 'application/json')
+    use_json = not files and _media_type(content_type) == 'application/json'
 
     # httpx takes a JSON body, raw text and form fields as three separate
     # arguments.
@@ -325,13 +325,13 @@ class ApiClient:
       serialized_data = self._serialize_data(data, content_type)
 
       if use_json:
-        body["json"] = serialized_data
+        body['json'] = serialized_data
 
       elif isinstance(serialized_data, (str, bytes)):
-        body["content"] = serialized_data
+        body['content'] = serialized_data
 
       else:
-        body["data"] = serialized_data
+        body['data'] = serialized_data
 
     response = self._send(method, url, files=files, params=params, headers=headers, **body)
 
@@ -378,7 +378,7 @@ class ApiClient:
 
     try:
       response = self.session.request(
-        method=method, url=url, **{name: _reveal(value) if name in ("json", "data") else value for name, value in kwargs.items()}
+        method=method, url=url, **{name: _reveal(value) if name in ('json', 'data') else value for name, value in kwargs.items()}
       )
 
     except (httpx.RequestError, httpx.InvalidURL) as e:
@@ -440,9 +440,9 @@ class ApiClient:
         ``bytes`` for an ``application/octet-stream`` one (a downloaded
         file), and the text for anything else.
     """
-    media_type = _media_type(response.headers.get("content-type", ""))
+    media_type = _media_type(response.headers.get('content-type', ''))
 
-    if media_type == "application/json":
+    if media_type == 'application/json':
       try:
         return response.json()
 
@@ -450,7 +450,7 @@ class ApiClient:
         self.logger.warning(f"Failed to parse JSON response: {e}")
         return response.text
 
-    elif media_type == "application/octet-stream":
+    elif media_type == 'application/octet-stream':
       return response.content
 
     else:
@@ -471,8 +471,8 @@ class ApiClient:
     try:
       error_data = response.json()
 
-      if isinstance(error_data, dict) and isinstance(error_data.get("message"), str):
-        error_message = error_data["message"]
+      if isinstance(error_data, dict) and isinstance(error_data.get('message'), str):
+        error_message = error_data['message']
 
     except (json.JSONDecodeError, UnicodeDecodeError, KeyError):
       text = response.text
@@ -485,7 +485,7 @@ class ApiClient:
     # bw serve's only 403 is its Host/Origin guard, whose body says just
     # "Forbidden"; name the header so the caller can fix the client's URL.
     if response.status_code == 403:
-      host = response.request.headers.get("Host")
+      host = response.request.headers.get('Host')
       error_message = (
         f"{error_message}: bw serve accepts only Host localhost, 127.0.0.1 or [::1], or the --hostname it was"
         f" started with, at the port it listens on, and no Origin header; this request sent Host {host!r}"
@@ -537,7 +537,7 @@ class ApiClient:
         ``application/octet-stream`` body, which is how bw serve sends a
         file.
     """
-    return self._make_request_and_deserialize("GET", endpoint, params=params)
+    return self._make_request_and_deserialize('GET', endpoint, params=params)
 
   def post(self: "ApiClient", endpoint: str, data: RequestData = None, files: Optional[Dict[str, Any]] = None) -> Any:
     """Make a POST request.
@@ -559,7 +559,7 @@ class ApiClient:
     Returns:
         Deserialized response data
     """
-    return self._make_request_and_deserialize("POST", endpoint, data=data, files=files)
+    return self._make_request_and_deserialize('POST', endpoint, data=data, files=files)
 
   def put(self: "ApiClient", endpoint: str, data: RequestData = None) -> Any:
     """Make a PUT request.
@@ -580,7 +580,7 @@ class ApiClient:
     Returns:
         Deserialized response data
     """
-    return self._make_request_and_deserialize("PUT", endpoint, data=data)
+    return self._make_request_and_deserialize('PUT', endpoint, data=data)
 
   def delete(self: "ApiClient", endpoint: str) -> Any:
     """Make a DELETE request.
@@ -600,4 +600,4 @@ class ApiClient:
     Returns:
         Deserialized response data
     """
-    return self._make_request_and_deserialize("DELETE", endpoint)
+    return self._make_request_and_deserialize('DELETE', endpoint)
